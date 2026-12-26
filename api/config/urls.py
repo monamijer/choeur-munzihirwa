@@ -3,6 +3,7 @@ from django.urls import path
 from django.views.decorators.http import require_GET
 
 from accounts import views as accounts
+from members import views as members
 
 
 @require_GET
@@ -16,6 +17,9 @@ urlpatterns = [
     path("api/v1/auth/login", accounts.login),
     path("api/v1/auth/logout", accounts.logout),
     path("api/v1/me", accounts.me),
+    path("api/v1/members", members.member_list),
+    path("api/v1/members/import", members.member_import),
+    path("api/v1/members/<uuid:member_id>", members.member_detail),
     path("api/v1/auth/totp/setup", accounts.totp_setup),
     path("api/v1/auth/totp/confirm", accounts.totp_confirm),
     path("api/v1/accounts", accounts.active_accounts),

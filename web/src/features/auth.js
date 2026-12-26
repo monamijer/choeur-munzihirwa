@@ -1,31 +1,32 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { showMembers } from "./members.js";
 
 const view = () => document.querySelector("#view");
 
-function el(tag, props = {}, ...children) {
+export function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
 }
 
-const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className });
-const show = (...nodes) => view().replaceChildren(...nodes);
+export const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className });
+export const show = (...nodes) => view().replaceChildren(...nodes);
 
-function field(name, props) {
+export function field(name, props) {
   return el("label", {}, t[name], el("input", { name, ...props }));
 }
 
 const pinProps = { type: "password", inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, required: true };
 
-function errorText({ status, data }) {
+export function errorText({ status, data }) {
   if (status === 0) return t.offline;
   if (status === 429) return t.throttled;
   const key = data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
   return t[`error_${key}`] ?? t.error_unknown;
 }
 
-function form(title, fields, submitText, onSubmit) {
+export function form(title, fields, submitText, onSubmit) {
   const message = el("p", { className: "error", role: "alert" });
   const submit = el("button", { textContent: submitText });
   return el("form", {
@@ -85,6 +86,7 @@ export function showHome() {
   show(
     el("h2", { textContent: user.full_name }),
     el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    ...(user.permissions?.includes("members.read") ? [button(t.members, () => showMembers(user))] : []),
     ...(user.totp_setup ? [button(t.protect, showTotpSetup)] : []),
     ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
     button(t.logout, async () => {

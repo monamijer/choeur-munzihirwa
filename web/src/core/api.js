@@ -15,15 +15,16 @@ export const session = {
   },
 };
 
-export async function api(path, body) {
-  const headers = { "Content-Type": "application/json" };
+export async function api(path, body, method = body === undefined ? "GET" : "POST") {
+  const upload = body instanceof FormData; // The browser sets the multipart boundary itself.
+  const headers = upload ? {} : { "Content-Type": "application/json" };
   const token = session.get()?.token;
   if (token) headers.Authorization = `Bearer ${token}`;
   try {
     const response = await fetch(`${API_URL}/api/v1/${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method,
       headers,
-      body: body && JSON.stringify(body),
+      body: upload ? body : body && JSON.stringify(body),
     });
     const data = response.status === 204 ? null : await response.json().catch(() => null);
     return { ok: response.ok, status: response.status, data };

@@ -1,0 +1,100 @@
+from django.db import transaction
+from rest_framework import serializers
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
+
+from accounts.models import AuditLog, User
+
+from .importer import read_rows
+from .models import Member
+from .permissions import WRITE, MemberPermission, allowed
+
+
+class MemberSerializer(serializers.ModelSerializer):
+    account = serializers.SlugRelatedField(
+        source="user", slug_field="username", queryset=User.objects.all(), required=False, allow_null=True
+    )
+    needs_consent = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Member
+        exclude = ["user"]
+
+    def validate(self, data):
+        user = data.get("user")
+        if user and Member.objects.filter(user=user).exclude(pk=getattr(self.instance, "pk", None)).exists():
+            raise serializers.ValidationError({"account": "already_linked"})
+        return data
+
+
+def audit(request, action, target=""):
+    AuditLog.objects.create(actor=request.user, action=action, target=str(target))
+
+
+@api_view(["GET", "POST"])
+@permission_classes([MemberPermission])
+def member_list(request):
+    if request.method == "POST":
+        data = MemberSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        member = data.save()
+        audit(request, "member.created", member.pk)
+        return Response(data.data, status=201)
+    members = MemberSerializer(Member.objects.select_related("user"), many=True).data
+    if WRITE not in allowed(request.user):  # Readers only get what their task needs.
+        members = [{k: m[k] for k in ("id", "full_name", "status")} for m in members]
+    return Response(members)
+
+
+@api_view(["PATCH"])
+@permission_classes([MemberPermission])
+def member_detail(request, member_id):
+    member = Member.objects.filter(pk=member_id).first()
+    if member is None:
+        return Response({"code": "not_found"}, status=404)
+    data = MemberSerializer(member, data=request.data, partial=True)
+    data.is_valid(raise_exception=True)
+    data.save()
+    audit(request, "member.updated", member.pk)
+    return Response(data.data)
+
+
+def key(name, birth_date):
+    return " ".join(name.split()).casefold(), str(birth_date or "")
+
+
+@api_view(["POST"])
+@permission_classes([MemberPermission])
+@parser_classes([MultiPartParser])
+@transaction.atomic
+def member_import(request):
+    file = request.FILES.get("file")
+    if file is None or file.size > 1_000_000:
+        return Response({"code": "unreadable_file"}, status=400)
+    known = {key(*row) for row in Member.objects.values_list("full_name", "birth_date")}
+    new, errors, duplicates = [], [], 0
+    try:
+        for line, row, bad in read_rows(file):
+            serializer = MemberSerializer(data={k: v for k, v in row.items() if v is not None})
+            if bad or not serializer.is_valid():
+                errors.append({"line": line, "field": bad or next(iter(serializer.errors))})
+                continue
+            identity = key(row["full_name"], row.get("birth_date"))
+            if identity in known:
+                duplicates += 1
+                continue
+            known.add(identity)
+            new.append(Member(**serializer.validated_data))
+    except ValueError as error:
+        return Response({"code": str(error)}, status=400)
+    commit = request.data.get("commit") == "1"
+    if commit and errors:  # All or nothing: fix the file, then import again.
+        return Response({"code": "has_errors"}, status=400)
+    if commit:
+        Member.objects.bulk_create(new)
+        audit(request, "members.imported", len(new))
+    return Response({
+        "new": len(new), "duplicates": duplicates, "errors": errors[:20],
+        "needs_consent": sum(m.needs_consent for m in new), "saved": commit,
+    })

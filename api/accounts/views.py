@@ -6,6 +6,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.validators import UniqueValidator
 
+from members.permissions import allowed
+
 from . import services, totp
 from .models import User
 
@@ -55,6 +57,7 @@ def profile(user):
         "full_name": user.full_name,
         "can_approve": user.totp_confirmed and user.has_perm("accounts.approve_user"),
         "totp_setup": totp.needs_setup(user),
+        "permissions": sorted(allowed(user)),
         "roles": sorted(user.groups.values_list("name", flat=True)),
     }
 

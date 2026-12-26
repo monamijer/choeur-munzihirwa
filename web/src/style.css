@@ -21,3 +21,4 @@ small { display: block; }
 [hidden] { display: none; }
 .secret { font-family: ui-monospace, monospace; user-select: all; overflow-wrap: anywhere; }
 a { color: inherit; }
+select { min-height: 48px; border-radius: 8px; font: inherit; }

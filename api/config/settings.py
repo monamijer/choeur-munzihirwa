@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "accounts",
+    "members",
 ]
 AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {
