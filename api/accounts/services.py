@@ -1,0 +1,78 @@
+import hashlib
+import secrets
+from datetime import timedelta
+
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.text import slugify
+
+from .models import AuditLog, DeviceSession, User
+
+MAX_ATTEMPTS = 5
+LOCK_DURATION = timedelta(minutes=15)
+SESSION_DURATION = timedelta(days=30)
+
+
+def hash_token(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def is_weak_pin(pin):
+    return len(set(pin)) == 1 or pin in "01234567890" or pin in "09876543210"
+
+
+def unique_username(full_name):
+    base = ".".join(slugify(full_name).split("-"))[:70] or "member"
+    username, index = base, 2
+    while User.objects.filter(username=username).exists():
+        username, index = f"{base}{index}", index + 1
+    return username
+
+
+@transaction.atomic
+def register(full_name, pin, phone=None, email=None):
+    user = User(username=unique_username(full_name), full_name=full_name, phone=phone, email=email)
+    user.set_password(pin)
+    user.save()
+    AuditLog.objects.create(actor=user, action="account.registered", target=str(user.id))
+    return user
+
+
+def authenticate(identifier, pin):
+    """Return (user, error_code). Failed attempts are counted and lock the account."""
+    user = User.objects.filter(
+        Q(username=identifier.lower()) | Q(phone=identifier) | Q(email=identifier.lower())
+    ).first()
+    if user is None:
+        User().set_password(pin)  # Same hashing cost, so timing does not reveal accounts.
+        return None, "invalid_credentials"
+    now = timezone.now()
+    if user.locked_until and user.locked_until > now:
+        return None, "account_locked"
+    if not user.check_password(pin):
+        user.failed_attempts += 1
+        if user.failed_attempts >= MAX_ATTEMPTS:
+            user.failed_attempts, user.locked_until = 0, now + LOCK_DURATION
+            AuditLog.objects.create(action="account.locked", target=str(user.id))
+        user.save(update_fields=["failed_attempts", "locked_until"])
+        return None, "invalid_credentials"
+    if user.status != User.Status.ACTIVE:
+        return None, f"account_{user.status}"
+    user.failed_attempts, user.locked_until, user.last_login = 0, None, now
+    user.save(update_fields=["failed_attempts", "locked_until", "last_login"])
+    AuditLog.objects.create(actor=user, action="session.opened")
+    return user, None
+
+
+def open_session(user):
+    token = secrets.token_urlsafe(32)
+    DeviceSession.objects.create(user=user, token_hash=hash_token(token), expires_at=timezone.now() + SESSION_DURATION)
+    return token
+
+
+@transaction.atomic
+def approve(user, actor):
+    user.status = User.Status.ACTIVE
+    user.save(update_fields=["status"])
+    AuditLog.objects.create(actor=actor, action="account.approved", target=str(user.id))

@@ -27,3 +27,11 @@ Replace the WSGI file with the following, using the generated key (never commit 
     os.environ["DJANGO_ALLOWED_HOSTS"] = "munzihirwa.pythonanywhere.com"
     from django.core.wsgi import get_wsgi_application
     application = get_wsgi_application()
+
+## Update the server (PythonAnywhere Bash console)
+    cd ~/choeur-munzihirwa && git pull
+    workon choeur && pip install -r api/requirements.txt
+    cd api && DJANGO_DEBUG=1 python manage.py migrate
+    DJANGO_DEBUG=1 python manage.py create_admin "Full Name"   # first time only
+
+Then press Reload in the Web tab.
