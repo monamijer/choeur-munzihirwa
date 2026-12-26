@@ -3,7 +3,7 @@ import "./style.css";
 
 const API_URL = location.hostname === "localhost"
   ? "http://127.0.0.1:8000"
-  : "https://monamijer.pythonanywhere.com";
+  : __API_ORIGIN__;
 
 for (const element of document.querySelectorAll("[data-i18n]")) {
   element.textContent = fr[element.dataset.i18n];

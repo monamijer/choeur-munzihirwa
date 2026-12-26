@@ -21,9 +21,9 @@ Web tab: manual configuration, Python 3.12, virtualenv `choeur`, enable "Force H
 Replace the WSGI file with the following, using the generated key (never commit it), then Reload:
 
     import os, sys
-    sys.path.insert(0, "/home/monamijer/choeur-munzihirwa/api")
+    sys.path.insert(0, "/home/munzihirwa/choeur-munzihirwa/api")
     os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
     os.environ["DJANGO_SECRET_KEY"] = "PASTE_KEY_HERE"
-    os.environ["DJANGO_ALLOWED_HOSTS"] = "monamijer.pythonanywhere.com"
+    os.environ["DJANGO_ALLOWED_HOSTS"] = "munzihirwa.pythonanywhere.com"
     from django.core.wsgi import get_wsgi_application
     application = get_wsgi_application()

@@ -8,7 +8,10 @@ const listFiles = (dir) => readdirSync(dir).flatMap((name) => {
   return statSync(path).isDirectory() ? listFiles(path) : [path];
 });
 
-const CSP = "default-src 'self'; connect-src 'self' https://munzihirwa.pythonanywhere.com http://127.0.0.1:8000; object-src 'none'; base-uri 'self'";
+// Single source of truth for the backend address.
+const API_ORIGIN = "https://munzihirwa.pythonanywhere.com";
+
+const CSP = `default-src 'self'; connect-src 'self' ${API_ORIGIN} http://127.0.0.1:8000; object-src 'none'; base-uri 'self'`;
 
 function appShell() {
   return {
@@ -28,4 +31,4 @@ function appShell() {
   };
 }
 
-export default defineConfig({ base: "./", plugins: [appShell()] });
+export default defineConfig({ base: "./", define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN) }, plugins: [appShell()] });
