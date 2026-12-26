@@ -136,3 +136,10 @@ body.welcome button.theme-toggle { background: none; border: 0; }
 .update { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 30rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--gold); border-radius: 12px; box-shadow: 0 12px 32px #0007; }
 .update strong { flex: 1 1 100%; text-align: left; font: 600 1.15rem "EB Garamond", Georgia, serif; }
 body:not(.signed) .update { bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+/* Login: one round arrow button, languages as small footer links. */
+button.go { align-self: center; display: grid; place-items: center; width: 56px; min-height: 56px; height: 56px; padding: 0; border-radius: 50%; }
+button.go svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.langs { display: flex; justify-content: center; gap: 4px; margin: 16px 0 0; }
+.langs button.link { min-height: 40px; padding: 0 10px; font-size: .8rem; }
+.langs button[aria-current] { color: var(--text); font-weight: 600; text-decoration: none; }

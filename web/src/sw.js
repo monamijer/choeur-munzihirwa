@@ -20,10 +20,22 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Cache first for the app shell only; API calls always go to the network.
+function freshPage(request) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 4000);
+  return fetch(request, { cache: "no-cache", signal: timeout.signal })
+    .then((response) => (response.ok ? response : Promise.reject(new Error("bad page"))))
+    .finally(() => clearTimeout(timer));
+}
+
+// Pages come from the network first; other shell files are cache first; API calls always go to the network.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  const key = request.mode === "navigate" ? "./index.html" : request;
-  event.respondWith(caches.match(key, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
+  if (request.mode === "navigate") {
+    // Online: always the newest page, so nobody is stuck on an old version. Offline or slow: the saved shell.
+    event.respondWith(freshPage(request).catch(() => caches.match("./index.html", { ignoreVary: true })));
+    return;
+  }
+  event.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
 });

@@ -54,7 +54,6 @@ export function form(title, fields, submitText, onSubmit) {
 export function showLogin(notice = "") {
   setTab(null);
   document.body.classList.add("welcome");
-  const borrowed = el("input", { type: "checkbox", name: "borrowed" });
   const code = field("code", { inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code" });
   code.hidden = true;
   show(
@@ -64,18 +63,32 @@ export function showLogin(notice = "") {
       field("identifier", { required: true, autocomplete: "username", autocapitalize: "none" }),
       field("pin", { ...pinProps, autocomplete: "current-password" }),
       code,
-      el("label", { className: "check" }, borrowed, t.borrowed),
     ], t.enter, async ({ identifier, pin, code: digits }) => {
       const body = { identifier: identifier.trim(), pin, ...(digits && { code: digits }) };
       const response = await api("auth/login", body);
       if (response.data?.code === "totp_required") code.hidden = false;
       if (!response.ok) return response;
-      session.set(response.data, borrowed.checked);
+      session.set(response.data, false);
       showHome();
     }),
     button(t.createAccount, showRegister, "link"),
-    languagePicker(),
+    languageLinks(),
   );
+  // One plain round button: the arrow is the whole instruction, the label is for screen readers.
+  const go = document.querySelector("#view form button");
+  go.className = "go";
+  go.setAttribute("aria-label", t.enter);
+  go.replaceChildren(arrow());
+}
+
+function arrow() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M5 12h14M13 6l6 6-6 6");
+  svg.append(path);
+  return svg;
 }
 
 function showRegister() {
@@ -86,7 +99,9 @@ function showRegister() {
       field("phone", { type: "tel", autocomplete: "tel" }),
       field("email", { type: "email", autocomplete: "email" }),
       field("pin", { ...pinProps, autocomplete: "new-password" }),
-    ], t.send, async (values) => {
+      field("pinConfirm", { ...pinProps, autocomplete: "new-password" }),
+    ], t.send, async ({ pinConfirm, ...values }) => {
+      if (values.pin !== pinConfirm) return { status: 400, data: { code: "pin_mismatch" } };
       const filled = Object.entries(values).filter(([, value]) => value.trim());
       const response = await api("auth/register", Object.fromEntries(filled));
       if (!response.ok) return response;
@@ -96,13 +111,13 @@ function showRegister() {
   );
 }
 
-// Four tabs at most; the third one depends on the role.
+// Five tabs at most. Everyone sees Home, Songs, Cash (own dues for a member) and Me;
+// Attendance appears only for the roles that take it.
 export function tab(active) {
   const { permissions = [] } = session.get().user;
-  const third = permissions.includes("attendance.read") ? { attendance: showAttendance }
-    : permissions.includes("cash.write") ? { cash: showCash }
-    : permissions.includes("members.read") ? { members: () => showMembers(session.get().user) } : {};
-  setTab(active, { home: showHome, songs: showSongs, ...third, me: showMe });
+  const attendance = permissions.includes("attendance.read") ? { attendance: showAttendance } : {};
+  const cash = permissions.includes("cash.read") || permissions.includes("cash.write") ? showCash : showDues;
+  setTab(active, { home: showHome, songs: showSongs, ...attendance, cash, me: showMe });
   setMenu(menuItems());
 }
 
@@ -113,7 +128,6 @@ function menuItems() {
   const install = document.querySelector("#install");
   return [
     can("members.read") && [t.members, () => showMembers(user)],
-    can("cash.read") && !can("cash.write") && [t.cash, showCash],
     user.can_approve && [t.pendingAccounts, showPending],
     user.can_approve && [t.rolesTitle, showAccounts],
     can("backup") && [backupLabel(), () => showBackup(showMe)],
@@ -235,6 +249,13 @@ async function showTotpSetup() {
     }),
     back,
   );
+}
+
+// Small links at the foot of the login page, like a website footer.
+function languageLinks() {
+  return el("p", { className: "langs" }, ...LANGUAGES.map(([value, textContent]) =>
+    el("button", { type: "button", className: "link", textContent, lang: value, onclick: () => setLanguage(value),
+      ...(value === language && { ariaCurrent: "true" }) })));
 }
 
 // Each language is named in itself, so anyone can find their own.

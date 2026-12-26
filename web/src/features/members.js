@@ -6,8 +6,8 @@ const problem = (response) => show(el("p", { className: "error", textContent: er
 const canWrite = (user) => user.permissions.includes("members.write");
 
 export async function showMembers(user) {
-  // Members is its own tab for some roles, and a sub-page of "me" for the others.
-  tab(user.permissions.includes("attendance.read") ? "me" : "members");
+  // Members is a sub-page of "me", reached from the menu.
+  tab("me");
   const response = await api("members");
   if (!response.ok) return problem(response);
   const list = el("ul");
