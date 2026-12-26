@@ -1,4 +1,4 @@
-"""Second factor for privileged accounts (RFC 6238, via pyotp)."""
+"""Optional second factor for privileged accounts (RFC 6238, via pyotp)."""
 import secrets
 import time
 

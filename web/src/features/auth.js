@@ -89,8 +89,9 @@ export function showHome() {
     el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
     ...(user.permissions?.includes("attendance.read") ? [button(t.attendance, showAttendance)] : []),
     ...(user.permissions?.includes("members.read") ? [button(t.members, () => showMembers(user))] : []),
-    ...(user.totp_setup ? [button(t.protect, showTotpSetup)] : []),
     ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
+    // Offered quietly below the daily tasks: useful, never required.
+    ...(user.totp_setup ? [button(t.protect, showTotpSetup, "link")] : []),
     button(t.logout, async (event) => {
       // Unsent attendance is only discarded after a second, explicit tap.
       if (unsent() && event.target.textContent !== t.confirmLogout) {

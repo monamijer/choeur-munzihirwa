@@ -44,7 +44,7 @@
   "role_Treasurer": "Trésorier",
   "role_Secretary": "Secrétaire",
   "code": "Code à 6 chiffres (application d’authentification)",
-  "protect": "Protéger mon compte",
+  "protect": "Sécurité renforcée (facultatif)",
   "protectHelp": "Installez Google Authenticator. Touchez le lien ci-dessous, ou recopiez la clé, puis saisissez le code affiché.",
   "openAuthenticator": "Ouvrir l’application d’authentification",
   "error_totp_required": "Saisissez le code à 6 chiffres.",

@@ -19,7 +19,7 @@ Django 5.2 LTS + DRF on PythonAnywhere -> SQLite, media files
 - Appareil emprunté : option « Ce n’est pas mon téléphone » (rien n’est conservé après fermeture, pas d’appel hors ligne).
 - Secret : PIN de 6 chiffres. Blocage de 15 min après 5 échecs.
 - PIN oublié : l’administrateur remet un code temporaire à usage unique.
-- Administrateurs et trésorier : second facteur TOTP (gratuit).
+- Administrateurs et trésorier : second facteur TOTP **facultatif** (gratuit). Une fois activé, il est exigé à chaque connexion.
 - Session par appareil, jeton haché en base, 30 jours, révocable.
 - Aucun envoi d’e-mail ou de SMS en V1.
 

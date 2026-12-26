@@ -23,7 +23,7 @@ class CodeThrottle(UserRateThrottle):
 class CanApprove(BasePermission):
     def has_permission(self, request, view):
         user = request.user
-        return user.is_authenticated and user.totp_confirmed and user.has_perm("accounts.approve_user")
+        return user.is_authenticated and user.has_perm("accounts.approve_user")
 
 
 pin_field = RegexValidator(r"^[0-9]{6}\Z", "invalid_pin")
@@ -55,7 +55,7 @@ def profile(user):
         "id": str(user.id),
         "username": user.username,
         "full_name": user.full_name,
-        "can_approve": user.totp_confirmed and user.has_perm("accounts.approve_user"),
+        "can_approve": user.has_perm("accounts.approve_user"),
         "totp_setup": totp.needs_setup(user),
         "permissions": sorted(allowed(user)),
         "roles": sorted(user.groups.values_list("name", flat=True)),

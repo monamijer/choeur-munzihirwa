@@ -111,11 +111,11 @@ def test_member_cannot_manage_roles(client):
     assert client.post(f"/api/v1/accounts/{member.id}/roles", **headers).status_code == 403
 
 
-def test_admin_must_enrol_then_log_in_with_a_code(client, monkeypatch):
+def test_second_factor_is_optional_then_enforced_once_enabled(client, monkeypatch):
     admin = make_user("New Admin")
     admin.groups.add(services.role_group("Administrator"))
     headers = bearer(client, admin)
-    assert client.get("/api/v1/accounts", **headers).status_code == 403
+    assert client.get("/api/v1/accounts", **headers).status_code == 200
     secret = client.post("/api/v1/auth/totp/setup", **headers).json()["secret"]
     clock = [1_800_000_000]
     monkeypatch.setattr("accounts.totp.time.time", lambda: clock[0])
