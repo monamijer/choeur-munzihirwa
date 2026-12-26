@@ -1,9 +1,7 @@
+import { api, session } from "./core/api.js";
+import { showHome, showLogin } from "./features/auth.js";
 import fr from "./locales/fr.json";
 import "./style.css";
-
-const API_URL = location.hostname === "localhost"
-  ? "http://127.0.0.1:8000"
-  : __API_ORIGIN__;
 
 for (const element of document.querySelectorAll("[data-i18n]")) {
   element.textContent = fr[element.dataset.i18n];
@@ -12,15 +10,21 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 const status = document.querySelector("#status");
 
 async function checkServer() {
-  status.textContent = fr.checking;
-  try {
-    const response = await fetch(`${API_URL}/api/v1/health`, { signal: AbortSignal.timeout?.(8000) });
-    status.textContent = response.ok ? fr.online : fr.offline;
-  } catch {
-    status.textContent = fr.offline;
+  const response = await api("health");
+  status.textContent = response.ok ? "" : fr.offline;
+}
+
+async function start() {
+  if (!session.get()) return showLogin();
+  showHome(); // Cached profile first, so the app opens without a network.
+  const response = await api("me");
+  if (response.status === 401) {
+    session.clear();
+    showLogin();
   }
 }
 
+start();
 checkServer();
 addEventListener("online", checkServer);
 addEventListener("offline", () => { status.textContent = fr.offline; });

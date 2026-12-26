@@ -1,0 +1,111 @@
+import { api, session } from "../core/api.js";
+import t from "../locales/fr.json";
+
+const view = () => document.querySelector("#view");
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className });
+const show = (...nodes) => view().replaceChildren(...nodes);
+
+function field(name, props) {
+  return el("label", {}, t[name], el("input", { name, ...props }));
+}
+
+const pinProps = { type: "password", inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, required: true };
+
+function errorText({ status, data }) {
+  if (status === 0) return t.offline;
+  if (status === 429) return t.throttled;
+  const key = data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
+  return t[`error_${key}`] ?? t.error_unknown;
+}
+
+function form(title, fields, submitText, onSubmit) {
+  const message = el("p", { className: "error", role: "alert" });
+  const submit = el("button", { textContent: submitText });
+  return el("form", {
+    async onsubmit(event) {
+      event.preventDefault();
+      submit.disabled = true;
+      message.textContent = "";
+      const failure = await onSubmit(Object.fromEntries(new FormData(event.target)));
+      if (failure) message.textContent = errorText(failure);
+      submit.disabled = false;
+    },
+  }, el("h2", { textContent: title }), ...fields, message, submit);
+}
+
+export function showLogin(notice = "") {
+  const borrowed = el("input", { type: "checkbox", name: "borrowed" });
+  show(
+    el("p", { textContent: notice, role: "status" }),
+    form(t.login, [
+      field("identifier", { required: true, autocomplete: "username", autocapitalize: "none" }),
+      field("pin", { ...pinProps, autocomplete: "current-password" }),
+      el("label", { className: "check" }, borrowed, t.borrowed),
+    ], t.enter, async ({ identifier, pin }) => {
+      const response = await api("auth/login", { identifier: identifier.trim(), pin });
+      if (!response.ok) return response;
+      session.set(response.data, borrowed.checked);
+      showHome();
+    }),
+    button(t.createAccount, showRegister, "link"),
+  );
+}
+
+function showRegister() {
+  show(
+    form(t.createAccount, [
+      field("full_name", { required: true, minLength: 3, autocomplete: "name" }),
+      field("phone", { type: "tel", autocomplete: "tel" }),
+      field("email", { type: "email", autocomplete: "email" }),
+      field("pin", { ...pinProps, autocomplete: "new-password" }),
+    ], t.send, async (values) => {
+      const filled = Object.entries(values).filter(([, value]) => value.trim());
+      const response = await api("auth/register", Object.fromEntries(filled));
+      if (!response.ok) return response;
+      showLogin(`${t.registered} ${response.data.username}`);
+    }),
+    button(t.back, () => showLogin(), "link"),
+  );
+}
+
+export function showHome() {
+  const { user } = session.get();
+  show(
+    el("h2", { textContent: user.full_name }),
+    ...(user.can_approve ? [button(t.pendingAccounts, showPending)] : []),
+    button(t.logout, async () => {
+      // Sign out locally even when offline; the server session then expires on its own.
+      await api("auth/logout", {});
+      session.clear();
+      showLogin();
+    }, "link"),
+  );
+}
+
+async function showPending() {
+  const response = await api("accounts/pending");
+  const back = button(t.back, showHome, "link");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
+  const rows = response.data.map((account) => {
+    const approve = button(t.approve, async () => {
+      approve.disabled = true;
+      const result = await api(`accounts/${account.id}/approve`, {});
+      approve.textContent = result.ok ? t.approved : errorText(result);
+      approve.disabled = result.ok;
+    });
+    const contact = account.phone || account.email || account.username;
+    return el("li", {}, el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact })), approve);
+  });
+  show(
+    el("h2", { textContent: t.pendingAccounts }),
+    rows.length ? el("ul", {}, ...rows) : el("p", { textContent: t.nothingPending }),
+    back,
+  );
+}
