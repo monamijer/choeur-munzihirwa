@@ -33,3 +33,18 @@ export async function api(path, body, method = body === undefined ? "GET" : "POS
     return { ok: false, status: 0, data: null };
   }
 }
+
+/** Like api(), for an answer that is a file rather than JSON. */
+export async function download(path, body) {
+  try {
+    const response = await fetch(`${API_URL}/api/v1/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.get()?.token}` },
+      body: JSON.stringify(body),
+    });
+    if (response.ok) return { ok: true, blob: await response.blob() };
+    return { ok: false, status: response.status, data: await response.json().catch(() => null) };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
+}

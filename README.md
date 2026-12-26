@@ -35,3 +35,12 @@ Replace the WSGI file with the following, using the generated key (never commit 
     DJANGO_DEBUG=1 python manage.py create_admin "Full Name"   # first time only
 
 Then press Reload in the Web tab.
+
+## Restore a backup
+Upload the `.backup` file with the Files tab (never commit it), then:
+
+    cd ~/choeur-munzihirwa/api
+    DJANGO_DEBUG=1 python manage.py migrate
+    DJANGO_DEBUG=1 python manage.py restore_backup ~/choeur-2027-01-01.backup --replace
+
+Press Reload, then delete the uploaded file.

@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "attendance",
     "songs",
     "cash",
+    "backup",
 ]
 AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {

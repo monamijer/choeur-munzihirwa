@@ -158,5 +158,13 @@
   "remaining": "reste",
   "error_cash_locked": "Après 24 h, une autre personne autorisée doit annuler.",
   "error_below_default": "Le montant ne peut pas être inférieur à la cotisation par défaut.",
-  "error_no_member": "Votre compte n’est pas encore lié à une fiche de membre. Demandez à l’administrateur."
+  "error_no_member": "Votre compte n’est pas encore lié à une fiche de membre. Demandez à l’administrateur.",
+  "backup": "Sauvegarde",
+  "never": "jamais faite",
+  "toDo": "à faire",
+  "passphrase": "Phrase secrète (12 caractères au moins)",
+  "repeat": "Répétez la phrase secrète",
+  "downloadBackup": "Télécharger la sauvegarde",
+  "backupHelp": "Notez la phrase secrète sur papier et gardez-la à part. Sans elle, le fichier est irrécupérable.",
+  "error_mismatch": "Les deux phrases sont différentes."
 }

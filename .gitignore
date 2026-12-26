@@ -4,6 +4,7 @@ __pycache__/
 *.sqlite3
 .env
 *.xlsx
+*.backup
 .pytest_cache/
 .venv/
 *.patch

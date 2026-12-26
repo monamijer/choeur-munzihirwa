@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { backupLabel, showBackup } from "./backup.js";
 import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary } from "./songs.js";
@@ -120,6 +121,7 @@ function showMe() {
     ...(user.permissions?.includes("cash.read") ? [row(t.cash, showCash)] : []),
     ...(listsMembers ? [row(t.members, () => showMembers(user))] : []),
     ...(user.can_approve ? [row(t.pendingAccounts, showPending), row(t.rolesTitle, showAccounts)] : []),
+    ...(user.permissions?.includes("backup") ? [row(backupLabel(), () => showBackup(showMe))] : []),
     ...(user.totp_setup ? [row(t.protect, showTotpSetup)] : []),
     button(t.logout, async (event) => {
       // Unsent attendance is only discarded after a second, explicit tap.
