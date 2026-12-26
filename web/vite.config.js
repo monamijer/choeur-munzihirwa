@@ -31,4 +31,4 @@ function appShell() {
   };
 }
 
-export default defineConfig({ base: "./", define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN) }, plugins: [appShell()] });
+export default defineConfig({ base: "./", server: { proxy: { "/api": "http://127.0.0.1:8000" } }, define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN) }, plugins: [appShell()] });

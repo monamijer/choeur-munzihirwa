@@ -1,4 +1,5 @@
-const API_URL = location.hostname === "localhost" ? "http://127.0.0.1:8000" : __API_ORIGIN__;
+// In development Vite forwards /api to the local server, so CORS never applies.
+const API_URL = import.meta.env.DEV ? "" : __API_ORIGIN__;
 
 // A borrowed phone uses sessionStorage, so nothing survives closing the app.
 const read = (key) => JSON.parse(sessionStorage.getItem(key) ?? localStorage.getItem(key));
