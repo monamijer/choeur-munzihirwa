@@ -75,5 +75,21 @@
   "error_unreadable_file": "Fichier illisible. Utilisez un fichier .xlsx de moins de 1 Mo.",
   "error_missing_name_column": "Colonne « Nom complet » introuvable.",
   "error_has_errors": "Corrigez les lignes signalées, puis recommencez.",
-  "error_account": "Compte introuvable ou déjà lié."
+  "error_account": "Compte introuvable ou déjà lié.",
+  "attendance": "Appel",
+  "newRehearsal": "Nouvelle répétition",
+  "noRehearsal": "Aucune répétition récente.",
+  "starts_at": "Date et heure",
+  "hours": "Durée en heures",
+  "place": "Lieu",
+  "allPresent": "Tous présents",
+  "savedHere": "Enregistré sur ce téléphone",
+  "sent": "Envoyé",
+  "refused": "saisies refusées (verrou ou conflit)",
+  "confirmLogout": "Appel non envoyé. Toucher encore pour l’effacer",
+  "mark_none": "Non marqué",
+  "mark_present": "Présent",
+  "mark_absent": "Absent",
+  "mark_late": "Retard",
+  "mark_excused": "Excusé"
 }

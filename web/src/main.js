@@ -1,4 +1,5 @@
 import { api, session } from "./core/api.js";
+import { sync } from "./features/attendance.js";
 import { showHome, showLogin } from "./features/auth.js";
 import fr from "./locales/fr.json";
 import "./style.css";
@@ -30,7 +31,7 @@ async function start() {
 
 start();
 checkServer();
-addEventListener("online", checkServer);
+addEventListener("online", () => { checkServer(); sync(); });
 addEventListener("offline", () => { status.textContent = fr.offline; });
 
 const installButton = document.querySelector("#install");

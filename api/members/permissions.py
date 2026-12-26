@@ -4,11 +4,12 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from accounts import totp
 
 READ, WRITE = "members.read", "members.write"
+ROLL, TAKE = "attendance.read", "attendance.write"
 ROLE_PERMISSIONS = {
-    "Administrator": {READ, WRITE},
-    "Secretary": {READ, WRITE},
-    "Choir master": {READ},
-    "Discipline officer": {READ},
+    "Administrator": {READ, WRITE, ROLL, TAKE},
+    "Secretary": {READ, WRITE, ROLL},
+    "Choir master": {READ, ROLL},
+    "Discipline officer": {READ, ROLL, TAKE},
     "Treasurer": {READ},
 }
 

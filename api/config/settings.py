@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "members",
+    "attendance",
 ]
 AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {

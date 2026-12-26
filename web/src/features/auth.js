@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showMembers } from "./members.js";
 
 const view = () => document.querySelector("#view");
@@ -86,16 +87,24 @@ export function showHome() {
   show(
     el("h2", { textContent: user.full_name }),
     el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    ...(user.permissions?.includes("attendance.read") ? [button(t.attendance, showAttendance)] : []),
     ...(user.permissions?.includes("members.read") ? [button(t.members, () => showMembers(user))] : []),
     ...(user.totp_setup ? [button(t.protect, showTotpSetup)] : []),
     ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
-    button(t.logout, async () => {
+    button(t.logout, async (event) => {
+      // Unsent attendance is only discarded after a second, explicit tap.
+      if (unsent() && event.target.textContent !== t.confirmLogout) {
+        event.target.textContent = t.confirmLogout;
+        return;
+      }
+      forget();
       // Sign out locally even when offline; the server session then expires on its own.
       await api("auth/logout", {});
       session.clear();
       showLogin();
     }, "link"),
   );
+  sync(); // Fetch the member list while online, so attendance works later.
 }
 
 async function showPending() {

@@ -1,0 +1,90 @@
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import SAFE_METHODS, BasePermission
+from rest_framework.response import Response
+
+from accounts.models import AuditLog
+from members.models import Member
+from members.permissions import allowed
+
+from .models import Attendance, Rehearsal
+
+
+class AttendancePermission(BasePermission):
+    def has_permission(self, request, view):
+        needed = "attendance.read" if request.method in SAFE_METHODS else "attendance.write"
+        return request.user.is_authenticated and needed in allowed(request.user)
+
+
+class RehearsalSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+    place = serializers.CharField(max_length=80, allow_blank=True)
+
+    def validate(self, data):
+        if data["ends_at"] <= data["starts_at"]:
+            raise serializers.ValidationError("invalid_period")
+        return data
+
+
+class MarkSerializer(serializers.Serializer):
+    rehearsal = serializers.PrimaryKeyRelatedField(queryset=Rehearsal.objects.all())
+    member = serializers.PrimaryKeyRelatedField(queryset=Member.objects.all())
+    status = serializers.ChoiceField(Attendance.Status.values)
+    base = serializers.ChoiceField(Attendance.Status.values, allow_null=True)
+    captured_at = serializers.DateTimeField()
+
+
+@api_view(["GET"])
+@permission_classes([AttendancePermission])
+def bundle(request):
+    """Everything a phone needs to take attendance offline."""
+    rehearsals = Rehearsal.objects.filter(starts_at__gte=timezone.now() - timedelta(days=14)).order_by("-starts_at")
+    members = Member.objects.filter(status__in=["active", "trainee"])
+    marks = Attendance.objects.filter(rehearsal__in=rehearsals)
+    return Response({
+        "rehearsals": RehearsalSerializer(rehearsals, many=True).data,
+        "members": list(members.values("id", "full_name")),
+        "marks": list(marks.values("rehearsal", "member", "status")),
+    })
+
+
+@api_view(["POST"])
+@permission_classes([AttendancePermission])
+@transaction.atomic
+def sync(request):
+    created = RehearsalSerializer(data=request.data.get("rehearsals", []), many=True)
+    created.is_valid(raise_exception=True)
+    for item in created.validated_data:
+        _, is_new = Rehearsal.objects.get_or_create(id=item["id"], defaults=item)
+        if is_new:
+            AuditLog.objects.create(actor=request.user, action="rehearsal.created", target=str(item["id"]))
+    marks = MarkSerializer(data=request.data.get("marks", []), many=True)
+    marks.is_valid(raise_exception=True)
+    conflicts, locked, now = [], [], timezone.now()
+    for mark in marks.validated_data:
+        rehearsal, member = mark["rehearsal"], mark["member"]
+        ref = {"rehearsal": str(rehearsal.id), "member": str(member.id)}
+        late = now > rehearsal.locked_at
+        # A phone clock proves nothing, so late arrivals are accepted but flagged.
+        if late and mark["captured_at"] > rehearsal.locked_at:
+            locked.append(ref)
+            continue
+        current = Attendance.objects.filter(rehearsal=rehearsal, member=member).first()
+        if current and current.status == mark["status"]:
+            continue
+        # Someone else changed it since this phone last looked: never overwrite silently.
+        if current and current.status != mark["base"]:
+            conflicts.append({**ref, "status": current.status})
+            continue
+        Attendance.objects.update_or_create(
+            rehearsal=rehearsal, member=member,
+            defaults={"status": mark["status"], "captured_at": mark["captured_at"], "received_late": late},
+        )
+        AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
+    return Response({"conflicts": conflicts, "locked": locked})

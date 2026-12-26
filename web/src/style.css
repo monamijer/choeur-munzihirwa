@@ -22,3 +22,8 @@ small { display: block; }
 .secret { font-family: ui-monospace, monospace; user-select: all; overflow-wrap: anywhere; }
 a { color: inherit; }
 select { min-height: 48px; border-radius: 8px; font: inherit; }
+button.mark { min-width: 7.5rem; background: transparent; color: inherit; border: 2px solid #857580; }
+button.mark.present { border-color: #1F6B3A; background: #1F6B3A; color: #fff; }
+button.mark.absent { border-color: #8E1B2C; background: #8E1B2C; color: #fff; }
+button.mark.late, button.mark.excused { border-color: #7A5A0F; background: #7A5A0F; color: #fff; }
+main:has(#view ul) > img, main:has(#view ul) > h1 { display: none; }
