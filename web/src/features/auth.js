@@ -1,6 +1,7 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
+import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
 
 const view = () => document.querySelector("#view");
@@ -87,6 +88,8 @@ export function showHome() {
   show(
     el("h2", { textContent: user.full_name }),
     el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    summary(),
+    button(t.songs, showSongs),
     ...(user.permissions?.includes("attendance.read") ? [button(t.attendance, showAttendance)] : []),
     ...(user.permissions?.includes("members.read") ? [button(t.members, () => showMembers(user))] : []),
     ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),

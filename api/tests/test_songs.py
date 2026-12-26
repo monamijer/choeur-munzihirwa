@@ -1,0 +1,29 @@
+from datetime import timedelta
+
+import pytest
+from django.utils import timezone
+
+from attendance.models import Rehearsal
+from tests.test_members import headers
+
+pytestmark = pytest.mark.django_db
+
+
+def post(client, auth, path, body):
+    return client.post(f"/api/v1/{path}", body, content_type="application/json", **auth)
+
+
+def test_choir_master_builds_the_programme_and_members_read_it(client):
+    master, member = headers("Choir master"), headers()
+    start = timezone.now() + timedelta(days=1)
+    rehearsal = Rehearsal.objects.create(starts_at=start, ends_at=start + timedelta(hours=2))
+    song = post(client, master, "songs", {"title": "Test hymn", "mass_part": "entrance"}).json()
+    assert post(client, master, "programme", {"rehearsal": str(rehearsal.id), "songs": [song["id"]]}).status_code == 204
+    library = client.get("/api/v1/library", **member).json()
+    assert library["rehearsals"][0]["songs"] == [song["id"]]
+    assert library["songs"][0]["title"] == "Test hymn"
+
+
+def test_members_cannot_edit_and_visitors_cannot_read(client):
+    assert post(client, headers(), "songs", {"title": "No"}).status_code == 403
+    assert client.get("/api/v1/library").status_code == 401

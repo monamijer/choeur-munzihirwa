@@ -1,0 +1,39 @@
+import uuid
+
+from django.db import models
+
+
+class Song(models.Model):
+    class Season(models.TextChoices):
+        ANY = "any"
+        ADVENT = "advent"
+        CHRISTMAS = "christmas"
+        LENT = "lent"
+        EASTER = "easter"
+        ORDINARY = "ordinary"
+
+    # Declared in the order of the Mass, which is also the display order.
+    class Part(models.TextChoices):
+        ENTRANCE = "entrance"
+        KYRIE = "kyrie"
+        GLORIA = "gloria"
+        PSALM = "psalm"
+        ALLELUIA = "alleluia"
+        OFFERTORY = "offertory"
+        SANCTUS = "sanctus"
+        AGNUS = "agnus"
+        COMMUNION = "communion"
+        THANKSGIVING = "thanksgiving"
+        SENDING = "sending"
+        OTHER = "other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=120)
+    lyrics = models.TextField(blank=True, max_length=8000)
+    season = models.CharField(max_length=10, choices=Season.choices, default=Season.ANY)
+    mass_part = models.CharField(max_length=12, choices=Part.choices, default=Part.OTHER)
+    key = models.CharField(max_length=20, blank=True)
+    rehearsals = models.ManyToManyField("attendance.Rehearsal", blank=True, related_name="songs")
+
+    class Meta:
+        ordering = ["title"]

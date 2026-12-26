@@ -3,10 +3,11 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 READ, WRITE = "members.read", "members.write"
 ROLL, TAKE = "attendance.read", "attendance.write"
+SONGS = "songs.write"
 ROLE_PERMISSIONS = {
-    "Administrator": {READ, WRITE, ROLL, TAKE},
+    "Administrator": {READ, WRITE, ROLL, TAKE, SONGS},
     "Secretary": {READ, WRITE, ROLL},
-    "Choir master": {READ, ROLL},
+    "Choir master": {READ, ROLL, SONGS},
     "Discipline officer": {READ, ROLL, TAKE},
     "Treasurer": {READ},
 }

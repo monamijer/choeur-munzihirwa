@@ -27,3 +27,6 @@ button.mark.present { border-color: #1F6B3A; background: #1F6B3A; color: #fff; }
 button.mark.absent { border-color: #8E1B2C; background: #8E1B2C; color: #fff; }
 button.mark.late, button.mark.excused { border-color: #7A5A0F; background: #7A5A0F; color: #fff; }
 main:has(#view ul) > img, main:has(#view ul) > h1 { display: none; }
+textarea { padding: 12px; border: 1px solid #857580; border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.lyrics { white-space: pre-line; text-align: left; font: 1.15rem/1.6 "EB Garamond", Georgia, serif; }
+.summary { display: flex; flex-direction: column; gap: 8px; }

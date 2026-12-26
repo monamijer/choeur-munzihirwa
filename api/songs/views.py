@@ -1,0 +1,81 @@
+from django.utils import timezone
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import BasePermission
+from rest_framework.response import Response
+
+from accounts.models import AuditLog
+from attendance.models import Rehearsal
+from members.permissions import allowed
+
+from .models import Song
+
+
+class CanEditSongs(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and "songs.write" in allowed(request.user)
+
+
+class SongSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Song
+        exclude = ["rehearsals"]
+
+
+class ProgrammeSerializer(serializers.Serializer):
+    rehearsal = serializers.PrimaryKeyRelatedField(queryset=Rehearsal.objects.all())
+    songs = serializers.PrimaryKeyRelatedField(queryset=Song.objects.all(), many=True)
+
+
+def audit(request, action, target):
+    AuditLog.objects.create(actor=request.user, action=action, target=str(target))
+
+
+@api_view(["GET"])
+def library(request):
+    """Songs and upcoming rehearsals: what every signed-in member keeps offline."""
+    upcoming = Rehearsal.objects.filter(ends_at__gte=timezone.now()).order_by("starts_at").prefetch_related("songs")[:5]
+    return Response({
+        "songs": SongSerializer(Song.objects.all(), many=True).data,
+        "rehearsals": [
+            {"id": str(r.id), "starts_at": r.starts_at, "place": r.place, "songs": [str(s.id) for s in r.songs.all()]}
+            for r in upcoming
+        ],
+    })
+
+
+@api_view(["POST"])
+@permission_classes([CanEditSongs])
+def create(request):
+    data = SongSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    audit(request, "song.created", data.save().pk)
+    return Response(data.data, status=201)
+
+
+@api_view(["PATCH", "DELETE"])
+@permission_classes([CanEditSongs])
+def detail(request, song_id):
+    song = Song.objects.filter(pk=song_id).first()
+    if song is None:
+        return Response({"code": "not_found"}, status=404)
+    if request.method == "DELETE":
+        audit(request, "song.deleted", song_id)
+        song.delete()
+        return Response(status=204)
+    data = SongSerializer(song, data=request.data, partial=True)
+    data.is_valid(raise_exception=True)
+    data.save()
+    audit(request, "song.updated", song_id)
+    return Response(data.data)
+
+
+@api_view(["POST"])
+@permission_classes([CanEditSongs])
+def programme(request):
+    data = ProgrammeSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    rehearsal = data.validated_data["rehearsal"]
+    rehearsal.songs.set(data.validated_data["songs"])
+    audit(request, "programme.changed", rehearsal.pk)
+    return Response(status=204)
