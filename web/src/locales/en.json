@@ -183,5 +183,7 @@
   "verse_new": "Sing to the Lord a new song.",
   "verse_joy": "Serve the Lord with gladness.",
   "verse_sing": "Sing to our God, sing.",
-  "verse_breath": "Let everything that breathes praise the Lord."
+  "verse_breath": "Let everything that breathes praise the Lord.",
+  "lightMode": "Light mode",
+  "darkMode": "Dark mode"
 }

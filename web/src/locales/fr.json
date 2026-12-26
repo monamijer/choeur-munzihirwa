@@ -183,5 +183,7 @@
   "verse_new": "Chantez au Seigneur un chant nouveau.",
   "verse_joy": "Servez le Seigneur avec joie.",
   "verse_sing": "Chantez pour notre Dieu, chantez.",
-  "verse_breath": "Que tout ce qui respire loue le Seigneur."
+  "verse_breath": "Que tout ce qui respire loue le Seigneur.",
+  "lightMode": "Mode clair",
+  "darkMode": "Mode sombre"
 }

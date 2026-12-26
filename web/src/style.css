@@ -3,8 +3,6 @@
 @font-face { font-family: "Source Sans 3"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2") format("woff2"); }
 
-:root { color-scheme: light dark; --bg: #F4EEE3; --surface: #FFFDF8; --bar: #3A1B45; --hero: #4A1F4F; --text: #1F1620; --muted: #665860; --gold: #7A5A0F; --line: #1F16201A; --primary: #185AEF; --danger: #8E1B2C; }
-@media (prefers-color-scheme: dark) { :root { --bg: #110C14; --surface: #1D1523; --bar: #24132D; --hero: #341A3D; --text: #F3EBDD; --muted: #B9AD9F; --gold: #D4AF5A; --line: #F3EBDD17; --danger: #F0969E; } }
 
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; }
 main { max-width: 34rem; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px; text-align: center; }
@@ -85,13 +83,12 @@ article p { margin: 4px 0; white-space: pre-line; }
 .error:empty, #view > p:empty { display: none; }
 
 /* Welcome screen: night blue, gold and wine around a single light. */
-body.welcome { --bg: #F6EEE3; --surface: #FFFCF6; --text: #1F1A26; --muted: #6A5C62; --gold: #86641F; --line: #1F1A2620; --danger: #8E1B2C; color-scheme: light; }
 body.welcome main { padding: 0 0 24px; max-width: 30rem; }
 body.welcome main > img, body.welcome h1 { display: none; }
 body.welcome #view { gap: 4px; }
 body.welcome #view > :not(.welcome-hero) { margin-inline: 24px; }
 body.welcome #view > p:empty { display: none; }
-.welcome-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 300px; margin-bottom: 8px; padding: calc(20px + env(safe-area-inset-top)) 16px 40px; background: radial-gradient(circle at 50% 30%, #2A3A63, #0C1530 70%); color: #F6EEE3; border-radius: 0 0 50% 50% / 0 0 36px 36px; border-bottom: 2px solid #C9A24A; }
+.welcome-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 300px; margin-bottom: 8px; padding: calc(20px + env(safe-area-inset-top)) 16px 40px; background: radial-gradient(circle at 50% 30%, #6B2A22, #1C1210 72%); color: #F6EEE3; border-radius: 0 0 50% 50% / 0 0 36px 36px; border-bottom: 2px solid #C9A24A; }
 .welcome-hero p { margin: 0; font: italic 400 1.05rem "EB Garamond", Georgia, serif; }
 .welcome-hero .motto { margin-top: 12px; font: 600 1.7rem "EB Garamond", Georgia, serif; text-transform: uppercase; letter-spacing: .04em; }
 .crest { width: 112px; height: 112px; padding: 10px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 2px #C9A24A, 0 0 48px #F2C66D80; }
@@ -106,8 +103,6 @@ body.welcome button:not(.link) { background: #6B1A2A; border: 1px solid #C9A24A;
 body.welcome #status:empty { display: none; }
 
 /* One identity everywhere: night blue, wine and gold. */
-:root { --bg: #F6EEE3; --surface: #FFFCF6; --bar: #0F1B33; --hero: #6B1A2A; --text: #1F1A26; --muted: #6A5C62; --gold: #86641F; --line: #1F1A261F; --primary: #6B1A2A; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0B1122; --surface: #141C33; --bar: #0F1B33; --hero: #5A1826; --text: #F4ECDF; --muted: #B7AEB4; --gold: #D4AF5A; --line: #F4ECDF1A; --primary: #93283C; } }
 
 .verse { display: flex; align-items: flex-end; gap: 12px; margin: 0; padding: 18px 20px; border-radius: 14px; background: linear-gradient(105deg, #5A1826, #3A1220); color: #F8EFE2; text-align: left; border: 1px solid #C9A24A55; }
 .verse blockquote { flex: 1; margin: 0; }
@@ -124,3 +119,17 @@ body.welcome #status:empty { display: none; }
 .date-tile b { font: 600 1.9rem "EB Garamond", Georgia, serif; }
 .date-tile span { margin-top: 4px; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
 .upcoming > .date-tile { flex: none; }
+
+/* Candlelit nave: warm darkness or parchment, never a flat digital blue. */
+:root { color-scheme: light; --bg: #F4ECDD; --surface: #FFFBF2; --bar: #3B1119; --hero: #6B1A2A; --text: #231A14; --muted: #6C5B4E; --gold: #805A14; --line: #3B22141F; --primary: #6B1A2A; --danger: #8E1B2C; --glow: #E7B25A38; --stone: .2; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #120E0C; --surface: #1E1714; --bar: #1C1210; --hero: #571722; --text: #F3E9D8; --muted: #BCAB97; --gold: #D9B25C; --line: #F3E9D81A; --primary: #8F2638; --danger: #F0969E; --glow: #D98A2E2B; --stone: .11; }
+body { min-height: 100vh; isolation: isolate; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./ui/nave.svg") top center / 140px 240px repeat-x; opacity: var(--stone); -webkit-mask-image: linear-gradient(#000, transparent 60%); mask-image: linear-gradient(#000, transparent 60%); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(120% 60% at 50% 0%, var(--glow), transparent 70%), var(--bg); }
+#appbar { padding-inline: max(16px, calc((100% - 34rem) / 2)) max(8px, calc((100% - 34rem) / 2)); gap: 8px; }
+#menu { right: max(8px, calc((100% - 34rem) / 2)); }
+.theme-toggle { flex: none; width: 48px; padding: 0; display: grid; place-items: center; background: none; border: 0; color: inherit; }
+.theme-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-hero > .theme-toggle { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; background: none; border: 0; }
+body.welcome button.theme-toggle { background: none; border: 0; }
+#appbar strong { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

@@ -1,4 +1,5 @@
 import t from "../core/i18n.js";
+import { themeToggle } from "./theme.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -40,6 +41,6 @@ export function hero() {
   motto.textContent = "Unum cor, una vox.";
   const meaning = document.createElement("p");
   meaning.textContent = t.motto;
-  box.append(roseWindow(), logo, motto, meaning);
+  box.append(roseWindow(), themeToggle(), logo, motto, meaning);
   return box;
 }
