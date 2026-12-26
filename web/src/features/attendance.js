@@ -1,6 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
-import { button, el, field, form, show, showHome } from "./auth.js";
+import { button, el, field, form, show, tab } from "./auth.js";
 
 const KEY = "attendance";
 const NEXT = { undefined: "present", present: "absent", absent: "late", late: "excused", excused: "present" };
@@ -43,12 +43,12 @@ const label = (r) => new Date(r.starts_at).toLocaleString("fr", { weekday: "shor
 const canWrite = () => session.get().user.permissions.includes("attendance.write");
 
 export function showAttendance() {
-  const items = rehearsalsOf(load()).map((r) => button(`${label(r)} ${r.place}`, () => showSheet(r)));
+  const items = rehearsalsOf(load()).map((r) => button(`${label(r)} ${r.place}`, () => showSheet(r), "row"));
+  tab("attendance");
   show(
     el("h2", { textContent: t.attendance }),
     ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),
     ...(items.length ? items : [el("p", { textContent: t.noRehearsal })]),
-    button(t.back, showHome, "link"),
   );
 }
 

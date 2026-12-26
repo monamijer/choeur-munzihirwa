@@ -21,7 +21,8 @@ async function start() {
   const response = await api("me");
   if (response.ok) {
     session.set({ ...session.get(), user: response.data }, sessionStorage.getItem("session") !== null);
-    showHome(); // Roles may have changed since the last visit.
+    // Roles may have changed since the last visit; do not pull the person off another tab.
+    if (document.body.dataset.tab === "home") showHome();
   }
   if (response.status === 401 || response.status === 403) {
     session.clear();

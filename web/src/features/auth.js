@@ -3,6 +3,8 @@ import t from "../locales/fr.json";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
+import { season } from "../ui/liturgy.js";
+import { setTab } from "../ui/tabs.js";
 
 const view = () => document.querySelector("#view");
 
@@ -44,6 +46,7 @@ export function form(title, fields, submitText, onSubmit) {
 }
 
 export function showLogin(notice = "") {
+  setTab(null);
   const borrowed = el("input", { type: "checkbox", name: "borrowed" });
   const code = field("code", { inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code" });
   code.hidden = true;
@@ -83,18 +86,35 @@ function showRegister() {
   );
 }
 
+// Four tabs at most; the third one depends on the role.
+export function tab(active) {
+  const { permissions = [] } = session.get().user;
+  const third = permissions.includes("attendance.read") ? { attendance: showAttendance }
+    : permissions.includes("members.read") ? { members: () => showMembers(session.get().user) } : {};
+  setTab(active, { home: showHome, songs: showSongs, ...third, me: showMe });
+}
+
 export function showHome() {
+  tab("home");
+  const current = season();
+  show(
+    el("p", { className: `season ${current}`, textContent: `${t.liturgy} · ${t[`season_${current}`]}` }),
+    summary(),
+  );
+  sync(); // Fetch the member list while online, so attendance works later.
+}
+
+function showMe() {
+  tab("me");
   const { user } = session.get();
+  const row = (text, open) => button(text, open, "row");
+  const listsMembers = user.permissions?.includes("members.read");
   show(
     el("h2", { textContent: user.full_name }),
-    el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
-    summary(),
-    button(t.songs, showSongs),
-    ...(user.permissions?.includes("attendance.read") ? [button(t.attendance, showAttendance)] : []),
-    ...(user.permissions?.includes("members.read") ? [button(t.members, () => showMembers(user))] : []),
-    ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
-    // Offered quietly below the daily tasks: useful, never required.
-    ...(user.totp_setup ? [button(t.protect, showTotpSetup, "link")] : []),
+    el("small", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    ...(listsMembers ? [row(t.members, () => showMembers(user))] : []),
+    ...(user.can_approve ? [row(t.pendingAccounts, showPending), row(t.rolesTitle, showAccounts)] : []),
+    ...(user.totp_setup ? [row(t.protect, showTotpSetup)] : []),
     button(t.logout, async (event) => {
       // Unsent attendance is only discarded after a second, explicit tap.
       if (unsent() && event.target.textContent !== t.confirmLogout) {
@@ -108,12 +128,11 @@ export function showHome() {
       showLogin();
     }, "link"),
   );
-  sync(); // Fetch the member list while online, so attendance works later.
 }
 
 async function showPending() {
   const response = await api("accounts/pending");
-  const back = button(t.back, showHome, "link");
+  const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const rows = response.data.map((account) => {
     const approve = button(t.approve, async () => {
@@ -134,7 +153,7 @@ async function showPending() {
 
 async function showAccounts() {
   const response = await api("accounts");
-  const back = button(t.back, showHome, "link");
+  const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const rows = response.data.map((account) => el("li", {},
     el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: account.username })),
@@ -168,7 +187,7 @@ function showAccount(account) {
 
 async function showTotpSetup() {
   const response = await api("auth/totp/setup", {});
-  const back = button(t.back, showHome, "link");
+  const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const { uri, secret } = response.data;
   show(
@@ -179,7 +198,7 @@ async function showTotpSetup() {
       const result = await api("auth/totp/confirm", { code });
       if (!result.ok) return result;
       session.set({ ...session.get(), user: result.data }, sessionStorage.getItem("session") !== null);
-      showHome();
+      showMe();
     }),
     back,
   );

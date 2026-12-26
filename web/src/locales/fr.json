@@ -123,5 +123,11 @@
   "part_communion": "Communion",
   "part_thanksgiving": "Action de grâce",
   "part_sending": "Envoi",
-  "part_other": "Autre"
+  "part_other": "Autre",
+  "liturgy": "Temps liturgique",
+  "tab_home": "Accueil",
+  "tab_songs": "Chants",
+  "tab_attendance": "Appel",
+  "tab_members": "Membres",
+  "tab_me": "Moi"
 }

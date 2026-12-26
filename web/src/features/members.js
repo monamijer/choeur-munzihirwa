@@ -1,14 +1,15 @@
 import { api } from "../core/api.js";
 import t from "../locales/fr.json";
-import { button, el, errorText, field, form, show, showHome } from "./auth.js";
+import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
-const problem = (response, back) => show(el("p", { className: "error", textContent: errorText(response) }), back);
+const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 const canWrite = (user) => user.permissions.includes("members.write");
 
 export async function showMembers(user) {
-  const back = button(t.back, showHome, "link");
+  // Members is its own tab for some roles, and a sub-page of "me" for the others.
+  tab(user.permissions.includes("attendance.read") ? "me" : "members");
   const response = await api("members");
-  if (!response.ok) return problem(response, back);
+  if (!response.ok) return problem(response);
   const list = el("ul");
   const count = el("p");
   const render = (query) => {
@@ -23,7 +24,7 @@ export async function showMembers(user) {
   show(
     el("h2", { textContent: t.members }),
     ...(canWrite(user) ? [button(t.addMember, () => showMember(user)), button(t.importExcel, () => showImport(user))] : []),
-    search, count, list, back,
+    search, count, list,
   );
   render("");
 }

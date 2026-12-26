@@ -1,6 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
-import { button, el, errorText, field, form, show, showHome } from "./auth.js";
+import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
 const SEASONS = ["any", "advent", "christmas", "lent", "easter", "ordinary"];
 const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
@@ -35,6 +35,7 @@ export function summary() {
 }
 
 export function showSongs() {
+  tab("songs");
   const list = el("ul");
   const search = el("input", { type: "search", placeholder: t.searchSong, ariaLabel: t.searchSong });
   const season = el("select", { ariaLabel: t.season }, ...SEASONS.map((v) => el("option", { value: v, textContent: t[`season_${v}`] })));
@@ -47,7 +48,7 @@ export function showSongs() {
   };
   search.oninput = season.onchange = render;
   show(el("h2", { textContent: t.songs }), ...(canEdit() ? [button(t.addSong, () => editSong())] : []),
-    search, season, list, button(t.back, showHome, "link"));
+    search, season, list);
   render();
   refresh().then(render);
 }
