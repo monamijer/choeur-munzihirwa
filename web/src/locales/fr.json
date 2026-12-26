@@ -173,5 +173,8 @@
   "share": "Partager",
   "copied": "Texte copié",
   "createMine": "Créer ma fiche de membre",
-  "createMineHelp": "Votre compte n’a pas encore de fiche. Créez-la pour cotiser."
+  "createMineHelp": "Votre compte n’a pas encore de fiche. Créez-la pour cotiser.",
+  "presenceList": "Liste de présence",
+  "rehearsalsInYear": "répétition(s) sur les 12 derniers mois",
+  "downloadExcel": "Télécharger en Excel"
 }

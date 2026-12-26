@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { downloadButton } from "./reports.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
 const money = (value) => `${value.toLocaleString("fr")} FC`;
@@ -23,6 +24,7 @@ export async function showCash() {
     el("p", { className: "balance", textContent: money(balance) }),
     ...(can("cash.write") ? [button(t.receive, () => record(members)), button(t.spend, () => record(members, entries))] : []),
     ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
+    downloadButton("reports/cash.xlsx", "caisse"),
     el("h3", { textContent: `${t.latePayers} (${late.length})` }),
     el("ul", {}, ...late.map((m) => el("li", {}, el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) }))))),
     el("h3", { textContent: t.history }),

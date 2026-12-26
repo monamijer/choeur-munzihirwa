@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { showPresenceList } from "./reports.js";
 import { button, el, field, form, show, tab } from "./auth.js";
 
 const KEY = "attendance";
@@ -48,6 +49,7 @@ export function showAttendance() {
   show(
     el("h2", { textContent: t.attendance }),
     ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),
+    button(t.presenceList, showPresenceList, "row"),
     ...(items.length ? items : [el("p", { textContent: t.noRehearsal })]),
   );
 }
