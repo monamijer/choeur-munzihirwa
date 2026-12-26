@@ -7,6 +7,7 @@ import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
+import { hero } from "../ui/hero.js";
 import { setMenu } from "../ui/menu.js";
 
 const view = () => document.querySelector("#view");
@@ -51,10 +52,12 @@ export function form(title, fields, submitText, onSubmit) {
 
 export function showLogin(notice = "") {
   setTab(null);
+  document.body.classList.add("welcome");
   const borrowed = el("input", { type: "checkbox", name: "borrowed" });
   const code = field("code", { inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code" });
   code.hidden = true;
   show(
+    hero(),
     el("p", { textContent: notice, role: "status" }),
     form(t.login, [
       field("identifier", { required: true, autocomplete: "username", autocapitalize: "none" }),
@@ -75,6 +78,7 @@ export function showLogin(notice = "") {
 }
 
 function showRegister() {
+  document.body.classList.remove("welcome");
   show(
     form(t.createAccount, [
       field("full_name", { required: true, minLength: 3, autocomplete: "name" }),

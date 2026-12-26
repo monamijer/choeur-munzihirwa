@@ -24,6 +24,7 @@ function icon(name) {
 export function setTab(active, tabs = {}) {
   const nav = document.querySelector("#tabs");
   document.body.dataset.tab = active ?? "";
+  document.body.classList.remove("welcome");
   document.body.classList.toggle("signed", Boolean(active));
   nav.hidden = !active;
   document.querySelector("#appbar").hidden = !active;

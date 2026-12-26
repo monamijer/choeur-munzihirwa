@@ -83,3 +83,24 @@ article p { margin: 4px 0; white-space: pre-line; }
 #tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 #view > p:not([class]) { margin: 0; text-align: left; color: var(--muted); }
 .error:empty, #view > p:empty { display: none; }
+
+/* Welcome screen: night blue, gold and wine around a single light. */
+body.welcome { --bg: #F6EEE3; --surface: #FFFCF6; --text: #1F1A26; --muted: #6A5C62; --gold: #86641F; --line: #1F1A2620; --danger: #8E1B2C; color-scheme: light; }
+body.welcome main { padding: 0 0 24px; max-width: 30rem; }
+body.welcome main > img, body.welcome h1 { display: none; }
+body.welcome #view { gap: 4px; }
+body.welcome #view > :not(.welcome-hero) { margin-inline: 24px; }
+body.welcome #view > p:empty { display: none; }
+.welcome-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 300px; margin-bottom: 8px; padding: calc(20px + env(safe-area-inset-top)) 16px 40px; background: radial-gradient(circle at 50% 30%, #2A3A63, #0C1530 70%); color: #F6EEE3; border-radius: 0 0 50% 50% / 0 0 36px 36px; border-bottom: 2px solid #C9A24A; }
+.welcome-hero p { margin: 0; font: italic 400 1.05rem "EB Garamond", Georgia, serif; }
+.welcome-hero .motto { margin-top: 12px; font: 600 1.7rem "EB Garamond", Georgia, serif; text-transform: uppercase; letter-spacing: .04em; }
+.crest { width: 112px; height: 112px; padding: 10px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 2px #C9A24A, 0 0 48px #F2C66D80; }
+.photo, .rose { position: absolute; z-index: -1; }
+.photo { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55); }
+.photo ~ .rose { display: none; }
+.rose { width: 360px; height: 360px; top: -86px; opacity: .55; }
+.rose path, .rose circle { stroke: #D4AF5A; stroke-width: 1.2; }
+.rose .wine { fill: #7A1F33; } .rose .blue { fill: #2F55A8; } .rose .amber { fill: #C9902F; } .rose .ring { fill: none; }
+body.welcome form h2 { display: none; }
+body.welcome button:not(.link) { background: #6B1A2A; border: 1px solid #C9A24A; }
+body.welcome #status:empty { display: none; }
