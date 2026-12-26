@@ -8,7 +8,7 @@ const listFiles = (dir) => readdirSync(dir).flatMap((name) => {
   return statSync(path).isDirectory() ? listFiles(path) : [path];
 });
 
-const CSP = "default-src 'self'; connect-src 'self' https://monamijer.pythonanywhere.com http://127.0.0.1:8000; object-src 'none'; base-uri 'self'";
+const CSP = "default-src 'self'; connect-src 'self' https://munzihirwa.pythonanywhere.com http://127.0.0.1:8000; object-src 'none'; base-uri 'self'";
 
 function appShell() {
   return {
