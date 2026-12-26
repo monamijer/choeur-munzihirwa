@@ -1,5 +1,5 @@
 import { download } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, tab } from "./auth.js";
 
 const LAST = "lastBackup"; // Date of the last copy made from this phone.
@@ -7,7 +7,7 @@ const LAST = "lastBackup"; // Date of the last copy made from this phone.
 export function backupLabel() {
   const last = localStorage.getItem(LAST);
   const stale = !last || Date.now() - new Date(last) > 7 * 86400000;
-  const when = last ? new Date(last).toLocaleDateString("fr") : t.never;
+  const when = last ? new Date(last).toLocaleDateString(language) : t.never;
   return `${t.backup} · ${when}${stale ? ` · ${t.toDo}` : ""}`;
 }
 

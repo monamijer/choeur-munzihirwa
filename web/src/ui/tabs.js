@@ -1,4 +1,4 @@
-import t from "../locales/fr.json";
+import t from "../core/i18n.js";
 
 // 24px outline icons; every tab also carries its word.
 const ICONS = {

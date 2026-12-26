@@ -1,5 +1,5 @@
 import { api, session } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
 import { avatar, button, el, field, form, show, tab } from "./auth.js";
 
@@ -40,7 +40,7 @@ export async function sync() {
 
 const rehearsalsOf = (data) => [...Object.values(data.newRehearsals),
   ...data.rehearsals.filter((r) => !data.newRehearsals[r.id])].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-const label = (r) => new Date(r.starts_at).toLocaleString("fr", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const label = (r) => new Date(r.starts_at).toLocaleString(language, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const canWrite = () => session.get().user.permissions.includes("attendance.write");
 
 export function showAttendance() {

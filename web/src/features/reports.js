@@ -1,5 +1,5 @@
 import { api, download } from "../core/api.js";
-import t from "../locales/fr.json";
+import t from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
 import { avatar, button, el, errorText, show, tab } from "./auth.js";
 

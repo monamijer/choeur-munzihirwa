@@ -1,5 +1,5 @@
 import { api } from "../core/api.js";
-import t from "../locales/fr.json";
+import t from "../core/i18n.js";
 import { avatar, button, el, errorText, field, form, show, tab } from "./auth.js";
 
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));

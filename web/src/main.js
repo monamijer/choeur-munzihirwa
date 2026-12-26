@@ -1,7 +1,7 @@
 import { api, session } from "./core/api.js";
 import { sync } from "./features/attendance.js";
 import { showHome, showLogin } from "./features/auth.js";
-import fr from "./locales/fr.json";
+import fr from "./core/i18n.js";
 import "./style.css";
 
 for (const element of document.querySelectorAll("[data-i18n]")) {

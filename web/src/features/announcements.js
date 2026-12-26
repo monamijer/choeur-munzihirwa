@@ -1,5 +1,5 @@
 import { api, session } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, showHome } from "./auth.js";
 
 const canPublish = () => session.get().user.permissions.includes("announcements.write");
@@ -41,7 +41,7 @@ export function announcementList(items = []) {
       }, "link");
       actions.push(el("div", {}, send, remove));
     }
-    return el("article", {}, el("small", { textContent: new Date(item.created_at).toLocaleDateString("fr") }),
+    return el("article", {}, el("small", { textContent: new Date(item.created_at).toLocaleDateString(language) }),
       el("p", { textContent: item.body }), ...actions);
   });
   return [...(canPublish() ? [button(t.newAnnouncement, publish, "row")] : []), ...cards];

@@ -1,5 +1,5 @@
 import { api, session } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { language } from "../core/i18n.js";
 import { announcementList } from "./announcements.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
@@ -9,7 +9,7 @@ const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", 
 // Songs are not personal data: they stay on the phone for offline use.
 const load = () => JSON.parse(localStorage.getItem("library")) ?? { songs: [], rehearsals: [] };
 const canEdit = () => session.get().user.permissions.includes("songs.write");
-const when = (r) => new Date(r.starts_at).toLocaleString("fr", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const when = (r) => new Date(r.starts_at).toLocaleString(language, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const byMass = (a, b) => PARTS.indexOf(a.mass_part) - PARTS.indexOf(b.mass_part);
 
 async function refresh() {

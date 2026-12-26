@@ -1,4 +1,4 @@
-import t from "../locales/fr.json";
+import t from "../core/i18n.js";
 
 const panel = () => document.querySelector("#menu");
 

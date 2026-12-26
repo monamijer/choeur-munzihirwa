@@ -1,9 +1,9 @@
 import { api, session } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { language } from "../core/i18n.js";
 import { downloadButton } from "./reports.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
-const money = (value) => `${value.toLocaleString("fr")} FC`;
+const money = (value) => `${value.toLocaleString(language)} FC`;
 const can = (permission) => session.get().user.permissions.includes(permission);
 const status = (s) => (s.late_months ? `${t.late} : ${s.late_months} ${t.months} · ${money(s.late_amount)}` : t.upToDate);
 const today = () => new Date().toLocaleDateString("sv");

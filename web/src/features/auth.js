@@ -1,5 +1,5 @@
 import { api, session } from "../core/api.js";
-import t from "../locales/fr.json";
+import t, { LANGUAGES, language, setLanguage } from "../core/i18n.js";
 import { backupLabel, showBackup } from "./backup.js";
 import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
@@ -70,6 +70,7 @@ export function showLogin(notice = "") {
       showHome();
     }),
     button(t.createAccount, showRegister, "link"),
+    languagePicker(),
   );
 }
 
@@ -152,6 +153,7 @@ function showMe() {
     el("div", { className: "profile" }, avatar(user.full_name),
       el("h2", { textContent: user.full_name }), el("small", { textContent: `${roles} · ${user.username}` })),
     button(t.myDues, showDues, "row"),
+    languagePicker(),
   );
 }
 
@@ -227,4 +229,10 @@ async function showTotpSetup() {
     }),
     back,
   );
+}
+
+// Each language is named in itself, so anyone can find their own.
+function languagePicker() {
+  return el("select", { ariaLabel: "Langue · Language · Lugha", onchange: (event) => setLanguage(event.target.value) },
+    ...LANGUAGES.map(([value, textContent]) => el("option", { value, textContent, selected: value === language })));
 }
