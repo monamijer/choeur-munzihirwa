@@ -42,14 +42,19 @@ function form(title, fields, submitText, onSubmit) {
 
 export function showLogin(notice = "") {
   const borrowed = el("input", { type: "checkbox", name: "borrowed" });
+  const code = field("code", { inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code" });
+  code.hidden = true;
   show(
     el("p", { textContent: notice, role: "status" }),
     form(t.login, [
       field("identifier", { required: true, autocomplete: "username", autocapitalize: "none" }),
       field("pin", { ...pinProps, autocomplete: "current-password" }),
+      code,
       el("label", { className: "check" }, borrowed, t.borrowed),
-    ], t.enter, async ({ identifier, pin }) => {
-      const response = await api("auth/login", { identifier: identifier.trim(), pin });
+    ], t.enter, async ({ identifier, pin, code: digits }) => {
+      const body = { identifier: identifier.trim(), pin, ...(digits && { code: digits }) };
+      const response = await api("auth/login", body);
+      if (response.data?.code === "totp_required") code.hidden = false;
       if (!response.ok) return response;
       session.set(response.data, borrowed.checked);
       showHome();
@@ -80,6 +85,7 @@ export function showHome() {
   show(
     el("h2", { textContent: user.full_name }),
     el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    ...(user.totp_setup ? [button(t.protect, showTotpSetup)] : []),
     ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
     button(t.logout, async () => {
       // Sign out locally even when offline; the server session then expires on its own.
@@ -142,5 +148,24 @@ function showAccount(account) {
     button(t.save, () => send("roles", { roles: boxes.filter((box) => box.checked).map((box) => box.value) })),
     suspend,
     button(t.back, showAccounts, "link"),
+  );
+}
+
+async function showTotpSetup() {
+  const response = await api("auth/totp/setup", {});
+  const back = button(t.back, showHome, "link");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
+  const { uri, secret } = response.data;
+  show(
+    el("p", { textContent: t.protectHelp }),
+    el("a", { href: uri, textContent: t.openAuthenticator }),
+    el("p", { className: "secret", textContent: secret.match(/.{1,4}/g).join(" ") }),
+    form(t.protect, [field("code", { inputMode: "numeric", maxLength: 6, required: true })], t.save, async ({ code }) => {
+      const result = await api("auth/totp/confirm", { code });
+      if (!result.ok) return result;
+      session.set({ ...session.get(), user: result.data }, sessionStorage.getItem("session") !== null);
+      showHome();
+    }),
+    back,
   );
 }

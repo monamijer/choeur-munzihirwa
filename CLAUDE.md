@@ -56,3 +56,7 @@ CLAUDE.md
 | 10 | 14 | Essai avec 5 membres, corrections | Critères de `intent.md` mesurés |
 
 En cas de retard, reporter dans cet ordre : annonces, rapports, import Excel.
+
+## Release
+- Work and test locally. Deploy only when releasing `v1.0.0` (manual workflow).
+- Local database: `DJANGO_DEBUG=1 python manage.py migrate` after each pull that adds a migration.

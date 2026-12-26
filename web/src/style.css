@@ -19,3 +19,5 @@ small { display: block; }
 .error { color: #8E1B2C; }
 @media (prefers-color-scheme: dark) { .error { color: #F0969E; } }
 [hidden] { display: none; }
+.secret { font-family: ui-monospace, monospace; user-select: all; overflow-wrap: anywhere; }
+a { color: inherit; }

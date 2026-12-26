@@ -3,10 +3,10 @@ from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.validators import UniqueValidator
 
-from . import services
+from . import services, totp
 from .models import User
 
 
@@ -14,9 +14,14 @@ class AuthThrottle(AnonRateThrottle):
     rate = "20/min"
 
 
+class CodeThrottle(UserRateThrottle):
+    rate = "10/min"
+
+
 class CanApprove(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.has_perm("accounts.approve_user")
+        user = request.user
+        return user.is_authenticated and user.totp_confirmed and user.has_perm("accounts.approve_user")
 
 
 pin_field = RegexValidator(r"^[0-9]{6}\Z", "invalid_pin")
@@ -40,6 +45,7 @@ class RegisterSerializer(serializers.Serializer):
 class LoginSerializer(serializers.Serializer):
     identifier = serializers.CharField(max_length=254)
     pin = serializers.CharField(validators=[pin_field])
+    code = serializers.CharField(required=False, max_length=6)
 
 
 def profile(user):
@@ -47,7 +53,8 @@ def profile(user):
         "id": str(user.id),
         "username": user.username,
         "full_name": user.full_name,
-        "can_approve": user.has_perm("accounts.approve_user"),
+        "can_approve": user.totp_confirmed and user.has_perm("accounts.approve_user"),
+        "totp_setup": totp.needs_setup(user),
         "roles": sorted(user.groups.values_list("name", flat=True)),
     }
 
@@ -142,3 +149,22 @@ def roles(request, user_id):
 @permission_classes([CanApprove])
 def suspend(request, user_id):
     return change_account(user_id, lambda user: services.suspend(user, request.user))
+
+
+@api_view(["POST"])
+def totp_setup(request):
+    # A confirmed secret is never replaced here: that needs the server console.
+    if not totp.needs_setup(request.user):
+        return Response({"code": "not_allowed"}, status=403)
+    return Response({"uri": totp.new_secret(request.user), "secret": request.user.totp_secret})
+
+
+@api_view(["POST"])
+@throttle_classes([CodeThrottle])
+def totp_confirm(request):
+    user = request.user
+    code = str(request.data.get("code", ""))
+    if user.totp_confirmed or not user.totp_secret or not totp.verify(user, code):
+        return Response({"code": "invalid_code"}, status=400)
+    services.confirm_totp(user, keep=request.auth)
+    return Response(profile(user))

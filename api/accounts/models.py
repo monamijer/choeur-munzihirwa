@@ -19,6 +19,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     failed_attempts = models.PositiveSmallIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
+    totp_secret = models.CharField(max_length=32, blank=True)
+    totp_confirmed = models.BooleanField(default=False)
+    totp_last_step = models.PositiveIntegerField(default=0)
 
     objects = BaseUserManager()
     USERNAME_FIELD = "username"

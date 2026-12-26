@@ -8,6 +8,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import totp
 from .models import AuditLog, DeviceSession, User
 
 MAX_ATTEMPTS = 5
@@ -40,7 +41,15 @@ def register(full_name, pin, phone=None, email=None):
     return user
 
 
-def authenticate(identifier, pin):
+def record_failure(user, now):
+    user.failed_attempts += 1
+    if user.failed_attempts >= MAX_ATTEMPTS:
+        user.failed_attempts, user.locked_until = 0, now + LOCK_DURATION
+        AuditLog.objects.create(action="account.locked", target=str(user.id))
+    user.save(update_fields=["failed_attempts", "locked_until"])
+
+
+def authenticate(identifier, pin, code=""):
     """Return (user, error_code). Failed attempts are counted and lock the account."""
     user = User.objects.filter(
         Q(username=identifier.lower()) | Q(phone=identifier) | Q(email=identifier.lower())
@@ -52,14 +61,16 @@ def authenticate(identifier, pin):
     if user.locked_until and user.locked_until > now:
         return None, "account_locked"
     if not user.check_password(pin):
-        user.failed_attempts += 1
-        if user.failed_attempts >= MAX_ATTEMPTS:
-            user.failed_attempts, user.locked_until = 0, now + LOCK_DURATION
-            AuditLog.objects.create(action="account.locked", target=str(user.id))
-        user.save(update_fields=["failed_attempts", "locked_until"])
+        record_failure(user, now)
         return None, "invalid_credentials"
     if user.status != User.Status.ACTIVE:
         return None, f"account_{user.status}"
+    if user.totp_confirmed:
+        if not code:
+            return None, "totp_required"
+        if not totp.verify(user, code):
+            record_failure(user, now)
+            return None, "invalid_code"
     user.failed_attempts, user.locked_until, user.last_login = 0, None, now
     user.save(update_fields=["failed_attempts", "locked_until", "last_login"])
     AuditLog.objects.create(actor=user, action="session.opened")
@@ -116,3 +127,11 @@ def suspend(user, actor):
     user.save(update_fields=["status"])
     DeviceSession.objects.filter(user=user).delete()
     AuditLog.objects.create(actor=actor, action="account.suspended", target=str(user.id))
+
+
+@transaction.atomic
+def confirm_totp(user, keep):
+    user.totp_confirmed = True
+    user.save(update_fields=["totp_confirmed"])
+    DeviceSession.objects.filter(user=user).exclude(pk=keep.pk).delete()
+    AuditLog.objects.create(actor=user, action="account.totp_enabled", target=str(user.id))

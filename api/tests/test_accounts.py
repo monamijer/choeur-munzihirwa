@@ -1,3 +1,4 @@
+import pyotp
 import pytest
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
@@ -27,7 +28,7 @@ def login(client, identifier, pin=PIN):
 
 
 def bearer(client, user):
-    return {"HTTP_AUTHORIZATION": f"Bearer {login(client, user.username).json()['token']}"}
+    return {"HTTP_AUTHORIZATION": f"Bearer {services.open_session(user)}"}
 
 
 def test_new_account_cannot_log_in_before_approval(client):
@@ -52,6 +53,8 @@ def test_five_failures_lock_the_account(client):
 def test_only_an_approver_can_approve(client):
     member, waiting, admin = make_user("Member"), make_user("Waiting", active=False), make_user("Admin")
     admin.user_permissions.add(Permission.objects.get(codename="approve_user"))
+    admin.totp_confirmed = True
+    admin.save()
     url = f"/api/v1/accounts/{waiting.id}/approve"
     assert client.post(url).status_code == 401
     assert client.post(url, **bearer(client, member)).status_code == 403
@@ -76,6 +79,8 @@ def test_create_admin_command_and_pending_list(client, monkeypatch):
     call_command("create_admin", "Chief Admin")
     make_user("Waiting", active=False)
     admin = User.objects.get(username="chief.admin")
+    admin.totp_confirmed = True
+    admin.save()
     response = client.get("/api/v1/accounts/pending", **bearer(client, admin))
     assert [row["username"] for row in response.json()] == ["waiting"]
 
@@ -83,6 +88,8 @@ def test_create_admin_command_and_pending_list(client, monkeypatch):
 def test_roles_and_last_administrator_protection(client):
     director, other = make_user("Director"), make_user("President")
     director.groups.add(services.role_group("Administrator"))
+    director.totp_confirmed = True
+    director.save()
     headers = bearer(client, director)
 
     def post(user, action, body=None):
@@ -102,3 +109,26 @@ def test_member_cannot_manage_roles(client):
     headers = bearer(client, member)
     assert client.get("/api/v1/accounts", **headers).status_code == 403
     assert client.post(f"/api/v1/accounts/{member.id}/roles", **headers).status_code == 403
+
+
+def test_admin_must_enrol_then_log_in_with_a_code(client, monkeypatch):
+    admin = make_user("New Admin")
+    admin.groups.add(services.role_group("Administrator"))
+    headers = bearer(client, admin)
+    assert client.get("/api/v1/accounts", **headers).status_code == 403
+    secret = client.post("/api/v1/auth/totp/setup", **headers).json()["secret"]
+    clock = [1_800_000_000]
+    monkeypatch.setattr("accounts.totp.time.time", lambda: clock[0])
+    code = pyotp.TOTP(secret).at(clock[0])
+    assert client.post("/api/v1/auth/totp/confirm", {"code": code}, **headers).status_code == 200
+    assert client.get("/api/v1/accounts", **headers).status_code == 200
+    assert client.post("/api/v1/auth/totp/setup", **headers).status_code == 403
+    assert login(client, admin.username).json() == {"code": "totp_required"}
+
+    def with_code(value):
+        body = {"identifier": admin.username, "pin": PIN, "code": value}
+        return client.post("/api/v1/auth/login", body, content_type="application/json")
+
+    assert with_code(code).json() == {"code": "invalid_code"}  # A used code cannot be replayed.
+    clock[0] += 30
+    assert with_code(pyotp.TOTP(secret).at(clock[0])).status_code == 200
