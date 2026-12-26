@@ -185,5 +185,8 @@
   "verse_sing": "Chantez pour notre Dieu, chantez.",
   "verse_breath": "Que tout ce qui respire loue le Seigneur.",
   "lightMode": "Mode clair",
-  "darkMode": "Mode sombre"
+  "darkMode": "Mode sombre",
+  "updateReady": "Une nouvelle version est disponible",
+  "updateNow": "Mettre à jour",
+  "updateLater": "Plus tard"
 }

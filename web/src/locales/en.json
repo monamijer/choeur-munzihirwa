@@ -185,5 +185,8 @@
   "verse_sing": "Sing to our God, sing.",
   "verse_breath": "Let everything that breathes praise the Lord.",
   "lightMode": "Light mode",
-  "darkMode": "Dark mode"
+  "darkMode": "Dark mode",
+  "updateReady": "A new version is available",
+  "updateNow": "Update",
+  "updateLater": "Later"
 }

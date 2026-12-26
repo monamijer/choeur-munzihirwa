@@ -2,6 +2,7 @@ import { api, session } from "./core/api.js";
 import { sync } from "./features/attendance.js";
 import { showHome, showLogin } from "./features/auth.js";
 import fr from "./core/i18n.js";
+import { watchForUpdates } from "./ui/update.js";
 import { themeToggle } from "./ui/theme.js";
 import "./style.css";
 
@@ -54,5 +55,5 @@ const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
 document.querySelector("#ios-hint").hidden = !isIos || navigator.standalone === true;
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register("./sw.js");
+  watchForUpdates();
 }

@@ -185,5 +185,8 @@
   "verse_sing": "Mwimbieni Mungu wetu, imbeni.",
   "verse_breath": "Kila chenye pumzi na kimsifu Bwana.",
   "lightMode": "Mwonekano mwangavu",
-  "darkMode": "Mwonekano mweusi"
+  "darkMode": "Mwonekano mweusi",
+  "updateReady": "Toleo jipya linapatikana",
+  "updateNow": "Sasisha",
+  "updateLater": "Baadaye"
 }
