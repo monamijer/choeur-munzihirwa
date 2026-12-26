@@ -18,7 +18,11 @@ async function start() {
   if (!session.get()) return showLogin();
   showHome(); // Cached profile first, so the app opens without a network.
   const response = await api("me");
-  if (response.status === 401) {
+  if (response.ok) {
+    session.set({ ...session.get(), user: response.data }, sessionStorage.getItem("session") !== null);
+    showHome(); // Roles may have changed since the last visit.
+  }
+  if (response.status === 401 || response.status === 403) {
     session.clear();
     showLogin();
   }

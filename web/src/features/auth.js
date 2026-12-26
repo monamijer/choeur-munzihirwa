@@ -79,7 +79,8 @@ export function showHome() {
   const { user } = session.get();
   show(
     el("h2", { textContent: user.full_name }),
-    ...(user.can_approve ? [button(t.pendingAccounts, showPending)] : []),
+    el("p", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    ...(user.can_approve ? [button(t.pendingAccounts, showPending), button(t.rolesTitle, showAccounts)] : []),
     button(t.logout, async () => {
       // Sign out locally even when offline; the server session then expires on its own.
       await api("auth/logout", {});
@@ -107,5 +108,39 @@ async function showPending() {
     el("h2", { textContent: t.pendingAccounts }),
     rows.length ? el("ul", {}, ...rows) : el("p", { textContent: t.nothingPending }),
     back,
+  );
+}
+
+async function showAccounts() {
+  const response = await api("accounts");
+  const back = button(t.back, showHome, "link");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
+  const rows = response.data.map((account) => el("li", {},
+    el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: account.username })),
+    button(t.edit, () => showAccount(account))));
+  show(el("h2", { textContent: t.rolesTitle }), el("ul", {}, ...rows), back);
+}
+
+function showAccount(account) {
+  const boxes = ["Administrator", "Choir master", "Discipline officer", "Treasurer", "Secretary"].map((role) =>
+    el("input", { type: "checkbox", value: role, checked: account.roles.includes(role) }));
+  const message = el("p", { className: "error", role: "alert" });
+  const send = async (action, body) => {
+    const result = await api(`accounts/${account.id}/${action}`, body);
+    if (result.ok) return showAccounts();
+    message.textContent = errorText(result);
+  };
+  const suspend = button(t.suspend, () => {
+    // Two taps: deactivating an account must never happen by accident.
+    if (suspend.textContent === t.suspend) suspend.textContent = t.confirmSuspend;
+    else send("suspend", {});
+  }, "link");
+  show(
+    el("h2", { textContent: account.full_name }),
+    ...boxes.map((box) => el("label", { className: "check" }, box, t[`role_${box.value}`])),
+    message,
+    button(t.save, () => send("roles", { roles: boxes.filter((box) => box.checked).map((box) => box.value) })),
+    suspend,
+    button(t.back, showAccounts, "link"),
   );
 }

@@ -2,6 +2,7 @@ import hashlib
 import secrets
 from datetime import timedelta
 
+from django.contrib.auth.models import Group, Permission
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -76,3 +77,42 @@ def approve(user, actor):
     user.status = User.Status.ACTIVE
     user.save(update_fields=["status"])
     AuditLog.objects.create(actor=actor, action="account.approved", target=str(user.id))
+
+
+ADMIN_ROLE = "Administrator"
+ROLES = [ADMIN_ROLE, "Choir master", "Discipline officer", "Treasurer", "Secretary"]
+
+
+class LastAdminError(Exception):
+    pass
+
+
+def role_group(name):
+    group, _ = Group.objects.get_or_create(name=name)
+    if name == ADMIN_ROLE:
+        group.permissions.add(Permission.objects.get(codename="approve_user"))
+    return group
+
+
+def ensure_another_admin(user):
+    """Refuse any change that would leave the choir without an active administrator."""
+    admins = User.objects.filter(status=User.Status.ACTIVE, groups__name=ADMIN_ROLE)
+    if admins.filter(id=user.id).exists() and not admins.exclude(id=user.id).exists():
+        raise LastAdminError
+
+
+@transaction.atomic
+def set_roles(user, roles, actor):
+    if ADMIN_ROLE not in roles:
+        ensure_another_admin(user)
+    user.groups.set([role_group(name) for name in roles])
+    AuditLog.objects.create(actor=actor, action="account.roles_changed", target=str(user.id))
+
+
+@transaction.atomic
+def suspend(user, actor):
+    ensure_another_admin(user)
+    user.status = User.Status.SUSPENDED
+    user.save(update_fields=["status"])
+    DeviceSession.objects.filter(user=user).delete()
+    AuditLog.objects.create(actor=actor, action="account.suspended", target=str(user.id))

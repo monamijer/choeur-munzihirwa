@@ -30,5 +30,17 @@
   "error_phone": "Téléphone invalide ou déjà utilisé.",
   "error_email": "E-mail invalide ou déjà utilisé.",
   "error_full_name": "Écrivez le prénom et le nom.",
-  "error_unknown": "Une erreur est survenue. Réessayez."
+  "error_unknown": "Une erreur est survenue. Réessayez.",
+  "rolesTitle": "Membres et rôles",
+  "edit": "Modifier",
+  "save": "Enregistrer",
+  "suspend": "Désactiver le compte",
+  "confirmSuspend": "Toucher encore pour désactiver",
+  "error_last_admin": "Impossible : il faut au moins un administrateur.",
+  "role_member": "Choriste",
+  "role_Administrator": "Administrateur",
+  "role_Choir master": "Chef de chœur",
+  "role_Discipline officer": "Disciplinaire",
+  "role_Treasurer": "Trésorier",
+  "role_Secretary": "Secrétaire"
 }

@@ -1,6 +1,5 @@
 from getpass import getpass
 
-from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand, CommandError
 
 from accounts import services
@@ -21,10 +20,8 @@ class Command(BaseCommand):
             raise CommandError("PIN is too easy to guess")
         if pin != getpass("Repeat PIN: "):
             raise CommandError("The two PINs do not match")
-        group, _ = Group.objects.get_or_create(name="Administrator")
-        group.permissions.add(Permission.objects.get(codename="approve_user"))
         user = services.register(full_name, pin)
         user.status = User.Status.ACTIVE
         user.save(update_fields=["status"])
-        user.groups.add(group)
+        user.groups.add(services.role_group(services.ADMIN_ROLE))
         self.stdout.write(f"Administrator created. Username: {user.username}")

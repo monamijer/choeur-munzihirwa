@@ -48,6 +48,7 @@ def profile(user):
         "username": user.username,
         "full_name": user.full_name,
         "can_approve": user.has_perm("accounts.approve_user"),
+        "roles": sorted(user.groups.values_list("name", flat=True)),
     }
 
 
@@ -99,3 +100,45 @@ def approve(request, user_id):
         return Response({"code": "not_found"}, status=404)
     services.approve(user, request.user)
     return Response(status=204)
+
+
+def role_names(user):
+    return sorted(group.name for group in user.groups.all())
+
+
+class RolesSerializer(serializers.Serializer):
+    roles = serializers.ListField(child=serializers.ChoiceField(services.ROLES))
+
+
+@api_view(["GET"])
+@permission_classes([CanApprove])
+def active_accounts(request):
+    users = User.objects.filter(status=User.Status.ACTIVE).prefetch_related("groups").order_by("full_name")
+    return Response([
+        {"id": str(u.id), "full_name": u.full_name, "username": u.username, "roles": role_names(u)} for u in users
+    ])
+
+
+def change_account(user_id, change):
+    user = User.objects.filter(id=user_id, status=User.Status.ACTIVE).first()
+    if user is None:
+        return Response({"code": "not_found"}, status=404)
+    try:
+        change(user)
+    except services.LastAdminError:
+        return Response({"code": "last_admin"}, status=409)
+    return Response(status=204)
+
+
+@api_view(["POST"])
+@permission_classes([CanApprove])
+def roles(request, user_id):
+    data = RolesSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    return change_account(user_id, lambda user: services.set_roles(user, data.validated_data["roles"], request.user))
+
+
+@api_view(["POST"])
+@permission_classes([CanApprove])
+def suspend(request, user_id):
+    return change_account(user_id, lambda user: services.suspend(user, request.user))

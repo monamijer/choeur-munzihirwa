@@ -78,3 +78,27 @@ def test_create_admin_command_and_pending_list(client, monkeypatch):
     admin = User.objects.get(username="chief.admin")
     response = client.get("/api/v1/accounts/pending", **bearer(client, admin))
     assert [row["username"] for row in response.json()] == ["waiting"]
+
+
+def test_roles_and_last_administrator_protection(client):
+    director, other = make_user("Director"), make_user("President")
+    director.groups.add(services.role_group("Administrator"))
+    headers = bearer(client, director)
+
+    def post(user, action, body=None):
+        url = f"/api/v1/accounts/{user.id}/{action}"
+        return client.post(url, body or {}, content_type="application/json", **headers)
+
+    assert post(director, "roles", {"roles": []}).json() == {"code": "last_admin"}
+    assert post(director, "suspend").status_code == 409
+    assert post(other, "roles", {"roles": ["Root"]}).status_code == 400
+    assert post(other, "roles", {"roles": ["Administrator"]}).status_code == 204
+    assert post(other, "suspend").status_code == 204
+    assert login(client, other.username).json() == {"code": "account_suspended"}
+
+
+def test_member_cannot_manage_roles(client):
+    member = make_user("Simple Member")
+    headers = bearer(client, member)
+    assert client.get("/api/v1/accounts", **headers).status_code == 403
+    assert client.post(f"/api/v1/accounts/{member.id}/roles", **headers).status_code == 403

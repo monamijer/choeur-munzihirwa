@@ -16,6 +16,9 @@ urlpatterns = [
     path("api/v1/auth/login", accounts.login),
     path("api/v1/auth/logout", accounts.logout),
     path("api/v1/me", accounts.me),
+    path("api/v1/accounts", accounts.active_accounts),
     path("api/v1/accounts/pending", accounts.pending),
+    path("api/v1/accounts/<uuid:user_id>/roles", accounts.roles),
+    path("api/v1/accounts/<uuid:user_id>/suspend", accounts.suspend),
     path("api/v1/accounts/<uuid:user_id>/approve", accounts.approve),
 ]
