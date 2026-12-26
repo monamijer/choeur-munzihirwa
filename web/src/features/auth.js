@@ -8,6 +8,7 @@ import { showMembers } from "./members.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
+import { verseCard } from "../ui/verse.js";
 import { setMenu } from "../ui/menu.js";
 
 const view = () => document.querySelector("#view");
@@ -143,6 +144,7 @@ export function showHome() {
   const current = season();
   show(
     el("p", { className: `season ${current}`, textContent: `${t.liturgy} · ${t[`season_${current}`]}` }),
+    verseCard(),
     summary(),
     duesLine(),
   );

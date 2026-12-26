@@ -26,7 +26,14 @@ export function summary() {
     if (!next) return box.replaceChildren(el("p", { textContent: t.noUpcoming }), ...news);
     const chosen = songs.filter((s) => next.songs.includes(s.id)).sort(byMass);
     box.replaceChildren(
-      el("p", { className: "hero" }, el("small", { textContent: t.nextRehearsal }), el("strong", { textContent: when(next) }), el("small", { textContent: next.place })),
+      el("h3", { textContent: t.nextRehearsal }),
+      el("div", { className: "upcoming" },
+        el("div", { className: "date-tile" },
+          el("b", { textContent: new Date(next.starts_at).getDate() }),
+          el("span", { textContent: new Date(next.starts_at).toLocaleDateString(language, { month: "short" }) })),
+        el("div", {},
+          el("strong", { textContent: new Date(next.starts_at).toLocaleDateString(language, { weekday: "long" }) }),
+          el("small", { textContent: [new Date(next.starts_at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" }), next.place].filter(Boolean).join(" · ") }))),
       ...chosen.map((song) => button(`${t[`part_${song.mass_part}`]} · ${song.title}`, () => showSong(song, showHome), "row")),
       ...(canEdit() && songs.length ? [button(t.chooseSongs, () => showProgramme(next))] : []),
       ...news,
