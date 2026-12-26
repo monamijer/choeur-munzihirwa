@@ -10,7 +10,7 @@ const today = () => new Date().toLocaleDateString("sv");
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 
 export async function showCash() {
-  tab(can("cash.write") ? "cash" : "me");
+  tab("cash");
   const response = await api("cash");
   if (!response.ok) return problem(response);
   const { balance, entries, members, default: amount } = response.data;
@@ -89,7 +89,7 @@ function changeDefault(current) {
 }
 
 export async function showDues() {
-  tab("me");
+  tab("cash");
   const response = await api("me/dues");
   if (response.data?.code === "no_member" && can("members.write")) {
     return show(

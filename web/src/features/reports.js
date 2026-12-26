@@ -26,7 +26,7 @@ export async function showPresenceList() {
   show(
     el("h2", { textContent: t.presenceList }),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
-    downloadButton("reports/attendance.xlsx", "presences"),
+    ...(rehearsals ? [downloadButton("reports/attendance.xlsx", "presences")] : []),
     el("ul", {}, ...members.map((m) => el("li", {}, avatar(m.full_name),
       el("span", {}, el("strong", { textContent: m.full_name }),
         el("small", { textContent: `${t.mark_present} ${m.present} · ${t.mark_late} ${m.late} · ${t.mark_absent} ${m.absent} · ${t.mark_excused} ${m.excused}` })),
