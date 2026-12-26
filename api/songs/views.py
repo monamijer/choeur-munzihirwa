@@ -5,6 +5,7 @@ from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 from accounts.models import AuditLog
+from announcements.views import latest
 from attendance.models import Rehearsal
 from members.permissions import allowed
 
@@ -36,6 +37,7 @@ def library(request):
     """Songs and upcoming rehearsals: what every signed-in member keeps offline."""
     upcoming = Rehearsal.objects.filter(ends_at__gte=timezone.now()).order_by("starts_at").prefetch_related("songs")[:5]
     return Response({
+        "announcements": latest(),
         "songs": SongSerializer(Song.objects.all(), many=True).data,
         "rehearsals": [
             {"id": str(r.id), "starts_at": r.starts_at, "place": r.place, "songs": [str(s.id) for s in r.songs.all()]}

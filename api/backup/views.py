@@ -16,7 +16,7 @@ from members.permissions import allowed
 from .crypto import seal
 
 # Device sessions are left out: everyone signs in again after a restore.
-CONTENT = ["auth.group", "accounts", "members", "attendance", "songs", "cash"]
+CONTENT = ["auth.group", "accounts", "members", "attendance", "songs", "cash", "announcements"]
 
 
 class BackupThrottle(UserRateThrottle):

@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { announcementList } from "./announcements.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
 const SEASONS = ["any", "advent", "christmas", "lent", "easter", "ordinary"];
@@ -21,12 +22,14 @@ export function summary() {
   const render = () => {
     const { songs, rehearsals } = load();
     const next = rehearsals[0];
-    if (!next) return box.replaceChildren(el("p", { textContent: t.noUpcoming }));
+    const news = announcementList(load().announcements);
+    if (!next) return box.replaceChildren(el("p", { textContent: t.noUpcoming }), ...news);
     const chosen = songs.filter((s) => next.songs.includes(s.id)).sort(byMass);
     box.replaceChildren(
       el("p", {}, el("strong", { textContent: t.nextRehearsal }), el("small", { textContent: `${when(next)} ${next.place}` })),
       ...chosen.map((song) => button(`${t[`part_${song.mass_part}`]} · ${song.title}`, () => showSong(song, showHome), "link")),
       ...(canEdit() && songs.length ? [button(t.chooseSongs, () => showProgramme(next))] : []),
+      ...news,
     );
   };
   render();

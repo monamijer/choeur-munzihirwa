@@ -166,5 +166,12 @@
   "repeat": "Répétez la phrase secrète",
   "downloadBackup": "Télécharger la sauvegarde",
   "backupHelp": "Notez la phrase secrète sur papier et gardez-la à part. Sans elle, le fichier est irrécupérable.",
-  "error_mismatch": "Les deux phrases sont différentes."
+  "error_mismatch": "Les deux phrases sont différentes.",
+  "newAnnouncement": "Nouvelle annonce",
+  "message": "Message",
+  "publish": "Publier",
+  "share": "Partager",
+  "copied": "Texte copié",
+  "createMine": "Créer ma fiche de membre",
+  "createMineHelp": "Votre compte n’a pas encore de fiche. Créez-la pour cotiser."
 }

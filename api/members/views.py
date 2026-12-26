@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from accounts.models import AuditLog, User
 
 from .importer import read_rows
+from .linking import ensure_member
 from .models import Member
 from .permissions import WRITE, MemberPermission, allowed
 
@@ -98,3 +99,11 @@ def member_import(request):
         "new": len(new), "duplicates": duplicates, "errors": errors[:20],
         "needs_consent": sum(m.needs_consent for m in new), "saved": commit,
     })
+
+
+@api_view(["POST"])
+@permission_classes([MemberPermission])
+def my_member(request):
+    """Administrators and secretaries create their own record; others get one at approval."""
+    audit(request, "member.self_linked", ensure_member(request.user).pk)
+    return Response(status=204)

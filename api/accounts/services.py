@@ -8,6 +8,8 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+from members.linking import ensure_member
+
 from . import totp
 from .models import AuditLog, DeviceSession, User
 
@@ -87,6 +89,7 @@ def open_session(user):
 def approve(user, actor):
     user.status = User.Status.ACTIVE
     user.save(update_fields=["status"])
+    ensure_member(user)
     AuditLog.objects.create(actor=actor, action="account.approved", target=str(user.id))
 
 

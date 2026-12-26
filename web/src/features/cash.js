@@ -89,6 +89,13 @@ function changeDefault(current) {
 export async function showDues() {
   tab("me");
   const response = await api("me/dues");
+  if (response.data?.code === "no_member" && can("members.write")) {
+    return show(
+      el("h2", { textContent: t.myDues }),
+      el("p", { textContent: t.createMineHelp }),
+      button(t.createMine, async () => { if ((await api("me/member", {})).ok) showDues(); }),
+    );
+  }
   if (!response.ok) return problem(response);
   const s = response.data;
   show(
