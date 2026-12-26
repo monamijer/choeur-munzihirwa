@@ -14,9 +14,23 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 
 const status = document.querySelector("#status");
 
+let wasOffline = false;
+function showConnection(online) {
+  if (!online) {
+    wasOffline = true;
+    status.textContent = fr.offline;
+    return;
+  }
+  if (wasOffline) {
+    status.textContent = fr.backOnline;
+    setTimeout(() => { if (status.textContent === fr.backOnline) status.textContent = ""; }, 3000);
+  }
+  wasOffline = false; // A second "online" signal must not erase the message early.
+}
+
 async function checkServer() {
   const response = await api("health");
-  status.textContent = response.ok ? "" : fr.offline;
+  showConnection(response.ok);
 }
 
 async function start() {
@@ -37,7 +51,7 @@ async function start() {
 start();
 checkServer();
 addEventListener("online", () => { checkServer(); sync(); });
-addEventListener("offline", () => { status.textContent = fr.offline; });
+addEventListener("offline", () => showConnection(false));
 
 const installButton = document.querySelector("#install");
 let installPrompt = null;
