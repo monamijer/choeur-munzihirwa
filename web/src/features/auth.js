@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
+import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
@@ -26,6 +27,7 @@ const pinProps = { type: "password", inputMode: "numeric", pattern: "[0-9]{6}", 
 export function errorText({ status, data }) {
   if (status === 0) return t.offline;
   if (status === 429) return t.throttled;
+  if (data?.code === "no_member") return t.error_no_member;
   const key = data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
   return t[`error_${key}`] ?? t.error_unknown;
 }
@@ -90,6 +92,7 @@ function showRegister() {
 export function tab(active) {
   const { permissions = [] } = session.get().user;
   const third = permissions.includes("attendance.read") ? { attendance: showAttendance }
+    : permissions.includes("cash.write") ? { cash: showCash }
     : permissions.includes("members.read") ? { members: () => showMembers(session.get().user) } : {};
   setTab(active, { home: showHome, songs: showSongs, ...third, me: showMe });
 }
@@ -100,6 +103,7 @@ export function showHome() {
   show(
     el("p", { className: `season ${current}`, textContent: `${t.liturgy} · ${t[`season_${current}`]}` }),
     summary(),
+    duesLine(),
   );
   sync(); // Fetch the member list while online, so attendance works later.
 }
@@ -112,6 +116,8 @@ function showMe() {
   show(
     el("h2", { textContent: user.full_name }),
     el("small", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
+    row(t.myDues, showDues),
+    ...(user.permissions?.includes("cash.read") ? [row(t.cash, showCash)] : []),
     ...(listsMembers ? [row(t.members, () => showMembers(user))] : []),
     ...(user.can_approve ? [row(t.pendingAccounts, showPending), row(t.rolesTitle, showAccounts)] : []),
     ...(user.totp_setup ? [row(t.protect, showTotpSetup)] : []),
