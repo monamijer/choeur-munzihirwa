@@ -1,0 +1,31 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { defineConfig } from "vite";
+
+const listFiles = (dir) => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? listFiles(path) : [path];
+});
+
+const CSP = "default-src 'self'; connect-src 'self' https://monamijer.pythonanywhere.com http://127.0.0.1:8000; object-src 'none'; base-uri 'self'";
+
+function appShell() {
+  return {
+    name: "app-shell",
+    apply: "build",
+    transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],
+    closeBundle() {
+      const files = listFiles("dist").filter((file) => !file.endsWith("sw.js"));
+      const hash = createHash("sha256");
+      files.forEach((file) => hash.update(readFileSync(file)));
+      const assets = files.map((file) => `./${relative("dist", file)}`);
+      const worker = readFileSync("src/sw.js", "utf8")
+        .replace('"shell-__VERSION__"', `"shell-${hash.digest("hex").slice(0, 8)}"`)
+        .replace("= __ASSETS__", `= ${JSON.stringify(assets)}`);
+      writeFileSync("dist/sw.js", worker);
+    },
+  };
+}
+
+export default defineConfig({ base: "./", plugins: [appShell()] });

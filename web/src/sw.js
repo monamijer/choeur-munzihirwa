@@ -1,0 +1,24 @@
+// __ASSETS__ and __VERSION__ are replaced at build time.
+const CACHE = "shell-__VERSION__";
+const ASSETS = __ASSETS__;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((key) => key.startsWith("shell-") && key !== CACHE).map((key) => caches.delete(key)),
+    )),
+  );
+  self.clients.claim();
+});
+
+// Cache first for the app shell only; API calls always go to the network.
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const key = request.mode === "navigate" ? "./index.html" : request;
+  event.respondWith(caches.match(key, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
+});
