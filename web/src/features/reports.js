@@ -1,7 +1,7 @@
 import { api, download } from "../core/api.js";
 import t from "../locales/fr.json";
 import { showAttendance, sync } from "./attendance.js";
-import { button, el, errorText, show, tab } from "./auth.js";
+import { avatar, button, el, errorText, show, tab } from "./auth.js";
 
 export function downloadButton(path, name) {
   const trigger = button(t.downloadExcel, async () => {
@@ -27,7 +27,7 @@ export async function showPresenceList() {
     el("h2", { textContent: t.presenceList }),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
     downloadButton("reports/attendance.xlsx", "presences"),
-    el("ul", {}, ...members.map((m) => el("li", {},
+    el("ul", {}, ...members.map((m) => el("li", {}, avatar(m.full_name),
       el("span", {}, el("strong", { textContent: m.full_name }),
         el("small", { textContent: `${t.mark_present} ${m.present} · ${t.mark_late} ${m.late} · ${t.mark_absent} ${m.absent} · ${t.mark_excused} ${m.excused}` })),
       el("strong", { textContent: m.rate === null ? "—" : `${m.rate} %` })))),

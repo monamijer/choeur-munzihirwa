@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import t from "../locales/fr.json";
-import { button, el, errorText, field, form, show, tab } from "./auth.js";
+import { avatar, button, el, errorText, field, form, show, tab } from "./auth.js";
 
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 const canWrite = (user) => user.permissions.includes("members.write");
@@ -15,7 +15,7 @@ export async function showMembers(user) {
   const render = (query) => {
     const found = response.data.filter((m) => m.full_name.toLowerCase().includes(query.toLowerCase()));
     count.textContent = `${found.length} ${t.members.toLowerCase()}`;
-    list.replaceChildren(...found.map((m) => el("li", {},
+    list.replaceChildren(...found.map((m) => el("li", {}, avatar(m.full_name),
       el("span", {}, el("strong", { textContent: m.full_name }),
         el("small", { textContent: m.needs_consent ? t.needsConsent : t[`status_${m.status}`] })),
       ...(canWrite(user) ? [button(t.edit, () => showMember(user, m))] : []))));

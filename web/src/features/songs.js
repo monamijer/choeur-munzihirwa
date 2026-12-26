@@ -26,8 +26,8 @@ export function summary() {
     if (!next) return box.replaceChildren(el("p", { textContent: t.noUpcoming }), ...news);
     const chosen = songs.filter((s) => next.songs.includes(s.id)).sort(byMass);
     box.replaceChildren(
-      el("p", {}, el("strong", { textContent: t.nextRehearsal }), el("small", { textContent: `${when(next)} ${next.place}` })),
-      ...chosen.map((song) => button(`${t[`part_${song.mass_part}`]} · ${song.title}`, () => showSong(song, showHome), "link")),
+      el("p", { className: "hero" }, el("small", { textContent: t.nextRehearsal }), el("strong", { textContent: when(next) }), el("small", { textContent: next.place })),
+      ...chosen.map((song) => button(`${t[`part_${song.mass_part}`]} · ${song.title}`, () => showSong(song, showHome), "row")),
       ...(canEdit() && songs.length ? [button(t.chooseSongs, () => showProgramme(next))] : []),
       ...news,
     );

@@ -7,6 +7,7 @@ import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
+import { setMenu } from "../ui/menu.js";
 
 const view = () => document.querySelector("#view");
 
@@ -96,6 +97,40 @@ export function tab(active) {
     : permissions.includes("cash.write") ? { cash: showCash }
     : permissions.includes("members.read") ? { members: () => showMembers(session.get().user) } : {};
   setTab(active, { home: showHome, songs: showSongs, ...third, me: showMe });
+  setMenu(menuItems());
+}
+
+// Administration lives behind the three dots; the tabs keep the daily tasks.
+function menuItems() {
+  const { user } = session.get();
+  const can = (permission) => user.permissions?.includes(permission);
+  const install = document.querySelector("#install");
+  return [
+    can("members.read") && [t.members, () => showMembers(user)],
+    can("cash.read") && !can("cash.write") && [t.cash, showCash],
+    user.can_approve && [t.pendingAccounts, showPending],
+    user.can_approve && [t.rolesTitle, showAccounts],
+    can("backup") && [backupLabel(), () => showBackup(showMe)],
+    user.totp_setup && [t.protect, showTotpSetup],
+    !install.hidden && [t.install, () => install.click()],
+    [t.logout, logout],
+  ].filter(Boolean);
+}
+
+function logout(item) {
+  // Unsent attendance is only discarded after a second, explicit tap.
+  if (unsent() && item.textContent !== t.confirmLogout) {
+    item.textContent = t.confirmLogout;
+    return true;
+  }
+  forget();
+  // Sign out locally even when offline; the server session then expires on its own.
+  api("auth/logout", {}).finally(() => { session.clear(); showLogin(); });
+}
+
+export function avatar(name) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+  return el("span", { className: "avatar", textContent: initials, ariaHidden: "true" });
 }
 
 export function showHome() {
@@ -112,29 +147,11 @@ export function showHome() {
 function showMe() {
   tab("me");
   const { user } = session.get();
-  const row = (text, open) => button(text, open, "row");
-  const listsMembers = user.permissions?.includes("members.read");
+  const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
   show(
-    el("h2", { textContent: user.full_name }),
-    el("small", { textContent: (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member }),
-    row(t.myDues, showDues),
-    ...(user.permissions?.includes("cash.read") ? [row(t.cash, showCash)] : []),
-    ...(listsMembers ? [row(t.members, () => showMembers(user))] : []),
-    ...(user.can_approve ? [row(t.pendingAccounts, showPending), row(t.rolesTitle, showAccounts)] : []),
-    ...(user.permissions?.includes("backup") ? [row(backupLabel(), () => showBackup(showMe))] : []),
-    ...(user.totp_setup ? [row(t.protect, showTotpSetup)] : []),
-    button(t.logout, async (event) => {
-      // Unsent attendance is only discarded after a second, explicit tap.
-      if (unsent() && event.target.textContent !== t.confirmLogout) {
-        event.target.textContent = t.confirmLogout;
-        return;
-      }
-      forget();
-      // Sign out locally even when offline; the server session then expires on its own.
-      await api("auth/logout", {});
-      session.clear();
-      showLogin();
-    }, "link"),
+    el("div", { className: "profile" }, avatar(user.full_name),
+      el("h2", { textContent: user.full_name }), el("small", { textContent: `${roles} · ${user.username}` })),
+    button(t.myDues, showDues, "row"),
   );
 }
 
@@ -150,7 +167,7 @@ async function showPending() {
       approve.disabled = result.ok;
     });
     const contact = account.phone || account.email || account.username;
-    return el("li", {}, el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact })), approve);
+    return el("li", {}, avatar(account.full_name), el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact })), approve);
   });
   show(
     el("h2", { textContent: t.pendingAccounts }),
@@ -163,7 +180,7 @@ async function showAccounts() {
   const response = await api("accounts");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const rows = response.data.map((account) => el("li", {},
+  const rows = response.data.map((account) => el("li", {}, avatar(account.full_name),
     el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: account.username })),
     button(t.edit, () => showAccount(account))));
   show(el("h2", { textContent: t.rolesTitle }), el("ul", {}, ...rows), back);

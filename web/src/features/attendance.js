@@ -1,7 +1,7 @@
 import { api, session } from "../core/api.js";
 import t from "../locales/fr.json";
 import { showPresenceList } from "./reports.js";
-import { button, el, field, form, show, tab } from "./auth.js";
+import { avatar, button, el, field, form, show, tab } from "./auth.js";
 
 const KEY = "attendance";
 const NEXT = { undefined: "present", present: "absent", absent: "late", late: "excused", excused: "present" };
@@ -104,7 +104,7 @@ function showSheet(rehearsal) {
       const status = statusOf(data, member);
       const toggle = button(t[`mark_${status ?? "none"}`], () => mark([member], (current) => NEXT[current]), `mark ${status ?? ""}`);
       toggle.disabled = !canWrite();
-      return el("li", {}, el("strong", { textContent: member.full_name }), toggle);
+      return el("li", {}, avatar(member.full_name), el("span", {}, el("strong", { textContent: member.full_name })), toggle);
     }));
   }
 

@@ -176,5 +176,6 @@
   "createMineHelp": "Votre compte n’a pas encore de fiche. Créez-la pour cotiser.",
   "presenceList": "Liste de présence",
   "rehearsalsInYear": "répétition(s) sur les 12 derniers mois",
-  "downloadExcel": "Télécharger en Excel"
+  "downloadExcel": "Télécharger en Excel",
+  "options": "Plus d’options"
 }

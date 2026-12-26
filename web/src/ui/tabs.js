@@ -26,6 +26,7 @@ export function setTab(active, tabs = {}) {
   document.body.dataset.tab = active ?? "";
   document.body.classList.toggle("signed", Boolean(active));
   nav.hidden = !active;
+  document.querySelector("#appbar").hidden = !active;
   nav.replaceChildren(...Object.entries(tabs).map(([name, open]) => {
     const tab = document.createElement("button");
     tab.type = "button";
