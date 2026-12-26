@@ -4,12 +4,13 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 READ, WRITE = "members.read", "members.write"
 ROLL, TAKE = "attendance.read", "attendance.write"
 SONGS = "songs.write"
+CASH_READ, CASH_WRITE, CASH_APPROVE = "cash.read", "cash.write", "cash.approve"
 ROLE_PERMISSIONS = {
-    "Administrator": {READ, WRITE, ROLL, TAKE, SONGS},
+    "Administrator": {READ, WRITE, ROLL, TAKE, SONGS, CASH_READ, CASH_APPROVE},
     "Secretary": {READ, WRITE, ROLL},
     "Choir master": {READ, ROLL, SONGS},
     "Discipline officer": {READ, ROLL, TAKE},
-    "Treasurer": {READ},
+    "Treasurer": {READ, CASH_READ, CASH_WRITE},
 }
 
 

@@ -4,6 +4,7 @@ from django.views.decorators.http import require_GET
 
 from accounts import views as accounts
 from attendance import views as attendance
+from cash import views as cash
 from members import views as members
 from songs import views as songs
 
@@ -21,6 +22,11 @@ urlpatterns = [
     path("api/v1/me", accounts.me),
     path("api/v1/attendance", attendance.bundle),
     path("api/v1/attendance/sync", attendance.sync),
+    path("api/v1/cash", cash.overview),
+    path("api/v1/cash/entries", cash.create),
+    path("api/v1/cash/entries/<uuid:entry_id>/void", cash.void),
+    path("api/v1/cash/default", cash.set_default),
+    path("api/v1/me/dues", cash.my_dues),
     path("api/v1/library", songs.library),
     path("api/v1/songs", songs.create),
     path("api/v1/songs/<uuid:song_id>", songs.detail),
