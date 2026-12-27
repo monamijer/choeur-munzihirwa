@@ -5,6 +5,7 @@ import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary } from "./songs.js";
 import { showMembers } from "./members.js";
+import { showChoir, showLogins, showProfile, voiceSelect } from "./profile.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
@@ -32,6 +33,8 @@ export function errorText({ status, data }) {
   if (status === 0) return t.offline;
   if (status === 429) return t.throttled;
   if (data?.code === "no_member") return t.error_no_member;
+  const first = Object.values(data ?? {})[0];
+  if (typeof first === "string" && t[`error_${first}`]) return t[`error_${first}`];
   const key = data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
   return t[`error_${key}`] ?? t.error_unknown;
 }
@@ -100,6 +103,7 @@ function showRegister() {
       field("email", { type: "email", autocomplete: "email" }),
       field("pin", { ...pinProps, autocomplete: "new-password" }),
       field("pinConfirm", { ...pinProps, autocomplete: "new-password" }),
+      voiceSelect("voice"),
     ], t.send, async ({ pinConfirm, ...values }) => {
       if (values.pin !== pinConfirm) return { status: 400, data: { code: "pin_mismatch" } };
       const filled = Object.entries(values).filter(([, value]) => value.trim());
@@ -165,14 +169,17 @@ export function showHome() {
   sync(); // Fetch the member list while online, so attendance works later.
 }
 
-function showMe() {
+export function showMe() {
   tab("me");
   const { user } = session.get();
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
   show(
     el("div", { className: "profile" }, avatar(user.full_name),
       el("h2", { textContent: user.full_name }), el("small", { textContent: `${roles} · ${user.username}` })),
+    button(t.myProfile, showProfile, "row"),
     button(t.myDues, showDues, "row"),
+    button(t.choirDirectory, showChoir, "row"),
+    button(t.loginHistory, showLogins, "row"),
     languagePicker(),
   );
 }
@@ -182,14 +189,16 @@ async function showPending() {
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const rows = response.data.map((account) => {
+    const voice = voiceSelect("voice", account.voice_requested, t.chooseVoice).querySelector("select");
     const approve = button(t.approve, async () => {
       approve.disabled = true;
-      const result = await api(`accounts/${account.id}/approve`, {});
+      const result = await api(`accounts/${account.id}/approve`, { voice: voice.value });
       approve.textContent = result.ok ? t.approved : errorText(result);
       approve.disabled = result.ok;
+      voice.disabled = result.ok;
     });
     const contact = account.phone || account.email || account.username;
-    return el("li", {}, avatar(account.full_name), el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact })), approve);
+    return el("li", {}, avatar(account.full_name), el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact }), voice), approve);
   });
   show(
     el("h2", { textContent: t.pendingAccounts }),
