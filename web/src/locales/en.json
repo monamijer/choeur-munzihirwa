@@ -279,5 +279,19 @@
   "noSong": "No song for this season.",
   "watch": "Watch the video",
   "openYoutube": "Open in YouTube",
-  "error_video": "This link is not a YouTube video."
+  "error_video": "This link is not a YouTube video.",
+  "homeWelcomeMorning": "Good morning",
+  "homeWelcomeAfternoon": "Good afternoon",
+  "homeWelcomeEvening": "Good evening",
+  "homeWelcomeLead": "Welcome to the home of our voice.",
+  "homeActivity": "Next activity",
+  "homeEmptyActivity": "No rehearsal planned. Explore the repertoire meanwhile.",
+  "homeExploreSongs": "Explore the songs",
+  "homeSongOfDay": "Song of the day",
+  "homeCommunity": "Choir life",
+  "homeDues": "My dues",
+  "noAnnouncement": "No announcement yet.",
+  "archive": "Archive",
+  "restore": "Restore",
+  "archived": "Archived announcements"
 }

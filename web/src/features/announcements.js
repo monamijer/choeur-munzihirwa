@@ -4,7 +4,6 @@ import { button, el, field, form, show, showHome } from "./auth.js";
 
 const canPublish = () => session.get().user.permissions.includes("announcements.write");
 
-/** Open the phone's share menu (Facebook, WhatsApp, X…); copy the text where there is none. */
 async function share(body, trigger) {
   try {
     if (navigator.share) await navigator.share({ text: body });
@@ -13,7 +12,6 @@ async function share(body, trigger) {
       trigger.textContent = t.copied;
     }
   } catch {
-    // Closing the share menu is not an error.
   }
 }
 
@@ -45,4 +43,55 @@ export function announcementList(items = []) {
       el("p", { textContent: item.body }), ...actions);
   });
   return [...(canPublish() ? [button(t.newAnnouncement, publish, "row")] : []), ...cards];
+}
+
+const ARCHIVED = "archivedAnnouncements";
+const archivedIds = () => JSON.parse(localStorage.getItem(ARCHIVED) ?? "[]");
+const setArchived = (ids) => localStorage.setItem(ARCHIVED, JSON.stringify(ids));
+const toggleArchive = (id) => {
+  const ids = archivedIds();
+  setArchived(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+};
+
+export function homeAnnouncements() {
+  const items = JSON.parse(localStorage.getItem("library") ?? "{\"songs\":[]}").announcements ?? [];
+  const archived = archivedIds();
+  const active = items.filter((item) => !archived.includes(item.id));
+  const hidden = items.filter((item) => archived.includes(item.id));
+  const box = el("section", { className: "home-community" });
+  box.append(el("h3", { textContent: t.homeCommunity }));
+
+  const card = (item, isArchived) => {
+    const actions = el("div", { className: "ann-actions" });
+    if (canPublish()) {
+      actions.append(button(t.share, () => share(item.body, actions.firstChild), "link"));
+      const remove = button(t.remove, async () => {
+        if (remove.textContent !== t.confirmRemove) { remove.textContent = t.confirmRemove; return; }
+        if ((await api(`announcements/${item.id}`, {}, "DELETE")).ok) showHome();
+      }, "link");
+      const archive = button(isArchived ? t.restore : t.archive, () => {
+        toggleArchive(item.id);
+        box.replaceWith(homeAnnouncements());
+      }, "link");
+      actions.append(remove, archive);
+    }
+    return el("article", { className: isArchived ? "ann archived" : "ann" },
+      el("small", { className: "ann-date", textContent: new Date(item.created_at).toLocaleDateString(language) }),
+      el("p", { textContent: item.body }),
+      actions);
+  };
+
+  if (canPublish()) box.append(button(t.newAnnouncement, publish, "row"));
+  if (!active.length && !hidden.length) {
+    box.append(el("p", { textContent: t.noAnnouncement }));
+    return box;
+  }
+  active.forEach((item) => box.append(card(item, false)));
+  if (hidden.length) {
+    const details = el("details", { className: "archived-list" });
+    details.append(el("summary", { textContent: `${t.archived} (${hidden.length})` }));
+    hidden.forEach((item) => details.append(card(item, true)));
+    box.append(details);
+  }
+  return box;
 }

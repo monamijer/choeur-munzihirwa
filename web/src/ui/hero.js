@@ -44,3 +44,40 @@ export function hero() {
   box.append(roseWindow(), themeToggle(), logo, motto, meaning);
   return box;
 }
+
+const GREETING_KEYS = ["homeWelcomeMorning", "homeWelcomeAfternoon", "homeWelcomeEvening"];
+
+export function homeHero() {
+  const hour = new Date().getHours();
+  const slot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
+  const box = document.createElement("section");
+  box.className = "home-hero";
+
+  const stage = document.createElement("div");
+  stage.className = "home-stage";
+  const rose = roseWindow();
+  rose.classList.add("home-rose");
+  stage.append(rose);
+  const motto = document.createElement("p");
+  motto.className = "home-motto";
+  motto.textContent = "Unum cor, una vox.";
+  const lead = document.createElement("p");
+  lead.className = "home-lead";
+  lead.textContent = t.homeWelcomeLead;
+  stage.append(motto, lead);
+
+  const lower = document.createElement("div");
+  lower.className = "home-hero-lower";
+  const hello = document.createElement("p");
+  hello.className = "home-hello";
+  hello.textContent = t[GREETING_KEYS[slot]];
+  const cta = document.createElement("button");
+  cta.type = "button";
+  cta.className = "home-cta";
+  cta.textContent = t.homeExploreSongs;
+  cta.onclick = () => document.querySelector("#tabs button:nth-child(2)")?.click();
+  lower.append(hello, cta);
+
+  box.append(stage, lower);
+  return box;
+}

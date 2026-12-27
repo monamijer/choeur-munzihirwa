@@ -1,16 +1,41 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { player, SEASONS, songList } from "./songList.js";
-import { announcementList } from "./announcements.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
 const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
 
-// Songs are not personal data: they stay on the phone for offline use.
 const load = () => JSON.parse(localStorage.getItem("library")) ?? { songs: [], rehearsals: [] };
 const canEdit = () => session.get().user.permissions.includes("songs.write");
-const when = (r) => new Date(r.starts_at).toLocaleString(language, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const byMass = (a, b) => PARTS.indexOf(a.mass_part) - PARTS.indexOf(b.mass_part);
+
+export function songOfDay() {
+  const list = load().songs;
+  if (!list.length) return null;
+  return list[Math.floor(Date.now() / 86400000) % list.length];
+}
+
+export function songCard() {
+  const song = songOfDay();
+  const box = el("section", { className: "home-song" });
+  box.append(el("h3", { textContent: t.homeSongOfDay }));
+  if (!song) {
+    box.append(el("p", { className: "home-song-empty", textContent: t.noSong }));
+    return box;
+  }
+  const glyph = el("span", { className: "song-glyph", ariaHidden: "true" });
+  glyph.textContent = song.video_url ? "\u25B6" : "\u266A";
+  const detail = [t[`part_${song.mass_part}`], song.season && t[`season_${song.season}`]].filter(Boolean).join(" \u00B7 ");
+  box.append(
+    el("div", { className: "song-lead" },
+      glyph,
+      el("div", { className: "song-info" },
+        el("strong", { textContent: song.title }),
+        el("small", { textContent: detail }))),
+    button(t.open, () => showSong(song, showHome), "row"),
+  );
+  return box;
+}
 
 async function refresh() {
   const response = await api("library");
@@ -22,21 +47,25 @@ export function summary() {
   const render = () => {
     const { songs, rehearsals } = load();
     const next = rehearsals[0];
-    const news = announcementList(load().announcements);
-    if (!next) return box.replaceChildren(el("p", { textContent: t.noUpcoming }), ...news);
+    if (!next) {
+      return box.replaceChildren(
+        el("p", { textContent: t.noUpcoming }),
+        button(t.homeExploreSongs, () => showSongs(), "row"),
+      );
+    }
     const chosen = songs.filter((s) => next.songs.includes(s.id)).sort(byMass);
     box.replaceChildren(
-      el("h3", { textContent: t.nextRehearsal }),
       el("div", { className: "upcoming" },
         el("div", { className: "date-tile" },
           el("b", { textContent: new Date(next.starts_at).getDate() }),
           el("span", { textContent: new Date(next.starts_at).toLocaleDateString(language, { month: "short" }) })),
         el("div", {},
           el("strong", { textContent: new Date(next.starts_at).toLocaleDateString(language, { weekday: "long" }) }),
-          el("small", { textContent: [new Date(next.starts_at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" }), next.place].filter(Boolean).join(" · ") }))),
-      ...chosen.map((song) => button(`${t[`part_${song.mass_part}`]} · ${song.title}`, () => showSong(song, showHome), "row")),
+          el("small", { textContent: [new Date(next.starts_at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" }), next.place].filter(Boolean).join(" \u00B7 ") }))),
+      ...(chosen.length
+        ? chosen.map((song) => button(`${t[`part_${song.mass_part}`]} \u00B7 ${song.title}`, () => showSong(song, showHome), "row"))
+        : [el("p", { textContent: t.noChosenSongs })]),
       ...(canEdit() && songs.length ? [button(t.chooseSongs, () => showProgramme(next))] : []),
-      ...news,
     );
   };
   render();
@@ -80,7 +109,7 @@ function editSong(song) {
       choice("mass_part", PARTS, "part", song?.mass_part ?? "other"),
       choice("season", SEASONS, "season", song?.season ?? "any"),
       field("key", { value: song?.key ?? "", maxLength: 20 }),
-      field("video_url", { type: "url", value: song?.video_url ?? "", maxLength: 300, placeholder: "https://youtu.be/…" }),
+      field("video_url", { type: "url", value: song?.video_url ?? "", maxLength: 300, placeholder: "https://youtu.be/\u2026" }),
       el("label", {}, t.lyrics, el("textarea", { name: "lyrics", rows: 12, maxLength: 8000, value: song?.lyrics ?? "" })),
     ], t.save, async (values) => {
       const response = await api(song ? `songs/${song.id}` : "songs", values, song ? "PATCH" : "POST");
@@ -99,7 +128,7 @@ function showProgramme(rehearsal) {
   const message = el("p", { className: "error", role: "alert" });
   show(
     el("h2", { textContent: t.chooseSongs }),
-    ...boxes.map(({ song, input }) => el("label", { className: "check" }, input, `${t[`part_${song.mass_part}`]} · ${song.title}`)),
+    ...boxes.map(({ song, input }) => el("label", { className: "check" }, input, `${t[`part_${song.mass_part}`]} \u00B7 ${song.title}`)),
     message,
     button(t.save, async () => {
       const songs = boxes.filter((b) => b.input.checked).map((b) => b.song.id);

@@ -279,5 +279,19 @@
   "noSong": "Aucun chant pour ce temps.",
   "watch": "Regarder la vidéo",
   "openYoutube": "Ouvrir dans YouTube",
-  "error_video": "Ce lien n’est pas une vidéo YouTube."
+  "error_video": "Ce lien n’est pas une vidéo YouTube.",
+  "homeWelcomeMorning": "Bonjour",
+  "homeWelcomeAfternoon": "Bon après-midi",
+  "homeWelcomeEvening": "Bonsoir",
+  "homeWelcomeLead": "Bienvenue dans la maison de notre voix.",
+  "homeActivity": "Prochaine activité",
+  "homeEmptyActivity": "Aucune répétition prévue. Explorez le répertoire en attendant.",
+  "homeExploreSongs": "Explorer les chants",
+  "homeSongOfDay": "Chant du jour",
+  "homeCommunity": "Vie du chœur",
+  "homeDues": "Ma cotisation",
+  "noAnnouncement": "Aucune annonce pour le moment.",
+  "archive": "Archiver",
+  "restore": "Restaurer",
+  "archived": "Annonces archivées"
 }

@@ -279,5 +279,19 @@
   "noSong": "Hakuna wimbo wa kipindi hiki.",
   "watch": "Tazama video",
   "openYoutube": "Fungua katika YouTube",
-  "error_video": "Kiungo hiki si video ya YouTube."
+  "error_video": "Kiungo hiki si video ya YouTube.",
+  "homeWelcomeMorning": "Habari za asubuhi",
+  "homeWelcomeAfternoon": "Habari za mchana",
+  "homeWelcomeEvening": "Habari za jioni",
+  "homeWelcomeLead": "Karibu nyumbani kwa sauti yetu.",
+  "homeActivity": "Shughuli ijayo",
+  "homeEmptyActivity": "Hakuna mazoezi yaliyopangwa. Chunguza nyimbo kwa sasa.",
+  "homeExploreSongs": "Chunguza nyimbo",
+  "homeSongOfDay": "Wimbo wa leo",
+  "homeCommunity": "Maisha ya kwaya",
+  "homeDues": "Mchango wangu",
+  "noAnnouncement": "Hakuna tangazo bado.",
+  "archive": "Hifadhi",
+  "restore": "Rejesha",
+  "archived": "Matangazo yaliyohifadhiwa"
 }

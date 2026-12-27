@@ -1,15 +1,9 @@
-@font-face { font-family: "EB Garamond"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "EB Garamond"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Source Sans 3"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Source Sans 3"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2") format("woff2"); }
-
 
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; }
 main { max-width: 34rem; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px; text-align: center; }
 h1, h2, h3 { font-family: "EB Garamond", Georgia, serif; font-weight: 600; line-height: 1.2; }
 h2 { margin: 4px 0; font-size: 1.75rem; text-align: left; }
 h2::after { content: ""; display: block; width: 40px; height: 2px; margin-top: 6px; background: var(--gold); }
-h3 { margin: 16px 0 0; text-align: left; font-size: .85rem; font-family: "Source Sans 3", sans-serif; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; }
 small { display: block; color: var(--muted); font-size: .85rem; }
 a { color: inherit; }
 [hidden] { display: none !important; }
@@ -19,9 +13,9 @@ main > img { width: 104px; height: auto; background: #fff; border-radius: 50%; p
 h1 { margin: 16px auto 0; max-width: 18rem; font-size: 1.45rem; }
 
 /* Signed in. */
-body.signed main { padding-top: 16px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.signed main { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 body.signed main > img, body.signed h1, body.signed #install, body.signed #ios-hint { display: none; }
-#appbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 8px 8px 16px; background: var(--bar); color: #F3EBDD; border-bottom: 1px solid #D4AF5A66; }
+#appbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 8px 8px 16px; background: var(--bar); color: #F3EBDD; border-bottom: 1px solid var(--accent-line); }
 #appbar img { background: #fff; border-radius: 50%; padding: 2px; }
 #appbar strong { flex: 1; text-align: left; font: 600 1.25rem "EB Garamond", Georgia, serif; }
 #more { width: 48px; padding: 0; background: none; font-size: 1.6rem; color: inherit; }
@@ -30,13 +24,15 @@ body.signed main > img, body.signed h1, body.signed #install, body.signed #ios-h
 #menu button:hover { background: var(--line); }
 
 form, #view, .summary { display: flex; flex-direction: column; gap: 12px; }
+.summary h3:first-child { margin-top: 0; }
+.summary > p:not([class]) { margin: 0; color: var(--muted); }
 label { display: flex; flex-direction: column; gap: 4px; text-align: left; font-size: .9rem; color: var(--muted); }
 label.check { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; color: var(--text); font-size: 1rem; }
-input, select, textarea { min-height: 50px; padding: 0 14px; border: 1px solid #857580; border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+input, select, textarea { min-height: 50px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { padding: 12px 14px; }
 input[type="checkbox"] { width: 22px; min-height: 22px; accent-color: var(--primary); }
 
-button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: 600 1rem "Source Sans 3", system-ui, sans-serif; cursor: pointer; transition: filter .15s, transform .15s; }
+button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-accent); font: 600 1rem "Source Sans 3", system-ui, sans-serif; cursor: pointer; transition: filter .15s, transform .15s; }
 button:active { transform: scale(.985); filter: brightness(1.12); }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 button:disabled { opacity: .6; }
@@ -45,10 +41,10 @@ button.link { background: none; color: var(--muted); font-weight: 400; text-deco
 button.row, li button:not(.mark) { background: var(--surface); color: inherit; border: 1px solid var(--line); }
 button.row { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 16px; font-weight: 400; text-align: left; }
 button.row::after { content: "›"; content: "›" / ""; margin-left: 12px; color: var(--gold); font-size: 1.4rem; }
-button.mark { min-width: 7.2rem; background: none; color: inherit; border: 1.5px solid #857580; border-radius: 24px; }
-button.mark.present { border-color: #1F6B3A; background: #1F6B3A; color: #fff; }
-button.mark.absent { border-color: #8E1B2C; background: #8E1B2C; color: #fff; }
-button.mark.late, button.mark.excused { border-color: #7A5A0F; background: #7A5A0F; color: #fff; }
+button.mark { min-width: 7.2rem; background: none; color: inherit; border: 1.5px solid var(--border-strong); border-radius: 24px; }
+button.mark.present { border-color: var(--ok); background: var(--ok); color: var(--on-accent); }
+button.mark.absent { border-color: var(--danger); background: var(--danger); color: var(--on-accent); }
+button.mark.late, button.mark.excused { border-color: var(--warn); background: var(--warn); color: var(--on-accent); }
 
 ul { list-style: none; margin: 0; padding: 0; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 ul:empty { display: none; }
@@ -65,13 +61,13 @@ li > strong { margin-left: auto; }
 .season { margin: 0; padding: 4px 12px; border-left: 4px solid #2F7D4A; text-align: left; color: var(--muted); }
 .season.advent, .season.lent { border-color: #7B3F98; }
 .season.christmas, .season.easter { border-color: #D4AF5A; }
-.hero { margin: 0; padding: 20px; border-radius: 12px; background: var(--hero); color: #F3EBDD; text-align: left; border-top: 2px solid #D4AF5A; }
+.hero { margin: 0; padding: 20px; border-radius: 12px; background: var(--hero); color: var(--on-hero); text-align: left; border-top: 2px solid var(--gold-bright); }
 .hero strong { display: block; margin: 4px 0; font: 600 1.6rem/1.2 "EB Garamond", Georgia, serif; }
-.hero small { color: #D9C9DC; }
+.hero small { color: var(--on-hero-muted); }
 article { padding: 12px 16px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 article p { margin: 4px 0; white-space: pre-line; }
 .error { color: var(--danger); }
-.balance { margin: 0; padding: 20px; border-radius: 12px; background: var(--hero); color: #F3EBDD; text-align: left; font: 600 2.2rem "EB Garamond", Georgia, serif; }
+.balance { margin: 0; padding: 20px; border-radius: 12px; background: var(--hero); color: var(--on-hero); text-align: left; font: 600 2.2rem "EB Garamond", Georgia, serif; }
 .lyrics { white-space: pre-line; text-align: left; font: 1.25rem/1.65 "EB Garamond", Georgia, serif; }
 .secret { font-family: ui-monospace, monospace; user-select: all; overflow-wrap: anywhere; }
 
@@ -183,9 +179,9 @@ button.session::after { margin-left: auto; }
 .segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; background: var(--line); border-radius: 12px; }
 .segments label { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 9px; color: var(--muted); font-size: .8rem; cursor: pointer; }
 .segments input { position: absolute; opacity: 0; width: 1px; min-height: 0; height: 1px; }
-.segments label:has(:checked) { color: #fff; font-weight: 600; background: #7A5A0F; }
-.segments label.present:has(:checked) { background: #1F6B3A; }
-.segments label.absent:has(:checked) { background: #8E1B2C; }
+.segments label:has(:checked) { color: #fff; font-weight: 600; background: var(--warn); }
+.segments label.present:has(:checked) { background: var(--ok); }
+.segments label.absent:has(:checked) { background: var(--danger); }
 .segments label:has(:focus-visible) { outline: 3px solid var(--gold); }
 
 /* Cash: two actions side by side, and a report that reads like a sheet of paper. */
@@ -217,3 +213,150 @@ button.song::after { margin-left: auto; }
 .player { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: #0B0807; border: 1px solid var(--line); overflow: hidden; }
 .player iframe { width: 100%; height: 100%; border: 0; }
 .paper.lyrics { white-space: pre-line; }
+
+.home-hero { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 24px 16px 12px; text-align: center; }
+.home-arch { width: 140px; height: 200px; padding: 6px; border: 1px solid var(--gold); border-radius: 70px 70px 8px 8px; background: linear-gradient(180deg, #6B1A2A, #1C1210); box-shadow: inset 0 0 40px #F2C66D40; overflow: hidden; }
+.home-glass { width: 100%; height: 100%; border-radius: 64px 64px 4px 4px; background: radial-gradient(circle at 50% 30%, #D4AF5A, #6B1A2A 55%, #1C1210 90%); opacity: .85; }
+.home-hero-text { display: grid; gap: 2px; }
+.home-hello { margin: 0; font: 400 .95rem "Source Sans 3", system-ui, sans-serif; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.home-name { margin: 0; font: 600 1.6rem/1.2 "EB Garamond", Georgia, serif; color: var(--text); }
+.home-motto { margin: 4px 0 0; font: italic 400 1.15rem "EB Garamond", Georgia, serif; color: var(--gold); }
+.home-lead { margin: 6px 0 0; max-width: 28rem; font-size: .95rem; color: var(--muted); }
+.liturgy-card { display: grid; gap: 12px; }
+.liturgy-card .season { margin: 0; }
+.home-activity h3, .home-community h3, .home-dues h3 { margin: 0; }
+.home-community { display: grid; gap: 12px; }
+.song-card { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.song-card h3 { margin: 0; }
+.song-row { display: flex; align-items: center; gap: 12px; }
+.song-info strong { display: block; font: 600 1.15rem/1.25 "EB Garamond", Georgia, serif; }
+.song-info small { display: block; color: var(--muted); }
+.home-dues { display: grid; gap: 8px; }
+
+
+/* Home v2 */
+.home-hero { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 28px 16px 20px; margin: 0 -16px 4px; text-align: center; background: linear-gradient(180deg, #2A1014 0%, #1C1210 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
+.home-arch { width: 120px; height: 168px; padding: 5px; border: 1px solid var(--gold); border-radius: 60px 60px 6px 6px; background: linear-gradient(180deg, #6B1A2A, #1C1210); box-shadow: inset 0 0 32px #F2C66D40; overflow: hidden; }
+.home-glass { width: 100%; height: 100%; border-radius: 55px 55px 2px 2px; background: radial-gradient(circle at 50% 30%, #E9CF8E, #6B1A2A 55%, #1C1210 92%); opacity: .9; }
+.home-hero-text { display: grid; gap: 2px; }
+.home-hello { margin: 0; font: 400 .8rem "Source Sans 3", system-ui, sans-serif; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.home-name { margin: 0; font: 600 1.6rem/1.2 "EB Garamond", Georgia, serif; color: #F3EBDD; }
+.home-motto { margin: 4px 0 0; font: italic 400 1.15rem "EB Garamond", Georgia, serif; color: var(--gold); }
+.home-lead { margin: 6px 0 0; max-width: 26rem; font-size: .95rem; color: #D9C9DC; }
+.liturgy-card { display: grid; gap: 12px; }
+.liturgy-card .season { margin: 0; }
+.home-activity h3, .home-community h3 { margin: 0; }
+.home-activity .summary { gap: 8px; }
+.home-community { display: grid; gap: 12px; }
+.song-card { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.song-card h3 { margin: 0; }
+.song-row { display: flex; align-items: center; gap: 12px; }
+.song-info strong { display: block; font: 600 1.25rem/1.25 "EB Garamond", Georgia, serif; }
+.song-info small { display: block; color: var(--muted); }
+.home-dues { border-left: 3px solid var(--gold); padding-left: 12px; }
+.home-dues h3 { margin: 0 0 4px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.ann { position: relative; }
+.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
+.ann-actions { display: flex; gap: 8px; }
+.ann.archived { opacity: .65; }
+.archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
+
+/* Home v3 */
+.home-page { display: flex; flex-direction: column; gap: 20px; }
+.home-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 20px 28px; margin: 0 -16px; text-align: center; color: #F3EBDD; background: radial-gradient(120% 80% at 50% 0%, #6B1A2A 0%, #2A1014 55%, #120E0C 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
+.home-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("./ui/nave.svg") top center / 140px 240px repeat-x; opacity: .10; -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); }
+.home-rose { position: absolute; z-index: -1; top: -70px; right: -60px; width: 320px; height: 320px; opacity: .35; }
+.home-rose path, .home-rose circle { stroke: var(--gold); stroke-width: 1.2; }
+.home-hero-text { display: grid; gap: 4px; max-width: 34rem; }
+.home-hello { margin: 0; font: 600 .75rem "Source Sans 3", system-ui, sans-serif; color: #E9CF8E; letter-spacing: .14em; text-transform: uppercase; }
+.home-name { margin: 0; font: 600 1.5rem/1.2 "EB Garamond", Georgia, serif; color: #F3EBDD; }
+.home-motto { margin: 6px 0 0; font: italic 400 1.35rem/1.25 "EB Garamond", Georgia, serif; color: var(--gold); }
+.home-lead { margin: 8px 0 0; font-size: .95rem; color: #D9C9DC; }
+.home-page h3 { margin: 0; }
+.home-liturgy { display: grid; gap: 10px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--gold); border-radius: 12px; }
+.home-liturgy .season { margin: 0; border-left: 0; padding: 0; color: var(--gold); font: 600 .8rem "Source Sans 3", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.home-liturgy .verse { border: 0; background: none; padding: 0; }
+.home-activity { display: grid; gap: 10px; }
+.home-activity .summary { gap: 10px; }
+.home-song { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.song-lead { display: flex; align-items: center; gap: 14px; }
+.song-glyph { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--hero); color: #E9CF8E; font-size: 1.2rem; }
+.song-info strong { display: block; font: 600 1.3rem/1.2 "EB Garamond", Georgia, serif; }
+.song-info small { display: block; color: var(--muted); }
+.home-song-empty { margin: 0; color: var(--muted); }
+.home-community { display: grid; gap: 12px; }
+.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
+.ann-actions { display: flex; gap: 12px; }
+.ann.archived { opacity: .65; }
+.archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
+.home-dues { display: grid; gap: 6px; padding-left: 12px; border-left: 3px solid var(--gold); }
+.home-dues h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+@media (min-width: 52rem) {
+  .home-page { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; row-gap: 24px; align-items: start; }
+  .home-hero { grid-column: 1 / -1; margin: 0 calc((100% - 100vw) / 2); }
+  .home-liturgy { grid-column: 1 / span 7; }
+  .home-activity { grid-column: 8 / span 5; }
+  .home-song { grid-column: 1 / span 5; }
+  .home-community { grid-column: 6 / span 7; }
+  .home-dues { grid-column: 1 / -1; }
+}
+
+/* Home v5 */
+body.signed main { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+body.signed .update { bottom: calc(108px + env(safe-area-inset-bottom)); }
+body.signed #tabs { z-index: 3; }
+
+.home-page { display: flex; flex-direction: column; gap: 22px; }
+.home-hero { display: grid; gap: 0; margin: 0 -16px; text-align: center; color: #F3EBDD; }
+.home-stage { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-content: end; gap: 8px; min-height: 300px; padding: 150px 16px 28px; background: radial-gradient(120% 90% at 50% 0%, #7A1F33 0%, #3A1220 45%, #120E0C 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
+.home-stage::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url("./ui/nave.svg") top center / 140px 240px repeat-x; opacity: .14; -webkit-mask-image: linear-gradient(#000, transparent 65%); mask-image: linear-gradient(#000, transparent 65%); }
+.home-rose { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: clamp(220px, 46vw, 320px); height: auto; z-index: 0; opacity: .85; }
+.home-rose path, .home-rose circle { stroke: var(--gold); stroke-width: 1.1; }
+.home-motto, .home-lead { position: relative; z-index: 1; }
+.home-motto { margin: 0; font: italic 600 1.9rem/1.15 "EB Garamond", Georgia, serif; color: #F8EFE2; text-shadow: 0 2px 0 #0007; }
+.home-lead { margin: 4px 0 0; max-width: 26rem; font-size: .95rem; color: #E7D7E9; }
+.home-hero-lower { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: #120E0C; border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
+.home-hello { margin: 0; font: 600 .78rem "Source Sans 3", system-ui, sans-serif; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+.home-cta { background: var(--gold); color: #1C1210; }
+.home-page h3 { margin: 0; }
+.home-liturgy { display: grid; gap: 8px; padding: 20px 18px; background: linear-gradient(180deg, #3A1220, #2A1014); color: #F3EBDD; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; }
+.home-liturgy-label { margin: 0; font: 600 .78rem "Source Sans 3", system-ui, sans-serif; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+.home-liturgy-season { margin: 0; font: 600 1.15rem "EB Garamond", Georgia, serif; color: #F8EFE2; }
+.home-liturgy .verse { margin: 0; padding: 0; background: none; border: 0; color: #F3EBDD; }
+.home-liturgy .verse small { color: #E9CF8E; }
+.home-activity { display: grid; gap: 10px; }
+.home-activity .summary { gap: 10px; }
+.home-song { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.song-lead { display: flex; align-items: center; gap: 14px; }
+.song-glyph { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--hero); color: #E9CF8E; font-size: 1.3rem; }
+.song-info strong { display: block; font: 600 1.35rem/1.2 "EB Garamond", Georgia, serif; }
+.song-info small { display: block; color: var(--muted); }
+.home-song-empty { margin: 0; color: var(--muted); }
+.home-community { display: grid; gap: 12px; }
+.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
+.ann-actions { display: flex; gap: 12px; }
+.ann.archived { opacity: .65; }
+.archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
+.home-dues { display: grid; gap: 6px; padding-left: 12px; border-left: 3px solid var(--gold); }
+.home-dues h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+
+@media (min-width: 52rem) {
+  main:has(.home-page) { max-width: 76rem; padding-inline: 24px; }
+  .home-page { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; row-gap: 24px; align-items: start; }
+  .home-hero { grid-column: 1 / -1; margin: 0; }
+  .home-stage { min-height: 340px; padding: 200px 32px 40px; }
+  .home-rose { width: 360px; top: -40px; }
+  .home-motto { font-size: 2.3rem; }
+  .home-liturgy { grid-column: 1 / span 7; }
+  .home-activity { grid-column: 8 / span 5; }
+  .home-song { grid-column: 1 / span 5; }
+  .home-community { grid-column: 6 / span 7; }
+  .home-dues { grid-column: 1 / -1; }
+}
+@media (min-width: 80rem) {
+  main:has(.home-page) { max-width: 82rem; }
+  .home-liturgy { grid-column: 1 / span 6; }
+  .home-activity { grid-column: 7 / span 6; }
+  .home-song { grid-column: 1 / span 4; }
+  .home-community { grid-column: 5 / span 8; }
+}

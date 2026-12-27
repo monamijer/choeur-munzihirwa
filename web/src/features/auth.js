@@ -3,13 +3,15 @@ import t, { LANGUAGES, language, setLanguage } from "../core/i18n.js";
 import { backupLabel, showBackup } from "./backup.js";
 import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
-import { showSongs, summary } from "./songs.js";
+import { showSongs, summary, songCard } from "./songs.js";
 import { showMembers } from "./members.js";
 import { showChoir, showLogins, showProfile, voiceSelect } from "./profile.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
 import { verseCard } from "../ui/verse.js";
+import { homeHero } from "../ui/hero.js";
+import { homeAnnouncements } from "./announcements.js";
 import { setMenu } from "../ui/menu.js";
 
 const view = () => document.querySelector("#view");
@@ -160,14 +162,26 @@ export function avatar(name) {
 export function showHome() {
   tab("home");
   const current = season();
-  show(
-    el("p", { className: `season ${current}`, textContent: `${t.liturgy} · ${t[`season_${current}`]}` }),
-    verseCard(),
-    summary(),
-    duesLine(),
+  const page = el("div", { className: "home-page" },
+    homeHero(),
+    el("section", { className: "home-liturgy" },
+      el("p", { className: "home-liturgy-label", textContent: t.liturgy }),
+      el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
+      verseCard()),
+    el("section", { className: "home-activity" },
+      el("h3", { textContent: t.homeActivity }),
+      summary()),
+    songCard(),
+    homeAnnouncements(),
+    el("section", { className: "home-dues" },
+      el("h3", { textContent: t.homeDues }),
+      duesLine()),
   );
-  sync(); // Fetch the member list while online, so attendance works later.
+  show(page);
+  sync();
 }
+
+
 
 export function showMe() {
   tab("me");
