@@ -22,7 +22,7 @@ class MemberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Member
-        exclude = ["user"]
+        exclude = ["user", "photo"]
 
     def validate(self, data):
         user = data.get("user")

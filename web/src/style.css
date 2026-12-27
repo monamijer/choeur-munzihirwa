@@ -143,3 +143,22 @@ button.go svg { width: 26px; height: 26px; fill: none; stroke: currentColor; str
 .langs { display: flex; justify-content: center; gap: 4px; margin: 16px 0 0; }
 .langs button.link { min-height: 40px; padding: 0 10px; font-size: .8rem; }
 .langs button[aria-current] { color: var(--text); font-weight: 600; text-decoration: none; }
+
+/* Profile: a portrait in a lancet niche, proportioned by the golden ratio. */
+.cover { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cover h2 { text-align: center; }
+.cover h2::after { margin-inline: auto; }
+.arch { width: 120px; height: 194px; margin: 8px auto; padding: 5px; border: 1px solid var(--gold); border-radius: 60px 60px 8px 8px; }
+.arch > * { width: 100%; height: 100%; border-radius: 55px 55px 4px 4px; object-fit: cover; }
+.arch > .avatar { font-size: 2.4rem; }
+.bio { max-width: 28rem; margin: 8px 0 0; font: italic 1.15rem/1.4 "EB Garamond", Georgia, serif; }
+.facts li { justify-content: space-between; }
+.facts strong { display: block; font-weight: 400; }
+.seen { flex: none; }
+img.avatar { object-fit: cover; }
+.field { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.field select.audience { align-self: flex-start; min-height: 36px; padding: 0 8px; border-color: var(--line); color: var(--muted); font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.field label.photo-button { align-self: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--gold); border-radius: 24px; color: var(--text); cursor: pointer; }
+.photo-button:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.field:has(.photo-button) select.audience { align-self: center; }

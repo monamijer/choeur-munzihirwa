@@ -28,6 +28,8 @@ class Member(models.Model):
     sex = models.CharField(max_length=1, choices=[("F", "female"), ("M", "male")], blank=True)
     birthplace = models.CharField(max_length=80, blank=True)
     bio = models.CharField(max_length=280, blank=True)
+    # A small JPEG as a data URL: it travels with JSON and with the encrypted backup.
+    photo = models.TextField(blank=True)
     voice = models.CharField(max_length=10, choices=VOICE_CHOICES, blank=True)
     voice_validated = models.BooleanField(default=False)
     # Fields the member chose to show to the choir. The birth date is always shown.

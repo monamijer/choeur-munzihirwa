@@ -1,10 +1,14 @@
+import base64
+
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.cache import cache
 
 from accounts import services
 from accounts.models import AuditLog, LoginEvent, User
 from members.linking import ensure_member
 from members.models import Member
+from members.profile import PHOTO_PREFIX, public_card, update_profile
 
 pytestmark = pytest.mark.django_db
 PIN = "482915"
@@ -115,3 +119,14 @@ def test_sign_in_history_is_private(client):
     services.log_login(paul_user, "ok")
     assert client.get("/api/v1/me/logins", **marie).json() == []
     assert len(client.get("/api/v1/me/logins", **paul).json()) == 1
+
+
+def test_photo_is_private_until_shared_and_must_be_a_jpeg():
+    member = Member.objects.create(full_name="Photo Owner")
+    with pytest.raises(ValidationError):
+        update_profile(member, {"photo": "data:image/svg+xml;base64,PHN2Zz4="})
+    photo = PHOTO_PREFIX + base64.b64encode(b"\xff\xd8\xff\xe0test").decode()
+    update_profile(member, {"photo": photo})
+    assert "photo" not in public_card(member)
+    update_profile(member, {"public_fields": ["photo"]})
+    assert public_card(member)["photo"] == photo
