@@ -57,7 +57,7 @@
   "search": "Search a name",
   "birth_date": "Date of birth",
   "joined_on": "Date joined",
-  "guardian_name": "Parents",
+  "guardian_name": "Guardian’s name",
   "guardian_phone": "Guardian’s phone",
   "consent_on": "Consent signed on",
   "account": "Account username (optional)",
@@ -256,5 +256,8 @@
   "photo": "Profile photo",
   "error_photo": "Photo refused. Choose another picture.",
   "changePhoto": "Change photo",
-  "voicePending": "Voice awaiting validation"
+  "voicePending": "Voice awaiting validation",
+  "father_name": "Father’s name",
+  "mother_name": "Mother’s name",
+  "showMembers": "Show members"
 }

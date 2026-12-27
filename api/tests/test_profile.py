@@ -73,7 +73,7 @@ def test_directory_shows_only_what_each_person_made_public(client):
     card = next(c for c in client.get("/api/v1/choir", **paul).json() if c["full_name"] == "Marie Kitoko")
     assert card["bio"] == "Alto"
     assert card["birth_date"] == "2010-05-04"  # Always public.
-    assert "birthplace" not in card and "sex" not in card and "guardian_name" not in card
+    assert "birthplace" not in card and "sex" not in card and "father_name" not in card
 
 
 def test_directory_never_leaks_contact_or_consent_data(client):

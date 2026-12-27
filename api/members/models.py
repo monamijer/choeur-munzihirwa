@@ -22,6 +22,8 @@ class Member(models.Model):
     email = models.EmailField(blank=True)
     joined_on = models.DateField(null=True, blank=True)
     guardian_name = models.CharField(max_length=120, blank=True)
+    father_name = models.CharField(max_length=120, blank=True)
+    mother_name = models.CharField(max_length=120, blank=True)
     guardian_phone = models.CharField(max_length=20, blank=True)
     consent_on = models.DateField(null=True, blank=True)
     is_exempt = models.BooleanField(default=False)

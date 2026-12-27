@@ -8,9 +8,9 @@ from django.utils import timezone
 
 from .models import Member
 
-EDITABLE = ["birth_date", "birthplace", "sex", "guardian_name", "bio", "photo"]
+EDITABLE = ["birth_date", "birthplace", "sex", "father_name", "mother_name", "bio", "photo"]
 # Only these can be hidden or shown. The birth date is public for everybody, by rule.
-CHOOSABLE = ["birthplace", "sex", "guardian_name", "bio", "photo"]
+CHOOSABLE = ["birthplace", "sex", "father_name", "mother_name", "bio", "photo"]
 PHOTO_PREFIX, PHOTO_LIMIT = "data:image/jpeg;base64,", 80_000
 
 
@@ -45,7 +45,9 @@ def update_profile(member, values):
         raise ValidationError({"bio": "too_long"})
     if "photo" in values:
         check_photo(values["photo"])
-    shown = values.get("public_fields", member.public_fields)
+    # Older records may still list a field that no longer exists.
+    kept = [name for name in member.public_fields if name in CHOOSABLE]
+    shown = values.get("public_fields", kept)
     if not isinstance(shown, list) or set(shown) - set(CHOOSABLE):
         raise ValidationError({"public_fields": "invalid_choice"})
     for name, value in values.items():
