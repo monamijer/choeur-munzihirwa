@@ -40,8 +40,8 @@ def first_due_month(member):
     return max(FIRST_MONTH, start)
 
 
-def statement(member, on=None):
-    """Payments cover the oldest month first. A month is late once it has ended."""
+def schedule(member, on=None):
+    """Month by month: what is due and what the payments cover, oldest month first."""
     on = on or today()
     paid = CashEntry.objects.filter(member=member, category="dues").aggregate(total=Sum("amount"))["total"] or 0
     year_shown = max(on.year, FIRST_MONTH.year)  # Before 2027, show the first dues year.
@@ -52,6 +52,12 @@ def statement(member, on=None):
         left -= covered
         months.append({"month": month, "due": due, "paid": covered})
         month = next_month(month)
+    return months, left, year_shown, on
+
+
+def statement(member, on=None):
+    """Payments cover the oldest month first. A month is late once it has ended."""
+    months, left, year_shown, on = schedule(member, on)
     current = date(on.year, on.month, 1)
     late = [m for m in months if m["month"] < current and m["paid"] < m["due"]]
     year = [m for m in months if m["month"].year == year_shown]
