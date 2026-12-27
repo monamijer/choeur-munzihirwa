@@ -187,15 +187,15 @@ export function showMe() {
   tab("me");
   const { user } = session.get();
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
-  show(
-    el("div", { className: "profile" }, avatar(user.full_name),
-      el("h2", { textContent: user.full_name }), el("small", { textContent: `${roles} · ${user.username}` })),
+  const banner = el("header", { className: "page-banner me" }, avatar(user.full_name),
+    el("h2", { textContent: user.full_name }), el("p", { textContent: `${roles} \u00B7 ${user.username}` }));
+  const side = el("div", { className: "page-side" }, languagePicker());
+  const links = el("div", { className: "group" },
     button(t.myProfile, showProfile, "row"),
     button(t.myDues, showDues, "row"),
     button(t.choirDirectory, showChoir, "row"),
-    button(t.loginHistory, showLogins, "row"),
-    languagePicker(),
-  );
+    button(t.loginHistory, showLogins, "row"));
+  show(el("div", { className: "split-page" }, banner, side, links));
 }
 
 async function showPending() {

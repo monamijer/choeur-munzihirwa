@@ -143,3 +143,6 @@ Done: back chevron on sub-screens (it presses the screen's own back link), a bel
 
 ## Cash on desktop
 Done: both Cash screens (treasurer and member) share the split layout, with the balance or dues status in the banner.
+
+## Me
+Done: identity banner, language choice at the side, personal screens as cards. Sub-screens (profile, directory, login history) are unchanged.
