@@ -47,7 +47,6 @@ export async function showPresenceList() {
   show(
     el("h2", { textContent: t.presenceList }),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
-    ...(rehearsals ? [downloadButton("reports/attendance.xlsx", "presences")] : []),
     el(
       "ul",
       {},

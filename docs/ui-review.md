@@ -137,3 +137,9 @@ Done: music banner, filter sidebar beside a card grid from 52rem; the song card 
 ## Attendance on desktop
 Problem: a narrow phone column on wide screens.
 Done: shares the Songs layout (banner, side actions, card grid); two-column roll call from 52rem.
+
+## App bar and presence list
+Done: back chevron on sub-screens (it presses the screen's own back link), a bell listing announcements with an unread badge, and no Excel download on the presence list. The API endpoint is unchanged.
+
+## Cash on desktop
+Done: both Cash screens (treasurer and member) share the split layout, with the balance or dues status in the banner.
