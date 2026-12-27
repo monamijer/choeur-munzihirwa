@@ -9,6 +9,7 @@ from backup import views as backup
 from cash import views as cash
 from members import views as members
 from reports import views as reports
+from songs import search
 from songs import views as songs
 
 
@@ -50,6 +51,7 @@ urlpatterns = [
     path("api/v1/cash/requests/<uuid:request_id>/cancel", cash.cancel_request),
     path("api/v1/me/dues", cash.my_dues),
     path("api/v1/library", songs.library),
+    path("api/v1/library/search", search.search),
     path("api/v1/songs", songs.create),
     path("api/v1/songs/<uuid:song_id>", songs.detail),
     path("api/v1/programme", songs.programme),

@@ -2,6 +2,7 @@ import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { player, SEASONS, songList } from "./songList.js";
 import { season } from "../ui/liturgy.js";
+import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
 const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
@@ -92,6 +93,7 @@ export function showSongs() {
     el("h2", { textContent: t.songs }),
     el("p", { textContent: `${t.season} \u00B7 ${t[`season_${season()}`]}` }));
   const filters = el("div", { className: "page-side" }, search, chips,
+    button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));
   show(el("div", { className: "split-page" }, banner, filters, results));
   refresh().then(render);

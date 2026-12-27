@@ -60,6 +60,34 @@ function fact(label, value, seenBy) {
   );
 }
 
+// Choosing a picture only previews it; it is saved when the person confirms.
+function photoChanger(profile) {
+  const box = el("div", { className: "photo-change" });
+  const picker = el("input", { type: "file", accept: "image/*", className: "sr-only" });
+  picker.onchange = async () => {
+    if (!picker.files.length) {
+      return;
+    }
+    const photo = await toPortrait(picker.files[0]);
+    const message = el("p", { className: "error", role: "alert" });
+    const confirm = button(t.validatePhoto, async () => {
+      confirm.disabled = true;
+      const result = await api("me/profile", { photo }, "PATCH");
+      if (result.ok) {
+        showAbout(result.data);
+        return;
+      }
+      confirm.disabled = false;
+      message.textContent = errorText(result);
+    });
+    box.replaceChildren(portrait({ ...profile, photo }), message, confirm,
+      button(t.cancel, () => showAbout(profile), "link"));
+    box.parentElement.querySelector(":scope > .arch").hidden = true;
+  };
+  box.append(el("label", { className: "photo-button" }, t.changePhoto, picker));
+  return box;
+}
+
 function showAbout(profile) {
   const voice = profile.voice_validated ? t[`voice_${profile.voice}`] : t.voicePending;
   page(
@@ -67,6 +95,7 @@ function showAbout(profile) {
       "div",
       { className: "cover" },
       portrait(profile),
+      photoChanger(profile),
       el("h2", { textContent: profile.full_name }),
       el("small", { textContent: voice }),
       ...(profile.bio ? [el("p", { className: "bio", textContent: profile.bio })] : []),
