@@ -13,7 +13,7 @@ from members.models import Member
 from members.permissions import allowed
 
 from . import services
-from .models import CashEntry, DueSetting, Pledge
+from .models import CashEntry, DueSetting, PaymentRequest, Pledge
 
 LOCK_AFTER = timedelta(hours=24)
 
@@ -131,3 +131,79 @@ def my_dues(request):
         Pledge.objects.update_or_create(member=member, effective_month=month, defaults=data.validated_data)
         audit(request, "cash.pledged", member.pk)
     return Response(services.statement(member))
+
+
+class RequestSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    treasurer = serializers.UUIDField()
+    amount = serializers.IntegerField(min_value=100, max_value=1_000_000)
+    paid_on = serializers.DateField()
+    note = serializers.CharField(max_length=60, allow_blank=True, required=False)
+
+
+def card(r, for_treasurer=False):
+    data = {"id": r.id, "amount": r.amount, "paid_on": r.paid_on, "note": r.note, "status": r.status,
+            "created_at": r.created_at, "reject_reason": r.reject_reason, "treasurer": r.treasurer.full_name}
+    if for_treasurer:
+        data["member"] = r.member.full_name
+    return data
+
+
+def failure(error):
+    return Response({"code": error.code}, status=error.status)
+
+
+@api_view(["GET"])
+def treasurers(request):
+    return Response([{"id": u.id, "full_name": u.full_name} for u in services.treasurers() if u.pk != request.user.pk])
+
+
+@api_view(["GET", "POST"])
+def requests(request):
+    """GET: my own requests, plus the ones waiting for me when I am a treasurer. POST: declare a payment."""
+    member = Member.objects.filter(user=request.user).first()
+    if request.method == "POST":
+        if member is None:
+            return Response({"code": "no_member"}, status=404)
+        data = RequestSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        try:
+            created, is_new = services.create_request(
+                request.user, member, values["id"], values["treasurer"], values["amount"], values["paid_on"], values.get("note", ""))
+        except services.RequestError as error:
+            return failure(error)
+        return Response(card(created), status=201 if is_new else 200)
+    mine = PaymentRequest.objects.filter(member=member).select_related("treasurer")[:30] if member else []
+    to_check = PaymentRequest.objects.filter(treasurer=request.user).select_related("member", "treasurer")[:50] \
+        if "cash.write" in allowed(request.user) else []
+    return Response({
+        "mine": [card(r) for r in mine],
+        "to_check": [card(r, True) for r in to_check],
+        "waiting": sum(r.status == "pending" for r in to_check),
+    })
+
+
+def decide(request, request_id, action):
+    try:
+        return Response(card(action(), True))
+    except services.RequestError as error:
+        return failure(error)
+
+
+@api_view(["POST"])
+def approve_request(request, request_id):
+    return decide(request, request_id, lambda: services.approve_request(request.user, request_id))
+
+
+@api_view(["POST"])
+def reject_request(request, request_id):
+    return decide(request, request_id, lambda: services.reject_request(request.user, request_id, request.data.get("reason")))
+
+
+@api_view(["POST"])
+def cancel_request(request, request_id):
+    member = Member.objects.filter(user=request.user).first()
+    if member is None:
+        return Response({"code": "no_member"}, status=404)
+    return decide(request, request_id, lambda: services.cancel_request(request.user, member, request_id))

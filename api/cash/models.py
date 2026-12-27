@@ -31,3 +31,29 @@ class CashEntry(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     reverses = models.OneToOneField("self", null=True, blank=True, on_delete=models.PROTECT, related_name="reversal")
+
+
+class PaymentRequest(models.Model):
+    """A member declares a payment and names the treasurer who checks it. Approval writes the cash entry."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        APPROVED = "approved"
+        REJECTED = "rejected"
+        CANCELLED = "cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)  # Chosen by the phone.
+    member = models.ForeignKey("members.Member", on_delete=models.PROTECT, related_name="payment_requests")
+    treasurer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="payment_checks")
+    amount = models.PositiveIntegerField()  # Congolese francs.
+    paid_on = models.DateField()
+    note = models.CharField(max_length=60, blank=True)  # For example a mobile money reference.
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    reject_reason = models.CharField(max_length=100, blank=True)
+    entry = models.OneToOneField(CashEntry, null=True, blank=True, on_delete=models.PROTECT, related_name="request")
+
+    class Meta:
+        ordering = ["-created_at"]
