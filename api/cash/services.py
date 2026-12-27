@@ -1,9 +1,14 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from django.db import transaction
 from django.db.models import Sum
+from django.utils import timezone
 
-from .models import CashEntry, DueSetting, Pledge
+from accounts.models import AuditLog, User
+from members.permissions import allowed
+
+from .models import CashEntry, DueSetting, PaymentRequest, Pledge
 
 FIRST_MONTH = date(2027, 1, 1)
 BASE_AMOUNT = 1000
@@ -59,3 +64,97 @@ def statement(member, on=None):
         "year_paid": sum(m["paid"] for m in year),
         "advance": left,
     }
+
+
+# Payment requests: a member declares, the chosen treasurer checks.
+class RequestError(Exception):
+    def __init__(self, code, status=400):
+        super().__init__(code)
+        self.code, self.status = code, status
+
+
+def treasurers():
+    """Active accounts that can record cash: the people a member may choose from."""
+    return [u for u in User.objects.filter(status=User.Status.ACTIVE, groups__name="Treasurer").distinct()
+            if "cash.write" in allowed(u)]
+
+
+def _log(actor, action, request):
+    AuditLog.objects.create(actor=actor, action=action, target=str(request.pk))
+
+
+@transaction.atomic
+def create_request(user, member, request_id, treasurer_id, amount, paid_on, note=""):
+    existing = PaymentRequest.objects.filter(pk=request_id).first()
+    if existing:  # A double tap or a retry after a lost answer.
+        if existing.member_id != member.pk:
+            raise RequestError("not_found", 404)
+        return existing, False
+    treasurer = next((t for t in treasurers() if str(t.pk) == str(treasurer_id)), None)
+    if treasurer is None:
+        raise RequestError("invalid_treasurer")
+    if treasurer.pk == user.pk:
+        raise RequestError("own_request")  # Nobody validates their own payment.
+    if paid_on > today():
+        raise RequestError("invalid_date")
+    request = PaymentRequest.objects.create(
+        pk=request_id, member=member, treasurer=treasurer, amount=amount, paid_on=paid_on, note=note)
+    _log(user, "cash.request_created", request)
+    return request, True
+
+
+def _pending_for(user, request_id):
+    request = PaymentRequest.objects.select_for_update().filter(pk=request_id).first()
+    if request is None or request.treasurer_id != user.pk:
+        raise RequestError("not_found", 404)
+    return request
+
+
+@transaction.atomic
+def approve_request(user, request_id):
+    request = _pending_for(user, request_id)
+    if request.status == PaymentRequest.Status.APPROVED:
+        return request  # Already done: a second tap changes nothing.
+    if request.status != PaymentRequest.Status.PENDING:
+        raise RequestError("already_decided", 409)
+    if "cash.write" not in allowed(user):
+        raise RequestError("not_found", 404)
+    request.entry = CashEntry.objects.create(
+        direction="in", category="dues", amount=request.amount, member=request.member,
+        label=request.note, occurred_on=request.paid_on, created_by=user)
+    request.status, request.decided_at, request.decided_by = PaymentRequest.Status.APPROVED, timezone.now(), user
+    request.save()
+    _log(user, "cash.request_approved", request)
+    return request
+
+
+@transaction.atomic
+def reject_request(user, request_id, reason):
+    reason = (reason or "").strip()[:100]
+    if not reason:
+        raise RequestError("reason_required")
+    request = _pending_for(user, request_id)
+    if request.status == PaymentRequest.Status.REJECTED:
+        return request
+    if request.status != PaymentRequest.Status.PENDING:
+        raise RequestError("already_decided", 409)
+    request.status, request.reject_reason = PaymentRequest.Status.REJECTED, reason
+    request.decided_at, request.decided_by = timezone.now(), user
+    request.save()
+    _log(user, "cash.request_rejected", request)
+    return request
+
+
+@transaction.atomic
+def cancel_request(user, member, request_id):
+    request = PaymentRequest.objects.select_for_update().filter(pk=request_id, member=member).first()
+    if request is None:
+        raise RequestError("not_found", 404)
+    if request.status == PaymentRequest.Status.CANCELLED:
+        return request
+    if request.status != PaymentRequest.Status.PENDING:
+        raise RequestError("already_decided", 409)
+    request.status, request.decided_at, request.decided_by = PaymentRequest.Status.CANCELLED, timezone.now(), user
+    request.save()
+    _log(user, "cash.request_cancelled", request)
+    return request
