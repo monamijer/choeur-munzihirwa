@@ -2,12 +2,14 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 27 December 2026, after pull request #11 (Home reconstruction pending review). Not released: no `v1.0.0` tag yet.
+**Last updated:** 27 December 2026, after pull request #15 (Me layout pending review). Not released: no `v1.0.0` tag yet.
 
 ## Next task
-**Home:** review the reconstruction on a real phone and desktop. Then:
+All five tabs share the new layout. Then:
+- test on a real Android phone and an iPhone, against the real backend;
+- review the Me sub-screens (profile, directory, login history) on wide screens;
 - announcements on Home do not redraw when the library first arrives;
-- birthdays on Home are still open;
+- birthdays on Home and in notifications are still open;
 - add `web/public/home.jpg` only with consent from everyone pictured (guardians for minors): the repository is public.
 
 Still to do for songs: scores that are free of rights (batch F), with a licence check for each source.
