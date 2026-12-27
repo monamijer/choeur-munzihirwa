@@ -1,9 +1,9 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
+import { player, SEASONS, songList } from "./songList.js";
 import { announcementList } from "./announcements.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
-const SEASONS = ["any", "advent", "christmas", "lent", "easter", "ordinary"];
 const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
 
 // Songs are not personal data: they stay on the phone for offline use.
@@ -46,31 +46,21 @@ export function summary() {
 
 export function showSongs() {
   tab("songs");
-  const list = el("ul");
-  const search = el("input", { type: "search", placeholder: t.searchSong, ariaLabel: t.searchSong });
-  const season = el("select", { ariaLabel: t.season }, ...SEASONS.map((v) => el("option", { value: v, textContent: t[`season_${v}`] })));
-  const render = () => {
-    const found = load().songs.filter((s) => s.title.toLowerCase().includes(search.value.toLowerCase())
-      && (season.value === "any" || [season.value, "any"].includes(s.season)));
-    list.replaceChildren(...found.map((song) => el("li", {},
-      el("span", {}, el("strong", { textContent: song.title }), el("small", { textContent: t[`part_${song.mass_part}`] })),
-      button(t.open, () => showSong(song, showSongs)))));
-  };
-  search.oninput = season.onchange = render;
-  show(el("h2", { textContent: t.songs }), ...(canEdit() ? [button(t.addSong, () => editSong())] : []),
-    search, season, list);
-  render();
+  const { nodes, render } = songList(() => load().songs, (song) => showSong(song, showSongs));
+  show(el("h2", { textContent: t.songs }), ...nodes, ...(canEdit() ? [button(t.addSong, () => editSong())] : []));
   refresh().then(render);
 }
 
 function showSong(song, back) {
   show(
     el("h2", { textContent: song.title }),
-    el("p", { textContent: [t[`part_${song.mass_part}`], song.key].filter(Boolean).join(" · ") }),
-    el("p", { className: "lyrics", textContent: song.lyrics }),
-    ...(canEdit() ? [button(t.edit, () => editSong(song))] : []),
+    el("small", { textContent: [t[`part_${song.mass_part}`], t[`season_${song.season}`], song.key].filter(Boolean).join(", ") }),
+    ...(song.video_url ? player(song.video_url, song.title) : []),
+    ...(song.lyrics ? [el("article", { className: "paper lyrics", textContent: song.lyrics })] : []),
+    ...(canEdit() ? [button(t.edit, () => editSong(song), "row")] : []),
     button(t.back, back, "link"),
   );
+  scrollTo(0, 0);
 }
 
 function choice(name, values, prefix, selected) {
@@ -90,6 +80,7 @@ function editSong(song) {
       choice("mass_part", PARTS, "part", song?.mass_part ?? "other"),
       choice("season", SEASONS, "season", song?.season ?? "any"),
       field("key", { value: song?.key ?? "", maxLength: 20 }),
+      field("video_url", { type: "url", value: song?.video_url ?? "", maxLength: 300, placeholder: "https://youtu.be/…" }),
       el("label", {}, t.lyrics, el("textarea", { name: "lyrics", rows: 12, maxLength: 8000, value: song?.lyrics ?? "" })),
     ], t.save, async (values) => {
       const response = await api(song ? `songs/${song.id}` : "songs", values, song ? "PATCH" : "POST");

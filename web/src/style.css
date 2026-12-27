@@ -172,7 +172,8 @@ button.session { justify-content: flex-start; gap: 14px; min-height: 68px; }
 button.session::after { margin-left: auto; }
 .day { display: grid; justify-items: center; min-width: 44px; line-height: 1; color: var(--gold); }
 .day b { font: 600 1.6rem "EB Garamond", Georgia, serif; }
-.what strong { display: block; text-transform: capitalize; }
+.what strong { display: block; }
+.session .what strong { text-transform: capitalize; }
 .summary-counts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 12px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .summary-counts dd { margin: 0; font: 600 1.7rem "EB Garamond", Georgia, serif; }
 .summary-counts dt { font-size: .75rem; color: var(--muted); }
@@ -201,3 +202,18 @@ button.secondary { background: var(--surface); color: var(--text); border: 1px s
 .paper li { justify-content: space-between; padding: 8px 0; border-color: #3B22141F; }
 .paper li small { text-align: left; }
 .paper b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Songs: season chips that scroll sideways, rows with a clear glyph, a 16:9 stage. */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.chips label { flex: none; flex-direction: row; font-size: .9rem; cursor: pointer; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.chips span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.chips input:checked + span { border-color: var(--gold); color: var(--gold); font-weight: 600; }
+.chips input:focus-visible + span { outline: 3px solid var(--gold); }
+button.song { justify-content: flex-start; gap: 14px; min-height: 68px; }
+button.song::after { margin-left: auto; }
+.glyph { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; background: var(--hero); color: #E9CF8E; font-size: 1.1rem; }
+.what small { display: block; }
+.player { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: #0B0807; border: 1px solid var(--line); overflow: hidden; }
+.player iframe { width: 100%; height: 100%; border: 0; }
+.paper.lyrics { white-space: pre-line; }

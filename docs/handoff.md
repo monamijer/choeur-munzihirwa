@@ -5,8 +5,10 @@ Read this first. Every pull request that changes behaviour updates it.
 **Last updated:** 27 December 2026, after pull request #7. Not released: no `v1.0.0` tag yet.
 
 ## Next task
-**Songs** (`web/src/features/songs.js`): YouTube links by liturgical season and a better layout.
-Then **Home**.
+**Home** (`showHome` in `web/src/features/auth.js`, `summary` in `songs.js`): a clear hierarchy of
+next event, today's songs, birthdays, dues and announcements.
+
+Still to do for songs: scores that are free of rights (batch F), with a licence check for each source.
 
 ## Status of `v2-requirements.md`
 | Batch | Done | Still open |
@@ -16,7 +18,7 @@ Then **Home**.
 | C: cash and payments | Payment requests with a chosen treasurer, member payment sheet (PDF), cash report (PDF) | Real-time alerts, event reports |
 | D: alb taking | - | Everything |
 | E: administration | Encrypted backup and restore, roles, activity is recorded | Dashboard, journal screens, trash, archive, about, privacy policy |
-| F: home and songs | Latin psalm verse, liturgical season, song library | Daily readings, videos, scores |
+| F: home and songs | Latin psalm verse, liturgical season, song library with YouTube links by season | Daily readings, scores |
 | G: user guide | - | Everything |
 
 ## Owner decisions not yet in the requirements

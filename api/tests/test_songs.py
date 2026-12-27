@@ -27,3 +27,11 @@ def test_choir_master_builds_the_programme_and_members_read_it(client):
 def test_members_cannot_edit_and_visitors_cannot_read(client):
     assert post(client, headers(), "songs", {"title": "No"}).status_code == 403
     assert client.get("/api/v1/library").status_code == 401
+
+
+def test_only_youtube_video_links_are_kept_in_one_form(client):
+    master = headers("Choir master")
+    body = {"title": "With video", "video_url": "https://youtu.be/abcdefghijk?si=tracking"}
+    assert post(client, master, "songs", body).json()["video_url"] == "https://www.youtube.com/watch?v=abcdefghijk"
+    for link in ("https://example.com/watch?v=abcdefghijk", "javascript:alert(1)", "https://youtube.com/@channel"):
+        assert post(client, master, "songs", {"title": "Bad", "video_url": link}).status_code == 400

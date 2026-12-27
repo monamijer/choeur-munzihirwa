@@ -10,6 +10,7 @@ from attendance.models import Rehearsal
 from members.permissions import allowed
 
 from .models import Song
+from .youtube import normalize
 
 
 class CanEditSongs(BasePermission):
@@ -18,6 +19,17 @@ class CanEditSongs(BasePermission):
 
 
 class SongSerializer(serializers.ModelSerializer):
+    # Longer than the stored form, so that shared links with tracking parameters are accepted.
+    video_url = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+    def validate_video_url(self, value):
+        if not value:
+            return ""
+        link = normalize(value)
+        if link is None:
+            raise serializers.ValidationError("invalid_video")
+        return link
+
     class Meta:
         model = Song
         exclude = ["rehearsals"]

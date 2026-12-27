@@ -273,5 +273,11 @@
   "noEntry": "Aucune écriture sur cette période.",
   "downloadPdf": "Télécharger le PDF",
   "downloadExcelAll": "Excel : toute la caisse",
-  "downloadAgain": "Déjà téléchargé. Toucher encore pour recommencer"
+  "downloadAgain": "Déjà téléchargé. Toucher encore pour recommencer",
+  "video_url": "Lien YouTube (facultatif)",
+  "hasVideo": "vidéo",
+  "noSong": "Aucun chant pour ce temps.",
+  "watch": "Regarder la vidéo",
+  "openYoutube": "Ouvrir dans YouTube",
+  "error_video": "Ce lien n’est pas une vidéo YouTube."
 }

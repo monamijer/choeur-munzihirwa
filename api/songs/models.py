@@ -33,6 +33,7 @@ class Song(models.Model):
     season = models.CharField(max_length=10, choices=Season.choices, default=Season.ANY)
     mass_part = models.CharField(max_length=12, choices=Part.choices, default=Part.OTHER)
     key = models.CharField(max_length=20, blank=True)
+    video_url = models.CharField(max_length=60, blank=True)
     rehearsals = models.ManyToManyField("attendance.Rehearsal", blank=True, related_name="songs")
 
     class Meta:
