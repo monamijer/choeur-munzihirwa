@@ -364,3 +364,11 @@ body.signed .back-link { display: none; }
   #appbar { gap: 2px; padding-left: 10px; }
   #appbar strong { font-size: 1.02rem; }
 }
+
+/* Cash: bronze banner, actions beside the accounts. */
+.page-banner.bronze { background: linear-gradient(90deg, #33230F 30%, #33230F99), url("./ui/nave.svg") right top / 140px 240px repeat-x, #33230F; }
+.page-banner.bronze p { font: 600 2rem/1.2 "EB Garamond", Georgia, serif; letter-spacing: 0; text-transform: none; }
+.page-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.page-main h3 { margin: 4px 0 0; }
+.page-main > p { margin: 0; color: var(--muted); }
+.page-side > button.secondary, .page-side > button:not([class]) { flex: none; }

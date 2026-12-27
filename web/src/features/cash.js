@@ -10,6 +10,10 @@ const status = (s) => (s.late_months ? `${t.late} : ${s.late_months} ${t.months}
 const today = () => new Date().toLocaleDateString("sv");
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 
+// The same banner as Songs and Attendance, with the figure that matters most.
+const banner = (title, figure) => el("header", { className: "page-banner bronze" },
+  el("h2", { textContent: title }), el("p", { textContent: figure }));
+
 export async function showCash() {
   tab("cash");
   const response = await api("cash");
@@ -21,26 +25,25 @@ export async function showCash() {
     el("span", {}, el("strong", { textContent: `${entry.direction === "out" ? "−" : "+"} ${money(entry.amount)}` }),
       el("small", { textContent: `${entry.label || t[`category_${entry.category}`]} · ${entry.occurred_on}` })),
     ...(entry.cancellable ? [button(t.cancel, () => cancel(entry))] : [])));
-  show(
-    el("h2", { textContent: t.cash }),
-    el("p", { className: "balance", textContent: money(balance) }),
-    ...(checks.ok && checks.data.waiting ? [el("h3", { textContent: `${t.toCheck} (${checks.data.waiting})` }),
-      el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow))] : []),
+  const side = el("div", { className: "page-side" },
     ...(can("cash.write")
       ? [el("div", { className: "actions" },
         button(t.receive, () => record(members)),
         button(t.spend, () => record(members, entries), "secondary"))]
       : []),
     ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
-    button(t.reports, () => showCashReport(), "row"),
+    button(t.reports, () => showCashReport(), "row"));
+  const main = el("div", { className: "page-main" },
+    ...(checks.ok && checks.data.waiting ? [el("h3", { textContent: `${t.toCheck} (${checks.data.waiting})` }),
+      el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow))] : []),
     ...(late.length
       ? [el("h3", { textContent: `${t.latePayers} (${late.length})` }),
         el("ul", {}, ...late.map((m) => el("li", {},
           el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) })))))]
       : []),
     el("h3", { textContent: t.history }),
-    el("ul", {}, ...rows),
-  );
+    el("ul", {}, ...rows));
+  show(el("div", { className: "split-page" }, banner(t.cash, money(balance)), side, main));
 }
 
 function checkRow(request) {
@@ -137,9 +140,10 @@ export async function showDues() {
   const s = response.data;
   const requests = await api("cash/requests");
   const mine = requests.ok ? requests.data.mine : [];
-  show(
-    el("h2", { textContent: t.myDues }),
-    el("p", { textContent: status(s) }),
+  const side = el("div", { className: "page-side" },
+    button(t.declarePayment, showDeclare),
+    downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet));
+  const main = el("div", { className: "page-main" },
     el("p", { textContent: `${s.year} : ${t.paid} ${money(s.year_paid)} · ${t.remaining} ${money(s.year_due - s.year_paid)}` }),
     form(t.myMonthly, [field("amount", { type: "number", min: 100, value: s.monthly, required: true })], t.save, async (values) => {
       const result = await api("me/dues", values);
@@ -147,10 +151,8 @@ export async function showDues() {
       showDues();
     }),
     el("p", { textContent: t.fromNextMonth }),
-    button(t.declarePayment, showDeclare),
-    downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet),
-    ...(mine.length ? [el("h3", { textContent: t.myRequests }), el("ul", {}, ...mine.map(requestRow))] : []),
-  );
+    ...(mine.length ? [el("h3", { textContent: t.myRequests }), el("ul", {}, ...mine.map(requestRow))] : []));
+  show(el("div", { className: "split-page" }, banner(t.myDues, status(s)), side, main));
 }
 
 function requestRow(request) {

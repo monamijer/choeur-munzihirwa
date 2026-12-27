@@ -140,3 +140,6 @@ Done: shares the Songs layout (banner, side actions, card grid); two-column roll
 
 ## App bar and presence list
 Done: back chevron on sub-screens (it presses the screen's own back link), a bell listing announcements with an unread badge, and no Excel download on the presence list. The API endpoint is unchanged.
+
+## Cash on desktop
+Done: both Cash screens (treasurer and member) share the split layout, with the balance or dues status in the banner.
