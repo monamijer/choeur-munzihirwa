@@ -15,9 +15,9 @@ export function songOfDay() {
   return list[Math.floor(Date.now() / 86400000) % list.length];
 }
 
-export function songCard() {
+function fillSongCard(box) {
   const song = songOfDay();
-  const box = el("section", { className: "home-song" });
+  box.replaceChildren();
   box.append(el("h3", { textContent: t.homeSongOfDay }));
   if (!song) {
     box.append(el("p", { className: "home-song-empty", textContent: t.noSong }));
@@ -34,10 +34,21 @@ export function songCard() {
         el("small", { textContent: detail }))),
     button(t.open, () => showSong(song, showHome), "row"),
   );
+}
+
+export function songCard() {
+  const box = el("section", { className: "home-song" });
+  fillSongCard(box);
+  // The first visit has no cache yet: draw again once the library arrives.
+  refresh().then(() => fillSongCard(box));
   return box;
 }
 
-async function refresh() {
+// Home asks for the library twice; both callers share one request.
+let pending;
+const refresh = () => (pending ??= fetchLibrary().finally(() => { pending = undefined; }));
+
+async function fetchLibrary() {
   const response = await api("library");
   if (response.ok) localStorage.setItem("library", JSON.stringify(response.data));
 }
