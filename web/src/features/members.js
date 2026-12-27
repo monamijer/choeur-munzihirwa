@@ -1,6 +1,7 @@
 import { api } from "../core/api.js";
 import t from "../core/i18n.js";
 import { avatar, button, el, errorText, field, form, show, tab } from "./auth.js";
+import { downloadButton } from "./reports.js";
 
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 const canWrite = (user) => user.permissions.includes("members.write");
@@ -18,6 +19,7 @@ export async function showMembers(user) {
     list.replaceChildren(...found.map((m) => el("li", {}, avatar(m.full_name),
       el("span", {}, el("strong", { textContent: m.full_name }),
         el("small", { textContent: m.needs_consent ? t.needsConsent : t[`status_${m.status}`] })),
+      ...(user.permissions.includes("cash.read") ? [downloadButton(`reports/members/${m.id}/sheet.pdf`, "fiche", t.sheetShort)] : []),
       ...(canWrite(user) ? [button(t.edit, () => showMember(user, m))] : []))));
   };
   const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search, oninput: () => render(search.value) });
@@ -47,6 +49,8 @@ function showMember(user, member) {
       if (!response.ok) return response;
       showMembers(user);
     }),
+    ...(member && user.permissions.includes("cash.read")
+      ? [downloadButton(`reports/members/${member.id}/sheet.pdf`, "fiche", t.pdfSheet)] : []),
     button(t.back, () => showMembers(user), "link"),
   );
 }

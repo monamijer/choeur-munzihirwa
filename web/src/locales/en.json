@@ -244,5 +244,9 @@
   "error_own_request": "You cannot confirm your own payment.",
   "error_already_decided": "This declaration is already handled.",
   "error_reason_required": "Give a reason.",
-  "error_not_found": "Not found."
+  "error_not_found": "Not found.",
+  "pdfCash": "Cash report (PDF)",
+  "pdfMySheet": "My payment sheet (PDF)",
+  "pdfSheet": "Payment sheet (PDF)",
+  "sheetShort": "Sheet"
 }

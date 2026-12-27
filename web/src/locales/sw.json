@@ -244,5 +244,9 @@
   "error_own_request": "Huwezi kuthibitisha malipo yako mwenyewe.",
   "error_already_decided": "Tangazo hili limeshashughulikiwa.",
   "error_reason_required": "Toa sababu.",
-  "error_not_found": "Halipatikani."
+  "error_not_found": "Halipatikani.",
+  "pdfCash": "Ripoti ya hazina (PDF)",
+  "pdfMySheet": "Karatasi yangu ya malipo (PDF)",
+  "pdfSheet": "Karatasi ya malipo (PDF)",
+  "sheetShort": "Karatasi"
 }

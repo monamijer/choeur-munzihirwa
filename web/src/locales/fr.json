@@ -244,5 +244,9 @@
   "error_own_request": "Vous ne pouvez pas valider votre propre paiement.",
   "error_already_decided": "Cette déclaration est déjà traitée.",
   "error_reason_required": "Indiquez un motif.",
-  "error_not_found": "Introuvable."
+  "error_not_found": "Introuvable.",
+  "pdfCash": "Rapport de caisse (PDF)",
+  "pdfMySheet": "Ma fiche de paiements (PDF)",
+  "pdfSheet": "Fiche de paiements (PDF)",
+  "sheetShort": "Fiche"
 }
