@@ -57,7 +57,7 @@
   "search": "Rechercher un nom",
   "birth_date": "Date de naissance",
   "joined_on": "Date d’adhésion",
-  "guardian_name": "Parents",
+  "guardian_name": "Nom du tuteur",
   "guardian_phone": "Téléphone du tuteur",
   "consent_on": "Consentement signé le",
   "account": "Nom d’utilisateur du compte (facultatif)",
@@ -256,5 +256,8 @@
   "photo": "Photo de profil",
   "error_photo": "Photo refusée. Choisissez une autre image.",
   "changePhoto": "Changer la photo",
-  "voicePending": "Voix à valider"
+  "voicePending": "Voix à valider",
+  "father_name": "Nom du père",
+  "mother_name": "Nom de la mère",
+  "showMembers": "Afficher les membres"
 }

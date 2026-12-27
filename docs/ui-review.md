@@ -19,10 +19,17 @@ Done:
 
 Human review needed: migration `0003_member_photo`, photos of minors, and the CSP now allowing `img-src data:`.
 
+## Parents
+Father and mother are two separate fields. The guardian stays on the administrative record, for consent.
+
+## Attendance (this pull request)
+Problem: a single cycling button hid the choices; rows stacked without hierarchy.
+Done: grouped rehearsal list, four live figures, a button that opens the members, and four radio
+buttons per person (Present, Late, Absent, Excused) usable by keyboard and screen readers.
+
 ## Next, in order
 | Screen | Expected |
 |---|---|
-| Attendance | A button opens the list; each person has Present / Absent / Excused radio buttons (and Late); clear actions instead of stacked rows |
 | Cash reports | Preview on screen, then a download button; a second download asks for confirmation |
 | Songs | YouTube links by liturgical season, opened or embedded on tap, never stored as files |
 | Home | Next event, today's songs, birthdays, dues and announcements in a clear hierarchy |

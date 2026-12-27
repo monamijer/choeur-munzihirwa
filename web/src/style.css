@@ -162,3 +162,27 @@ img.avatar { object-fit: cover; }
 .field label.photo-button { align-self: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--gold); border-radius: 24px; color: var(--text); cursor: pointer; }
 .photo-button:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
 .field:has(.photo-button) select.audience { align-self: center; }
+
+/* Grouped inset lists and segmented controls, in the manner of phone settings. */
+h3 { text-transform: none; letter-spacing: 0; font: 600 1.15rem "EB Garamond", Georgia, serif; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.group button.row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.group button.row:last-child { border-bottom: 0; }
+button.session { justify-content: flex-start; gap: 14px; min-height: 68px; }
+button.session::after { margin-left: auto; }
+.day { display: grid; justify-items: center; min-width: 44px; line-height: 1; color: var(--gold); }
+.day b { font: 600 1.6rem "EB Garamond", Georgia, serif; }
+.what strong { display: block; text-transform: capitalize; }
+.summary-counts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 12px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.summary-counts dd { margin: 0; font: 600 1.7rem "EB Garamond", Georgia, serif; }
+.summary-counts dt { font-size: .75rem; color: var(--muted); }
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.roll li { flex-direction: column; align-items: stretch; }
+.who { display: flex; align-items: center; gap: 12px; }
+.segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; background: var(--line); border-radius: 12px; }
+.segments label { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 9px; color: var(--muted); font-size: .8rem; cursor: pointer; }
+.segments input { position: absolute; opacity: 0; width: 1px; min-height: 0; height: 1px; }
+.segments label:has(:checked) { color: #fff; font-weight: 600; background: #7A5A0F; }
+.segments label.present:has(:checked) { background: #1F6B3A; }
+.segments label.absent:has(:checked) { background: #8E1B2C; }
+.segments label:has(:focus-visible) { outline: 3px solid var(--gold); }

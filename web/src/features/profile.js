@@ -76,7 +76,8 @@ function showAbout(profile) {
       fact(t.birth_date, profile.birth_date && longDate(profile.birth_date), t.visibleChoir),
       fact(t.birthplace, profile.birthplace, audience(profile, "birthplace")),
       fact(t.sex, profile.sex && t[`sex_${profile.sex}`], audience(profile, "sex")),
-      fact(t.guardian_name, profile.guardian_name, audience(profile, "guardian_name")),
+      fact(t.father_name, profile.father_name, audience(profile, "father_name")),
+      fact(t.mother_name, profile.mother_name, audience(profile, "mother_name")),
     ),
     back(),
   );
@@ -150,20 +151,18 @@ function showEditor(profile) {
         ),
         withAudience(profile, "birthplace", field("birthplace", { maxLength: 80, value: profile.birthplace })),
         withAudience(profile, "sex", sex),
-        withAudience(
-          profile,
-          "guardian_name",
-          field("guardian_name", { maxLength: 120, value: profile.guardian_name }),
-        ),
+        withAudience(profile, "father_name", field("father_name", { maxLength: 120, value: profile.father_name })),
+        withAudience(profile, "mother_name", field("mother_name", { maxLength: 120, value: profile.mother_name })),
       ],
       t.save,
       async (values) => {
-        const names = ["photo", "bio", "birthplace", "sex", "guardian_name"];
+        const names = ["photo", "bio", "birthplace", "sex", "father_name", "mother_name"];
         const body = {
           photo,
           birthplace: values.birthplace,
           sex: values.sex,
-          guardian_name: values.guardian_name,
+          father_name: values.father_name,
+          mother_name: values.mother_name,
           bio: values.bio,
           public_fields: names.filter((name) => values[`public_${name}`]),
         };
