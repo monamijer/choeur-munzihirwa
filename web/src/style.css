@@ -345,3 +345,22 @@ body:has(.split-page) #status:empty { display: none; }
   #view > .panel .roll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; }
   #view > .panel .roll li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 }
+
+/* App bar: back chevron on the left, notification bell beside the menu. */
+#appbar { gap: 4px; }
+#appbar > button { flex: none; width: 44px; padding: 0; display: grid; place-items: center; background: none; color: inherit; }
+#back svg, #bell svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#back { margin-left: -8px; }
+#bell { position: relative; }
+.badge { position: absolute; top: 6px; right: 4px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #C2293F; color: #fff; font-size: .7rem; line-height: 18px; }
+#notices { position: absolute; top: calc(100% - 4px); right: 8px; width: min(20rem, calc(100% - 16px)); max-height: 60vh; overflow-y: auto; display: grid; gap: 8px; padding: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px #0006; }
+#notices p { margin: 4px 0; text-align: left; }
+body.signed .back-link { display: none; }
+@media (max-width: 30rem) { #appbar:has(#back:not([hidden])) img { display: none; } }
+@media (min-width: 52rem) {
+  body:has(.home-page, .split-page) #notices { right: max(24px, calc((100% - 76rem) / 2)); }
+}
+@media (max-width: 30rem) {
+  #appbar { gap: 2px; padding-left: 10px; }
+  #appbar strong { font-size: 1.02rem; }
+}

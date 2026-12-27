@@ -4,9 +4,11 @@ import { showHome, showLogin } from "./features/auth.js";
 import t from "./core/i18n.js";
 import { watchForUpdates } from "./ui/update.js";
 import { themeToggle } from "./ui/theme.js";
+import { initHeader } from "./ui/header.js";
 import "./style.css";
 
 document.querySelector("#more").before(themeToggle());
+initHeader();
 
 for (const element of document.querySelectorAll("[data-i18n]")) {
   element.textContent = t[element.dataset.i18n];
