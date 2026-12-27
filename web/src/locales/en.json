@@ -259,5 +259,19 @@
   "voicePending": "Voice awaiting validation",
   "father_name": "Father’s name",
   "mother_name": "Mother’s name",
-  "showMembers": "Show members"
+  "showMembers": "Show members",
+  "reports": "Reports",
+  "cashReport": "Cash report",
+  "period": "Period",
+  "period_month": "This month",
+  "period_year": "This year",
+  "period_all": "All",
+  "report_opening": "Opening balance",
+  "report_income": "Money in",
+  "report_spent": "Money out",
+  "report_closing": "Closing balance",
+  "noEntry": "No entry in this period.",
+  "downloadPdf": "Download PDF",
+  "downloadExcelAll": "Excel: whole cash box",
+  "downloadAgain": "Already downloaded. Tap again to repeat"
 }

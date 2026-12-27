@@ -1,6 +1,7 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { downloadButton } from "./reports.js";
+import { showCashReport } from "./cashReport.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
 const money = (value) => `${value.toLocaleString(language)} FC`;
@@ -25,12 +26,18 @@ export async function showCash() {
     el("p", { className: "balance", textContent: money(balance) }),
     ...(checks.ok && checks.data.waiting ? [el("h3", { textContent: `${t.toCheck} (${checks.data.waiting})` }),
       el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow))] : []),
-    ...(can("cash.write") ? [button(t.receive, () => record(members)), button(t.spend, () => record(members, entries))] : []),
+    ...(can("cash.write")
+      ? [el("div", { className: "actions" },
+        button(t.receive, () => record(members)),
+        button(t.spend, () => record(members, entries), "secondary"))]
+      : []),
     ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
-    downloadButton("reports/cash.xlsx", "caisse"),
-    downloadButton("reports/cash.pdf", "rapport-caisse", t.pdfCash),
-    el("h3", { textContent: `${t.latePayers} (${late.length})` }),
-    el("ul", {}, ...late.map((m) => el("li", {}, el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) }))))),
+    button(t.reports, () => showCashReport(), "row"),
+    ...(late.length
+      ? [el("h3", { textContent: `${t.latePayers} (${late.length})` }),
+        el("ul", {}, ...late.map((m) => el("li", {},
+          el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) })))))]
+      : []),
     el("h3", { textContent: t.history }),
     el("ul", {}, ...rows),
   );

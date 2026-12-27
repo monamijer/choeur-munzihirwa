@@ -259,5 +259,19 @@
   "voicePending": "Voix à valider",
   "father_name": "Nom du père",
   "mother_name": "Nom de la mère",
-  "showMembers": "Afficher les membres"
+  "showMembers": "Afficher les membres",
+  "reports": "Rapports",
+  "cashReport": "Rapport de caisse",
+  "period": "Période",
+  "period_month": "Ce mois",
+  "period_year": "Cette année",
+  "period_all": "Tout",
+  "report_opening": "Solde au début",
+  "report_income": "Entrées",
+  "report_spent": "Sorties",
+  "report_closing": "Solde à la fin",
+  "noEntry": "Aucune écriture sur cette période.",
+  "downloadPdf": "Télécharger le PDF",
+  "downloadExcelAll": "Excel : toute la caisse",
+  "downloadAgain": "Déjà téléchargé. Toucher encore pour recommencer"
 }

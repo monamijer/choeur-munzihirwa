@@ -5,20 +5,15 @@ Read this first. Every pull request that changes behaviour updates it.
 **Last updated:** 27 December 2026, after pull request #7. Not released: no `v1.0.0` tag yet.
 
 ## Next task
-**Cash reports screen** (`web/src/features/cash.js`):
-- show a preview on screen, then a download button;
-- ask for confirmation before downloading the same report again, and reuse the file name
-  (a browser cannot overwrite a file, it decides whether to replace or number it);
-- improve the layout (see `ui-review.md`).
-
-Then **Songs**, then **Home**.
+**Songs** (`web/src/features/songs.js`): YouTube links by liturgical season and a better layout.
+Then **Home**.
 
 ## Status of `v2-requirements.md`
 | Batch | Done | Still open |
 |---|---|---|
 | A: fixes | All six items | - |
 | B: accounts and profile | Voice at registration and validation, profile with per-field visibility and photo, father and mother, suspension, login history | Birthdays in notifications and header (only shown in the choir directory) |
-| C: cash and payments | Payment requests with a chosen treasurer, member payment sheet (PDF), cash report (PDF) | Real-time alerts, event reports, on-screen preview |
+| C: cash and payments | Payment requests with a chosen treasurer, member payment sheet (PDF), cash report (PDF) | Real-time alerts, event reports |
 | D: alb taking | - | Everything |
 | E: administration | Encrypted backup and restore, roles, activity is recorded | Dashboard, journal screens, trash, archive, about, privacy policy |
 | F: home and songs | Latin psalm verse, liturgical season, song library | Daily readings, videos, scores |
@@ -26,7 +21,7 @@ Then **Songs**, then **Home**.
 
 ## Owner decisions not yet in the requirements
 - Songs: YouTube **links** organised by liturgical season, opened or embedded on tap. Videos are never stored.
-  To confirm: does this replace the automatic collection and the score downloads of batch F?
+- Downloading scores that are free of rights (batch F) stays in scope; nothing replaces it. Check each licence.
 - Deploy only for a release, by running the `Deploy web` workflow by hand.
 
 ## Before real data is used

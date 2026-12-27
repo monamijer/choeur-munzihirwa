@@ -186,3 +186,18 @@ button.session::after { margin-left: auto; }
 .segments label.present:has(:checked) { background: #1F6B3A; }
 .segments label.absent:has(:checked) { background: #8E1B2C; }
 .segments label:has(:focus-visible) { outline: 3px solid var(--gold); }
+
+/* Cash: two actions side by side, and a report that reads like a sheet of paper. */
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--gold); }
+.segments.periods { grid-template-columns: repeat(3, 1fr); }
+.paper { padding: 24px 20px; background: #FFFDF8; color: #231A14; border: 0; border-radius: 6px; box-shadow: 0 10px 30px #0005; }
+.paper h3 { margin: 0; text-align: center; font-size: 1.35rem; color: #231A14; }
+.paper small { color: #6C5B4E; text-align: center; }
+.paper dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 16px 0; padding: 12px 0; border-block: 1px solid #805A14; }
+.paper dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.paper dt:last-of-type, .paper dd:last-of-type { font-weight: 600; }
+.paper ul { background: none; border: 0; }
+.paper li { justify-content: space-between; padding: 8px 0; border-color: #3B22141F; }
+.paper li small { text-align: left; }
+.paper b { white-space: nowrap; font-variant-numeric: tabular-nums; }
