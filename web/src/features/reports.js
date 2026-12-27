@@ -1,16 +1,17 @@
 import { api, download } from "../core/api.js";
-import t from "../core/i18n.js";
+import t, { language } from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
 import { avatar, button, el, errorText, show, tab } from "./auth.js";
 
-export function downloadButton(path, name) {
-  const trigger = button(t.downloadExcel, async () => {
+export function downloadButton(path, name, label = t.downloadExcel) {
+  const extension = path.split("?")[0].endsWith(".pdf") ? "pdf" : "xlsx";
+  const trigger = button(label, async () => {
     trigger.disabled = true;
-    const result = await download(path);
+    const result = await download(extension === "pdf" ? `${path}?lang=${language}` : path);
     trigger.disabled = false;
     if (!result.ok) return void (trigger.textContent = errorText(result));
     const url = URL.createObjectURL(result.blob);
-    el("a", { href: url, download: `${name}-${new Date().toLocaleDateString("sv")}.xlsx` }).click();
+    el("a", { href: url, download: `${name}-${new Date().toLocaleDateString("sv")}.${extension}` }).click();
     URL.revokeObjectURL(url);
   }, "row");
   return trigger;

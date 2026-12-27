@@ -1,7 +1,8 @@
 """Attendance and cash reports, on screen and as Excel files."""
-from datetime import timedelta
+from datetime import date, timedelta
 from io import BytesIO
 
+from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 from openpyxl import Workbook
@@ -15,6 +16,8 @@ from cash import services
 from cash.models import CashEntry
 from cash.views import needs
 from members.models import Member
+
+from . import pdf
 
 LETTERS = {"present": "P", "absent": "A", "late": "R", "excused": "E"}
 
@@ -93,3 +96,59 @@ def cash_file(request):
         ("Journal", ["Date", "Sens", "Montant (FC)", "Membre", "Motif", "Note"], journal),
         ("Cotisations", ["Nom", "Mensuel", "Payé (année)", "Reste (année)", "Mois de retard", "Retard (FC)"], dues),
     ])
+
+
+def pdf_file(request, name, content):
+    AuditLog.objects.create(actor=request.user, action="report.downloaded", target=name)
+    return HttpResponse(content, content_type="application/pdf")
+
+
+def language(request):
+    value = request.query_params.get("lang", "fr")
+    return value if value in pdf.TEXT else "fr"
+
+
+def parse_day(value, default):
+    return default if not value else date.fromisoformat(value)
+
+
+@api_view(["GET"])
+@permission_classes([needs("cash.read")])
+def cash_pdf(request):
+    """Cash journal of a period (this year by default) with opening and closing balance."""
+    today = services.today()
+    try:
+        start, end = parse_day(request.query_params.get("from"), date(today.year, 1, 1)), parse_day(request.query_params.get("to"), today)
+    except ValueError:
+        return Response({"code": "invalid_date"}, status=400)
+    if start > end:
+        return Response({"code": "invalid_date"}, status=400)
+    before = CashEntry.objects.filter(occurred_on__lt=start).aggregate(
+        income=Sum("amount", filter=Q(direction="in")), spent=Sum("amount", filter=Q(direction="out")))
+    opening = (before["income"] or 0) - (before["spent"] or 0)
+    entries = list(CashEntry.objects.filter(occurred_on__range=(start, end)).select_related("member").order_by("occurred_on", "created_at"))
+    return pdf_file(request, "cash.pdf", pdf.cash_report(entries, opening, start, end, language(request), today))
+
+
+def sheet_for(request, member):
+    months, _, _, _ = services.schedule(member)
+    payments = list(CashEntry.objects.filter(member=member, category="dues").order_by("occurred_on", "created_at"))
+    content = pdf.member_sheet(member, services.statement(member), months, payments, language(request), services.today())
+    return pdf_file(request, f"sheet:{member.pk}", content)
+
+
+@api_view(["GET"])
+@permission_classes([needs("cash.read")])
+def member_sheet_pdf(request, member_id):
+    member = Member.objects.filter(pk=member_id).first()
+    if member is None:
+        return Response({"code": "not_found"}, status=404)
+    return sheet_for(request, member)
+
+
+@api_view(["GET"])
+def my_sheet_pdf(request):
+    member = Member.objects.filter(user=request.user).first()
+    if member is None:
+        return Response({"code": "no_member"}, status=404)
+    return sheet_for(request, member)

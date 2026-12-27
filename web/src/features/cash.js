@@ -28,6 +28,7 @@ export async function showCash() {
     ...(can("cash.write") ? [button(t.receive, () => record(members)), button(t.spend, () => record(members, entries))] : []),
     ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
     downloadButton("reports/cash.xlsx", "caisse"),
+    downloadButton("reports/cash.pdf", "rapport-caisse", t.pdfCash),
     el("h3", { textContent: `${t.latePayers} (${late.length})` }),
     el("ul", {}, ...late.map((m) => el("li", {}, el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) }))))),
     el("h3", { textContent: t.history }),
@@ -136,6 +137,7 @@ export async function showDues() {
     }),
     el("p", { textContent: t.fromNextMonth }),
     button(t.declarePayment, showDeclare),
+    downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet),
     ...(mine.length ? [el("h3", { textContent: t.myRequests }), el("ul", {}, ...mine.map(requestRow))] : []),
   );
 }
