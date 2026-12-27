@@ -273,5 +273,11 @@
   "noEntry": "Hakuna ingizo katika kipindi hiki.",
   "downloadPdf": "Pakua PDF",
   "downloadExcelAll": "Excel: hazina yote",
-  "downloadAgain": "Imeshapakuliwa. Gusa tena kurudia"
+  "downloadAgain": "Imeshapakuliwa. Gusa tena kurudia",
+  "video_url": "Kiungo cha YouTube (si lazima)",
+  "hasVideo": "video",
+  "noSong": "Hakuna wimbo wa kipindi hiki.",
+  "watch": "Tazama video",
+  "openYoutube": "Fungua katika YouTube",
+  "error_video": "Kiungo hiki si video ya YouTube."
 }

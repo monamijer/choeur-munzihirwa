@@ -273,5 +273,11 @@
   "noEntry": "No entry in this period.",
   "downloadPdf": "Download PDF",
   "downloadExcelAll": "Excel: whole cash box",
-  "downloadAgain": "Already downloaded. Tap again to repeat"
+  "downloadAgain": "Already downloaded. Tap again to repeat",
+  "video_url": "YouTube link (optional)",
+  "hasVideo": "video",
+  "noSong": "No song for this season.",
+  "watch": "Watch the video",
+  "openYoutube": "Open in YouTube",
+  "error_video": "This link is not a YouTube video."
 }

@@ -33,10 +33,16 @@ Done: Receive and Spend side by side; a Reports screen with a period choice and 
 a second download of the same file asks for a second tap. The preview is the same data as the PDF,
 not a picture of it, because mobile browsers do not reliably display a PDF inside a page.
 
+## Songs (pull request `feat/ui-songs`)
+Problem: a bare list with two form controls, and no way to hear a song.
+Done: season chips opening on the current season, readable rows, lyrics on a paper sheet, and
+YouTube links. Nothing is stored or downloaded; YouTube is contacted only after a tap, through
+`youtube-nocookie.com`. The choir adds the links: none is shipped with the app.
+Human review needed: migration `songs/0002` and the new `frame-src` in the CSP.
+
 ## Next, in order
 | Screen | Expected |
 |---|---|
-| Songs | YouTube links by liturgical season, opened or embedded on tap, never stored as files |
 | Home | Next event, today's songs, birthdays, dues and announcements in a clear hierarchy |
 
 Constraints found while planning:

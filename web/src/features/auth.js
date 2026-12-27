@@ -35,7 +35,7 @@ export function errorText({ status, data }) {
   if (data?.code === "no_member") return t.error_no_member;
   const first = Object.values(data ?? {})[0];
   if (typeof first === "string" && t[`error_${first}`]) return t[`error_${first}`];
-  const key = data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
+  const key = data?.video_url ? "video" : data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
   return t[`error_${key}`] ?? t.error_unknown;
 }
 
