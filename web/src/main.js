@@ -25,7 +25,8 @@ function showConnection(online) {
     status.textContent = fr.backOnline;
     setTimeout(() => { if (status.textContent === fr.backOnline) status.textContent = ""; }, 3000);
   }
-  wasOffline = false; // A second "online" signal must not erase the message early.
+  // A second "online" signal must not erase the message early
+  wasOffline = false;
 }
 
 async function checkServer() {

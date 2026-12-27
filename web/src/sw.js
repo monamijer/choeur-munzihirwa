@@ -28,12 +28,14 @@ function freshPage(request) {
     .finally(() => clearTimeout(timer));
 }
 
-// Pages come from the network first; other shell files are cache first; API calls always go to the network.
+// Pages come from the network first, other shell files are cache first,
+// and API calls always go to the network
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    // Online: always the newest page, so nobody is stuck on an old version. Offline or slow: the saved shell.
+    // Online: always the newest page, so nobody is stuck on an old version
+    // Offline or slow: the saved shell
     event.respondWith(freshPage(request).catch(() => caches.match("./index.html", { ignoreVary: true })));
     return;
   }

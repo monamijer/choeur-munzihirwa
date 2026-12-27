@@ -77,7 +77,7 @@ export function showLogin(notice = "") {
     button(t.createAccount, showRegister, "link"),
     languageLinks(),
   );
-  // One plain round button: the arrow is the whole instruction, the label is for screen readers.
+  // The arrow is the whole instruction, the label is for screen readers
   const go = document.querySelector("#view form button");
   go.className = "go";
   go.setAttribute("aria-label", t.enter);
@@ -115,8 +115,8 @@ function showRegister() {
   );
 }
 
-// Five tabs at most. Everyone sees Home, Songs, Cash (own dues for a member) and Me;
-// Attendance appears only for the roles that take it.
+// Five tabs at most: everyone sees Home, Songs, Cash and Me,
+// and Attendance appears only for the roles that take it
 export function tab(active) {
   const { permissions = [] } = session.get().user;
   const attendance = permissions.includes("attendance.read") ? { attendance: showAttendance } : {};
@@ -260,7 +260,7 @@ async function showTotpSetup() {
   );
 }
 
-// Small links at the foot of the login page, like a website footer.
+// Small links at the foot of the login page, like a website footer
 function languageLinks() {
   return el("p", { className: "langs" }, ...LANGUAGES.map(([value, textContent]) =>
     el("button", { type: "button", className: "link", textContent, lang: value, onclick: () => setLanguage(value),
