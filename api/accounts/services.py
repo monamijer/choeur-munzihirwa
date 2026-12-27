@@ -9,9 +9,10 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from members.linking import ensure_member
+from members.voices import VOICES
 
 from . import totp
-from .models import AuditLog, DeviceSession, User
+from .models import AuditLog, DeviceSession, LoginEvent, User
 
 MAX_ATTEMPTS = 5
 LOCK_DURATION = timedelta(minutes=15)
@@ -35,8 +36,8 @@ def unique_username(full_name):
 
 
 @transaction.atomic
-def register(full_name, pin, phone=None, email=None):
-    user = User(username=unique_username(full_name), full_name=full_name, phone=phone, email=email)
+def register(full_name, pin, phone=None, email=None, voice=""):
+    user = User(username=unique_username(full_name), full_name=full_name, phone=phone, email=email, voice_requested=voice)
     user.set_password(pin)
     user.save()
     AuditLog.objects.create(actor=user, action="account.registered", target=str(user.id))
@@ -51,6 +52,10 @@ def record_failure(user, now):
     user.save(update_fields=["failed_attempts", "locked_until"])
 
 
+def log_login(user, result):
+    LoginEvent.objects.create(user=user, result=result)
+
+
 def authenticate(identifier, pin, code=""):
     """Return (user, error_code). Failed attempts are counted and lock the account."""
     user = User.objects.filter(
@@ -61,21 +66,26 @@ def authenticate(identifier, pin, code=""):
         return None, "invalid_credentials"
     now = timezone.now()
     if user.locked_until and user.locked_until > now:
+        log_login(user, "account_locked")
         return None, "account_locked"
     if not user.check_password(pin):
         record_failure(user, now)
+        log_login(user, "invalid_credentials")
         return None, "invalid_credentials"
     if user.status != User.Status.ACTIVE:
+        log_login(user, f"account_{user.status}")
         return None, f"account_{user.status}"
     if user.totp_confirmed:
         if not code:
             return None, "totp_required"
         if not totp.verify(user, code):
             record_failure(user, now)
+            log_login(user, "invalid_code")
             return None, "invalid_code"
     user.failed_attempts, user.locked_until, user.last_login = 0, None, now
     user.save(update_fields=["failed_attempts", "locked_until", "last_login"])
     AuditLog.objects.create(actor=user, action="session.opened")
+    log_login(user, "ok")
     return user, None
 
 
@@ -85,11 +95,20 @@ def open_session(user):
     return token
 
 
+class VoiceRequired(Exception):
+    pass
+
+
 @transaction.atomic
-def approve(user, actor):
+def approve(user, actor, voice):
+    """The approver confirms the voice part: the member's voice is only trusted after this."""
+    if voice not in VOICES:
+        raise VoiceRequired
     user.status = User.Status.ACTIVE
     user.save(update_fields=["status"])
-    ensure_member(user)
+    member = ensure_member(user)
+    member.voice, member.voice_validated = voice, True
+    member.save(update_fields=["voice", "voice_validated"])
     AuditLog.objects.create(actor=actor, action="account.approved", target=str(user.id))
 
 

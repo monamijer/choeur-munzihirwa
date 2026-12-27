@@ -4,6 +4,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from .voices import VOICE_CHOICES
+
 
 class Member(models.Model):
     class Status(models.TextChoices):
@@ -23,6 +25,13 @@ class Member(models.Model):
     guardian_phone = models.CharField(max_length=20, blank=True)
     consent_on = models.DateField(null=True, blank=True)
     is_exempt = models.BooleanField(default=False)
+    sex = models.CharField(max_length=1, choices=[("F", "female"), ("M", "male")], blank=True)
+    birthplace = models.CharField(max_length=80, blank=True)
+    bio = models.CharField(max_length=280, blank=True)
+    voice = models.CharField(max_length=10, choices=VOICE_CHOICES, blank=True)
+    voice_validated = models.BooleanField(default=False)
+    # Fields the member chose to show to the choir. The birth date is always shown.
+    public_fields = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
 
     class Meta:

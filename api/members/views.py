@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework.decorators import api_view, parser_classes, permission_classes
@@ -9,6 +10,7 @@ from accounts.models import AuditLog, User
 from .importer import read_rows
 from .linking import ensure_member
 from .models import Member
+from .profile import own_card, public_card, update_profile
 from .permissions import WRITE, MemberPermission, allowed
 
 
@@ -107,3 +109,23 @@ def my_member(request):
     """Administrators and secretaries create their own record; others get one at approval."""
     audit(request, "member.self_linked", ensure_member(request.user).pk)
     return Response(status=204)
+
+
+@api_view(["GET", "PATCH"])
+def my_profile(request):
+    """Everybody edits their own profile, and only their own."""
+    member = ensure_member(request.user)
+    if request.method == "PATCH":
+        try:
+            update_profile(member, request.data)
+        except DjangoValidationError as error:
+            return Response(error.message_dict, status=400)
+        audit(request, "profile.updated", member.pk)
+    return Response(own_card(member))
+
+
+@api_view(["GET"])
+def choir(request):
+    """The choir directory: names, birthdays, and only the fields each person made public."""
+    members = Member.objects.exclude(status=Member.Status.FORMER).exclude(user=None)
+    return Response([public_card(m) for m in members])
