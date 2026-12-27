@@ -7,7 +7,7 @@ const problem = (response) => show(el("p", { className: "error", textContent: er
 const canWrite = (user) => user.permissions.includes("members.write");
 
 export async function showMembers(user) {
-  // Members is a sub-page of "me", reached from the menu.
+  // Members is a sub-page of "me", reached from the menu
   tab("me");
   const response = await api("members");
   if (!response.ok) return problem(response);

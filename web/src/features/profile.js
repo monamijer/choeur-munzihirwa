@@ -12,7 +12,9 @@ export function voiceSelect(name, current = "", placeholder = t.voiceUnknown) {
     ...VOICES.map((value) => el("option", { value, textContent: t[`voice_${value}`], selected: value === current }))));
 }
 
-const back = () => button(t.back, showMe, "link");
+function back() {
+  return button(t.back, showMe, "link");
+}
 
 export async function showProfile() {
   tab("me");
@@ -54,7 +56,10 @@ export async function showLogins() {
   tab("me");
   const response = await api("me/logins");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back());
-  const when = (at) => new Date(at).toLocaleString(language, { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" });
+  function when(at) {
+    return new Date(at).toLocaleString(language, { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" });
+  }
+
   show(
     el("h2", { textContent: t.loginHistory }),
     response.data.length
@@ -69,8 +74,16 @@ export async function showChoir() {
   tab("me");
   const response = await api("choir");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back());
-  const birthday = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(language, { day: "numeric", month: "long" }) : "");
-  const line = (m) => [m.voice && t[`voice_${m.voice}`], birthday(m.birth_date), m.birthplace].filter(Boolean).join(" · ");
+  function birthday(iso) {
+    if (!iso) return "";
+    return new Date(`${iso}T12:00:00`).toLocaleDateString(language, { day: "numeric", month: "long" });
+  }
+
+  function line(member) {
+    const parts = [member.voice && t[`voice_${member.voice}`], birthday(member.birth_date), member.birthplace];
+    return parts.filter(Boolean).join(" · ");
+  }
+
   show(
     el("h2", { textContent: t.choirDirectory }),
     response.data.length

@@ -37,7 +37,11 @@ export async function showCash() {
 }
 
 function checkRow(request) {
-  const done = (result, label) => { row.querySelectorAll("button").forEach((b) => b.remove()); note.textContent = result.ok ? label : errorText(result); };
+  function done(result, label) {
+    row.querySelectorAll("button").forEach((button) => button.remove());
+    note.textContent = result.ok ? label : errorText(result);
+  }
+
   const note = el("small", { textContent: `${request.paid_on}${request.note ? ` · ${request.note}` : ""}` });
   const confirm = button(t.approve, async () => done(await api(`cash/requests/${request.id}/approve`, {}), t.approved));
   const refuse = button(t.reject, () => reject(request), "link");
@@ -154,7 +158,8 @@ async function showDeclare() {
   const response = await api("cash/treasurers");
   if (!response.ok) return problem(response);
   if (!response.data.length) return show(el("p", { textContent: t.noTreasurer }), button(t.back, showDues, "link"));
-  const id = crypto.randomUUID(); // One declaration per opening: a retry cannot count twice.
+  // One id per opening of the form: a retry cannot count twice
+  const id = crypto.randomUUID();
   const choice = el("label", {}, t.treasurerChoice, el("select", { name: "treasurer", required: true },
     ...response.data.map((p) => el("option", { value: p.id, textContent: p.full_name }))));
   show(
@@ -183,14 +188,14 @@ export function duesLine() {
     line.textContent = `${t.myDues} : ${status(data)}`;
     line.hidden = false;
   });
-  // A treasurer is told here, as soon as the app opens, that payments are waiting.
-  if (can("cash.write")) {
-    api("cash/requests").then(({ ok, data }) => {
-      if (!ok || !data.waiting) return;
-      waiting.textContent = `${data.waiting} ${t.waitingPayments}`;
-      waiting.hidden = false;
-    });
+  async function showWaiting() {
+    const { ok, data } = await api("cash/requests");
+    if (!ok || !data.waiting) return;
+    waiting.textContent = `${data.waiting} ${t.waitingPayments}`;
+    waiting.hidden = false;
   }
-  const group = el("div", { className: "summary" }, waiting, line);
-  return group;
+
+  // A treasurer is told as soon as the app opens that payments are waiting
+  if (can("cash.write")) showWaiting();
+  return el("div", { className: "summary" }, waiting, line);
 }
