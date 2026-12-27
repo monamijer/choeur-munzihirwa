@@ -4,51 +4,180 @@ import { avatar, button, el, errorText, field, form, show, showMe, tab } from ".
 
 const ZONE = "Africa/Lubumbashi";
 export const VOICES = ["soprano", "alto", "tenor", "bass"];
-const CHOOSABLE = ["birthplace", "sex", "guardian_name", "bio"];
 
 export function voiceSelect(name, current = "", placeholder = t.voiceUnknown) {
-  return el("label", {}, t.voice, el("select", { name },
-    el("option", { value: "", textContent: placeholder }),
-    ...VOICES.map((value) => el("option", { value, textContent: t[`voice_${value}`], selected: value === current }))));
+  return el(
+    "label",
+    {},
+    t.voice,
+    el(
+      "select",
+      { name },
+      el("option", { value: "", textContent: placeholder }),
+      ...VOICES.map((value) => el("option", { value, textContent: t[`voice_${value}`], selected: value === current })),
+    ),
+  );
 }
 
 function back() {
   return button(t.back, showMe, "link");
 }
 
+// Facts are read first and edited on demand, each with its own audience.
 export async function showProfile() {
   tab("me");
   const response = await api("me/profile");
-  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back());
-  const profile = response.data;
-  const sex = el("label", {}, t.sex, el("select", { name: "sex", required: true },
-    el("option", { value: "", textContent: "" }),
-    ...["F", "M"].map((value) => el("option", { value, textContent: t[`sex_${value}`], selected: profile.sex === value }))));
-  const shown = CHOOSABLE.map((name) => el("label", { className: "check" },
-    el("input", { type: "checkbox", name: `public_${name}`, checked: profile.public_fields.includes(name) }), t[name]));
-  const bio = el("label", {}, t.bio, el("textarea", { name: "bio", maxLength: 280, rows: 3, value: profile.bio }));
-  const notice = el("p", { role: "status" });
+  if (response.ok) {
+    showAbout(response.data);
+  } else {
+    show(el("p", { className: "error", textContent: errorText(response) }), back());
+  }
+}
+
+function portrait(profile) {
+  const frame = el("div", { className: "arch" });
+  frame.append(profile.photo ? el("img", { src: profile.photo, alt: "" }) : avatar(profile.full_name));
+  return frame;
+}
+
+function longDate(iso) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(language, { dateStyle: "long" });
+}
+
+function audience(profile, name) {
+  return profile.public_fields.includes(name) ? t.visibleChoir : t.onlyMe;
+}
+
+function fact(label, value, seenBy) {
+  return el(
+    "li",
+    {},
+    el("span", {}, el("small", { textContent: label }), el("strong", { textContent: value || t.notFilled })),
+    el("small", { className: "seen", textContent: seenBy }),
+  );
+}
+
+function showAbout(profile) {
+  const voice = profile.voice_validated ? t[`voice_${profile.voice}`] : t.voicePending;
   show(
-    el("div", { className: "profile" }, avatar(profile.full_name), el("h2", { textContent: profile.full_name }),
-      el("small", { textContent: profile.voice_validated ? t[`voice_${profile.voice}`] : t.voiceUnknown })),
-    form(t.myProfile, [
-      field("birth_date", { type: "date", value: profile.birth_date ?? "", max: new Date().toLocaleDateString("sv") }),
-      field("birthplace", { maxLength: 80, value: profile.birthplace }),
-      sex,
-      field("guardian_name", { maxLength: 120, value: profile.guardian_name }),
-      bio,
-      el("h3", { textContent: t.publicFields }), ...shown,
-      el("small", { textContent: t.birthDatePublic }),
-    ], t.save, async (values) => {
-      const body = { birthplace: values.birthplace, sex: values.sex, guardian_name: values.guardian_name, bio: values.bio,
-        public_fields: CHOOSABLE.filter((name) => `public_${name}` in values) };
-      if (values.birth_date) body.birth_date = values.birth_date;
-      const result = await api("me/profile", body, "PATCH");
-      if (!result.ok) return result;
-      notice.textContent = t.profileSaved;
-    }),
-    notice,
+    el(
+      "div",
+      { className: "cover" },
+      portrait(profile),
+      el("h2", { textContent: profile.full_name }),
+      el("small", { textContent: voice }),
+      ...(profile.bio ? [el("p", { className: "bio", textContent: profile.bio })] : []),
+    ),
+    button(t.editProfile, () => showEditor(profile)),
+    el("h3", { textContent: t.aboutMe }),
+    el(
+      "ul",
+      { className: "facts" },
+      fact(t.birth_date, profile.birth_date && longDate(profile.birth_date), t.visibleChoir),
+      fact(t.birthplace, profile.birthplace, audience(profile, "birthplace")),
+      fact(t.sex, profile.sex && t[`sex_${profile.sex}`], audience(profile, "sex")),
+      fact(t.guardian_name, profile.guardian_name, audience(profile, "guardian_name")),
+    ),
     back(),
+  );
+  scrollTo(0, 0);
+}
+
+// Center-crops to the golden ratio and re-encodes, which also drops the GPS data of the file.
+async function toPortrait(file) {
+  const image = await createImageBitmap(file);
+  const canvas = el("canvas", { width: 240, height: 388 });
+  const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  canvas.getContext("2d").drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+
+// The audience selector sits directly under the field it controls.
+function withAudience(profile, name, control) {
+  const options = [
+    ["1", t.visibleChoir],
+    ["", t.onlyMe],
+  ];
+  const shared = profile.public_fields.includes(name);
+  const select = el(
+    "select",
+    { name: `public_${name}`, className: "audience", ariaLabel: `${t.whoSees} : ${t[name]}` },
+    ...options.map(([value, textContent]) => el("option", { value, textContent, selected: Boolean(value) === shared })),
+  );
+  return el("div", { className: "field" }, control, select);
+}
+
+function showEditor(profile) {
+  let { photo } = profile;
+  const preview = el("div", {}, portrait(profile));
+  const picker = el("input", { type: "file", accept: "image/*", className: "sr-only" });
+  picker.onchange = async () => {
+    if (picker.files.length) {
+      photo = await toPortrait(picker.files[0]);
+      preview.replaceChildren(portrait({ ...profile, photo }));
+    }
+  };
+  const sex = el(
+    "label",
+    {},
+    t.sex,
+    el(
+      "select",
+      { name: "sex", required: true },
+      el("option", { value: "", textContent: "" }),
+      ...["F", "M"].map((value) =>
+        el("option", { value, textContent: t[`sex_${value}`], selected: profile.sex === value }),
+      ),
+    ),
+  );
+  const bio = el("label", {}, t.bio, el("textarea", { name: "bio", maxLength: 280, rows: 3, value: profile.bio }));
+  const today = new Date().toLocaleDateString("sv");
+
+  show(
+    form(
+      t.editProfile,
+      [
+        preview,
+        withAudience(profile, "photo", el("label", { className: "photo-button" }, t.changePhoto, picker)),
+        withAudience(profile, "bio", bio),
+        el(
+          "div",
+          { className: "field" },
+          field("birth_date", { type: "date", value: profile.birth_date ?? "", max: today }),
+          el("small", { textContent: t.birthDatePublic }),
+        ),
+        withAudience(profile, "birthplace", field("birthplace", { maxLength: 80, value: profile.birthplace })),
+        withAudience(profile, "sex", sex),
+        withAudience(
+          profile,
+          "guardian_name",
+          field("guardian_name", { maxLength: 120, value: profile.guardian_name }),
+        ),
+      ],
+      t.save,
+      async (values) => {
+        const names = ["photo", "bio", "birthplace", "sex", "guardian_name"];
+        const body = {
+          photo,
+          birthplace: values.birthplace,
+          sex: values.sex,
+          guardian_name: values.guardian_name,
+          bio: values.bio,
+          public_fields: names.filter((name) => values[`public_${name}`]),
+        };
+        if (values.birth_date) {
+          body.birth_date = values.birth_date;
+        }
+        const result = await api("me/profile", body, "PATCH");
+        if (!result.ok) {
+          return result;
+        }
+        showAbout(result.data);
+      },
+    ),
+    button(t.back, () => showAbout(profile), "link"),
   );
 }
 
@@ -63,8 +192,22 @@ export async function showLogins() {
   show(
     el("h2", { textContent: t.loginHistory }),
     response.data.length
-      ? el("ul", {}, ...response.data.map((e) => el("li", {}, el("span", {}, el("strong", { textContent: t[`login_${e.result}`] ?? e.result }),
-        el("small", { textContent: when(e.at) })))))
+      ? el(
+          "ul",
+          {},
+          ...response.data.map((e) =>
+            el(
+              "li",
+              {},
+              el(
+                "span",
+                {},
+                el("strong", { textContent: t[`login_${e.result}`] ?? e.result }),
+                el("small", { textContent: when(e.at) }),
+              ),
+            ),
+          ),
+        )
       : el("p", { textContent: t.noLogins }),
     back(),
   );
@@ -87,9 +230,24 @@ export async function showChoir() {
   show(
     el("h2", { textContent: t.choirDirectory }),
     response.data.length
-      ? el("ul", {}, ...response.data.map((m) => el("li", {}, avatar(m.full_name),
-        el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: line(m) }),
-          ...(m.bio ? [el("small", { textContent: m.bio })] : [])))))
+      ? el(
+          "ul",
+          {},
+          ...response.data.map((m) =>
+            el(
+              "li",
+              {},
+              m.photo ? el("img", { className: "avatar", src: m.photo, alt: "" }) : avatar(m.full_name),
+              el(
+                "span",
+                {},
+                el("strong", { textContent: m.full_name }),
+                el("small", { textContent: line(m) }),
+                ...(m.bio ? [el("small", { textContent: m.bio })] : []),
+              ),
+            ),
+          ),
+        )
       : el("p", { textContent: t.noChoir }),
     back(),
   );
