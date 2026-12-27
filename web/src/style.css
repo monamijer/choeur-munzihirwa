@@ -380,3 +380,13 @@ body.signed .back-link { display: none; }
 .page-banner.me h2::after { margin-inline: auto; }
 .split-page .page-side select { width: 100%; }
 .split-page > .group button.row { min-height: 72px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 14px; font: 600 1.25rem "EB Garamond", Georgia, serif; }
+
+/* Me sub-screens: full-width card lists, portrait beside the facts. */
+.split-page > .full { grid-column: 1 / -1; }
+.split-page ul.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 12px; background: none; border: 0; }
+.split-page ul.cards li { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.split-page > .cover { align-self: start; min-width: 0; margin-top: 16px; text-align: center; overflow-wrap: anywhere; }
+@media (min-width: 52rem) {
+  .split-page > .cover { padding: 20px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin-top: 24px; }
+  .split-page > .cover + .page-main { padding-top: 24px; }
+}

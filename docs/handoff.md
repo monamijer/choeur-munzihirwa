@@ -8,7 +8,6 @@ Read this first. Every pull request that changes behaviour updates it.
 All five tabs share the new layout. Then:
 - test on a real Android phone and an iPhone, against the real backend;
 - review the Me sub-screens (profile, directory, login history) on wide screens;
-- announcements on Home do not redraw when the library first arrives;
 - birthdays on Home and in notifications are still open;
 - add `web/public/home.jpg` only with consent from everyone pictured (guardians for minors): the repository is public.
 
