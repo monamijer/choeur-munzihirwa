@@ -14,6 +14,7 @@ export async function showCash() {
   const response = await api("cash");
   if (!response.ok) return problem(response);
   const { balance, entries, members, default: amount } = response.data;
+  const checks = await api("cash/requests");
   const late = members.filter((m) => m.late_months);
   const rows = entries.map((entry) => el("li", {},
     el("span", {}, el("strong", { textContent: `${entry.direction === "out" ? "−" : "+"} ${money(entry.amount)}` }),
@@ -22,6 +23,8 @@ export async function showCash() {
   show(
     el("h2", { textContent: t.cash }),
     el("p", { className: "balance", textContent: money(balance) }),
+    ...(checks.ok && checks.data.waiting ? [el("h3", { textContent: `${t.toCheck} (${checks.data.waiting})` }),
+      el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow))] : []),
     ...(can("cash.write") ? [button(t.receive, () => record(members)), button(t.spend, () => record(members, entries))] : []),
     ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
     downloadButton("reports/cash.xlsx", "caisse"),
@@ -29,6 +32,26 @@ export async function showCash() {
     el("ul", {}, ...late.map((m) => el("li", {}, el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) }))))),
     el("h3", { textContent: t.history }),
     el("ul", {}, ...rows),
+  );
+}
+
+function checkRow(request) {
+  const done = (result, label) => { row.querySelectorAll("button").forEach((b) => b.remove()); note.textContent = result.ok ? label : errorText(result); };
+  const note = el("small", { textContent: `${request.paid_on}${request.note ? ` · ${request.note}` : ""}` });
+  const confirm = button(t.approve, async () => done(await api(`cash/requests/${request.id}/approve`, {}), t.approved));
+  const refuse = button(t.reject, () => reject(request), "link");
+  const row = el("li", {}, el("span", {}, el("strong", { textContent: `${request.member} · ${money(request.amount)}` }), note), confirm, refuse);
+  return row;
+}
+
+function reject(request) {
+  show(
+    form(`${t.reject} ${money(request.amount)}`, [field("reason", { required: true, maxLength: 100 })], t.reject, async (values) => {
+      const response = await api(`cash/requests/${request.id}/reject`, values);
+      if (!response.ok) return response;
+      showCash();
+    }),
+    button(t.back, showCash, "link"),
   );
 }
 
@@ -100,6 +123,8 @@ export async function showDues() {
   }
   if (!response.ok) return problem(response);
   const s = response.data;
+  const requests = await api("cash/requests");
+  const mine = requests.ok ? requests.data.mine : [];
   show(
     el("h2", { textContent: t.myDues }),
     el("p", { textContent: status(s) }),
@@ -110,6 +135,38 @@ export async function showDues() {
       showDues();
     }),
     el("p", { textContent: t.fromNextMonth }),
+    button(t.declarePayment, showDeclare),
+    ...(mine.length ? [el("h3", { textContent: t.myRequests }), el("ul", {}, ...mine.map(requestRow))] : []),
+  );
+}
+
+function requestRow(request) {
+  const detail = request.status === "rejected" && request.reject_reason ? ` · ${request.reject_reason}` : "";
+  const cancelNow = button(t.cancel, async () => { if ((await api(`cash/requests/${request.id}/cancel`, {})).ok) showDues(); }, "link");
+  return el("li", {}, el("span", {}, el("strong", { textContent: money(request.amount) }),
+    el("small", { textContent: `${t[`status_${request.status}`]} · ${request.treasurer} · ${request.paid_on}${detail}` })),
+  ...(request.status === "pending" ? [cancelNow] : []));
+}
+
+async function showDeclare() {
+  const response = await api("cash/treasurers");
+  if (!response.ok) return problem(response);
+  if (!response.data.length) return show(el("p", { textContent: t.noTreasurer }), button(t.back, showDues, "link"));
+  const id = crypto.randomUUID(); // One declaration per opening: a retry cannot count twice.
+  const choice = el("label", {}, t.treasurerChoice, el("select", { name: "treasurer", required: true },
+    ...response.data.map((p) => el("option", { value: p.id, textContent: p.full_name }))));
+  show(
+    form(t.declarePayment, [
+      field("amount", { type: "number", min: 100, max: 1000000, step: 1, required: true, inputMode: "numeric" }),
+      field("paid_on", { type: "date", value: today(), max: today(), required: true }),
+      choice,
+      field("payNote", { maxLength: 60 }),
+    ], t.send, async ({ amount, paid_on, treasurer, payNote }) => {
+      const result = await api("cash/requests", { id, treasurer, amount: Number(amount), paid_on, note: payNote });
+      if (!result.ok) return result;
+      showDues();
+    }),
+    button(t.back, showDues, "link"),
   );
 }
 
@@ -117,10 +174,21 @@ export async function showDues() {
 export function duesLine() {
   const line = button("", showDues, "row");
   line.hidden = true;
+  const waiting = button("", showCash, "row");
+  waiting.hidden = true;
   api("me/dues").then(({ ok, data }) => {
     if (!ok) return;
     line.textContent = `${t.myDues} : ${status(data)}`;
     line.hidden = false;
   });
-  return line;
+  // A treasurer is told here, as soon as the app opens, that payments are waiting.
+  if (can("cash.write")) {
+    api("cash/requests").then(({ ok, data }) => {
+      if (!ok || !data.waiting) return;
+      waiting.textContent = `${data.waiting} ${t.waitingPayments}`;
+      waiting.hidden = false;
+    });
+  }
+  const group = el("div", { className: "summary" }, waiting, line);
+  return group;
 }
