@@ -214,149 +214,93 @@ button.song::after { margin-left: auto; }
 .player iframe { width: 100%; height: 100%; border: 0; }
 .paper.lyrics { white-space: pre-line; }
 
-.home-hero { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 24px 16px 12px; text-align: center; }
-.home-arch { width: 140px; height: 200px; padding: 6px; border: 1px solid var(--gold); border-radius: 70px 70px 8px 8px; background: linear-gradient(180deg, #6B1A2A, #1C1210); box-shadow: inset 0 0 40px #F2C66D40; overflow: hidden; }
-.home-glass { width: 100%; height: 100%; border-radius: 64px 64px 4px 4px; background: radial-gradient(circle at 50% 30%, #D4AF5A, #6B1A2A 55%, #1C1210 90%); opacity: .85; }
-.home-hero-text { display: grid; gap: 2px; }
-.home-hello { margin: 0; font: 400 .95rem "Source Sans 3", system-ui, sans-serif; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-.home-name { margin: 0; font: 600 1.6rem/1.2 "EB Garamond", Georgia, serif; color: var(--text); }
-.home-motto { margin: 4px 0 0; font: italic 400 1.15rem "EB Garamond", Georgia, serif; color: var(--gold); }
-.home-lead { margin: 6px 0 0; max-width: 28rem; font-size: .95rem; color: var(--muted); }
-.liturgy-card { display: grid; gap: 12px; }
-.liturgy-card .season { margin: 0; }
-.home-activity h3, .home-community h3, .home-dues h3 { margin: 0; }
-.home-community { display: grid; gap: 12px; }
-.song-card { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-.song-card h3 { margin: 0; }
-.song-row { display: flex; align-items: center; gap: 12px; }
-.song-info strong { display: block; font: 600 1.15rem/1.25 "EB Garamond", Georgia, serif; }
-.song-info small { display: block; color: var(--muted); }
-.home-dues { display: grid; gap: 8px; }
-
-
-/* Home v2 */
-.home-hero { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 28px 16px 20px; margin: 0 -16px 4px; text-align: center; background: linear-gradient(180deg, #2A1014 0%, #1C1210 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
-.home-arch { width: 120px; height: 168px; padding: 5px; border: 1px solid var(--gold); border-radius: 60px 60px 6px 6px; background: linear-gradient(180deg, #6B1A2A, #1C1210); box-shadow: inset 0 0 32px #F2C66D40; overflow: hidden; }
-.home-glass { width: 100%; height: 100%; border-radius: 55px 55px 2px 2px; background: radial-gradient(circle at 50% 30%, #E9CF8E, #6B1A2A 55%, #1C1210 92%); opacity: .9; }
-.home-hero-text { display: grid; gap: 2px; }
-.home-hello { margin: 0; font: 400 .8rem "Source Sans 3", system-ui, sans-serif; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-.home-name { margin: 0; font: 600 1.6rem/1.2 "EB Garamond", Georgia, serif; color: #F3EBDD; }
-.home-motto { margin: 4px 0 0; font: italic 400 1.15rem "EB Garamond", Georgia, serif; color: var(--gold); }
-.home-lead { margin: 6px 0 0; max-width: 26rem; font-size: .95rem; color: #D9C9DC; }
-.liturgy-card { display: grid; gap: 12px; }
-.liturgy-card .season { margin: 0; }
-.home-activity h3, .home-community h3 { margin: 0; }
-.home-activity .summary { gap: 8px; }
-.home-community { display: grid; gap: 12px; }
-.song-card { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-.song-card h3 { margin: 0; }
-.song-row { display: flex; align-items: center; gap: 12px; }
-.song-info strong { display: block; font: 600 1.25rem/1.25 "EB Garamond", Georgia, serif; }
-.song-info small { display: block; color: var(--muted); }
-.home-dues { border-left: 3px solid var(--gold); padding-left: 12px; }
-.home-dues h3 { margin: 0 0 4px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
-.ann { position: relative; }
-.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
-.ann-actions { display: flex; gap: 8px; }
-.ann.archived { opacity: .65; }
-.archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
-
-/* Home v3 */
-.home-page { display: flex; flex-direction: column; gap: 20px; }
-.home-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 20px 28px; margin: 0 -16px; text-align: center; color: #F3EBDD; background: radial-gradient(120% 80% at 50% 0%, #6B1A2A 0%, #2A1014 55%, #120E0C 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
-.home-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("./ui/nave.svg") top center / 140px 240px repeat-x; opacity: .10; -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); }
-.home-rose { position: absolute; z-index: -1; top: -70px; right: -60px; width: 320px; height: 320px; opacity: .35; }
-.home-rose path, .home-rose circle { stroke: var(--gold); stroke-width: 1.2; }
-.home-hero-text { display: grid; gap: 4px; max-width: 34rem; }
-.home-hello { margin: 0; font: 600 .75rem "Source Sans 3", system-ui, sans-serif; color: #E9CF8E; letter-spacing: .14em; text-transform: uppercase; }
-.home-name { margin: 0; font: 600 1.5rem/1.2 "EB Garamond", Georgia, serif; color: #F3EBDD; }
-.home-motto { margin: 6px 0 0; font: italic 400 1.35rem/1.25 "EB Garamond", Georgia, serif; color: var(--gold); }
-.home-lead { margin: 8px 0 0; font-size: .95rem; color: #D9C9DC; }
-.home-page h3 { margin: 0; }
-.home-liturgy { display: grid; gap: 10px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--gold); border-radius: 12px; }
-.home-liturgy .season { margin: 0; border-left: 0; padding: 0; color: var(--gold); font: 600 .8rem "Source Sans 3", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
-.home-liturgy .verse { border: 0; background: none; padding: 0; }
-.home-activity { display: grid; gap: 10px; }
-.home-activity .summary { gap: 10px; }
-.home-song { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.song-lead { display: flex; align-items: center; gap: 14px; }
-.song-glyph { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--hero); color: #E9CF8E; font-size: 1.2rem; }
-.song-info strong { display: block; font: 600 1.3rem/1.2 "EB Garamond", Georgia, serif; }
-.song-info small { display: block; color: var(--muted); }
-.home-song-empty { margin: 0; color: var(--muted); }
-.home-community { display: grid; gap: 12px; }
-.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
-.ann-actions { display: flex; gap: 12px; }
-.ann.archived { opacity: .65; }
-.archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
-.home-dues { display: grid; gap: 6px; padding-left: 12px; border-left: 3px solid var(--gold); }
-.home-dues h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-@media (min-width: 52rem) {
-  .home-page { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; row-gap: 24px; align-items: start; }
-  .home-hero { grid-column: 1 / -1; margin: 0 calc((100% - 100vw) / 2); }
-  .home-liturgy { grid-column: 1 / span 7; }
-  .home-activity { grid-column: 8 / span 5; }
-  .home-song { grid-column: 1 / span 5; }
-  .home-community { grid-column: 6 / span 7; }
-  .home-dues { grid-column: 1 / -1; }
-}
-
-/* Home v5 */
+/* Signed-in spacing: keep the last row clear of the tabs and the update banner. */
 body.signed main { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
 body.signed .update { bottom: calc(108px + env(safe-area-inset-bottom)); }
 body.signed #tabs { z-index: 3; }
 
-.home-page { display: flex; flex-direction: column; gap: 22px; }
-.home-hero { display: grid; gap: 0; margin: 0 -16px; text-align: center; color: #F3EBDD; }
-.home-stage { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-content: end; gap: 8px; min-height: 300px; padding: 150px 16px 28px; background: radial-gradient(120% 90% at 50% 0%, #7A1F33 0%, #3A1220 45%, #120E0C 100%); border-top: 2px solid var(--gold); border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
-.home-stage::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url("./ui/nave.svg") top center / 140px 240px repeat-x; opacity: .14; -webkit-mask-image: linear-gradient(#000, transparent 65%); mask-image: linear-gradient(#000, transparent 65%); }
-.home-rose { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: clamp(220px, 46vw, 320px); height: auto; z-index: 0; opacity: .85; }
-.home-rose path, .home-rose circle { stroke: var(--gold); stroke-width: 1.1; }
-.home-motto, .home-lead { position: relative; z-index: 1; }
-.home-motto { margin: 0; font: italic 600 1.9rem/1.15 "EB Garamond", Georgia, serif; color: #F8EFE2; text-shadow: 0 2px 0 #0007; }
-.home-lead { margin: 4px 0 0; max-width: 26rem; font-size: .95rem; color: #E7D7E9; }
-.home-hero-lower { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: #120E0C; border-bottom: 1px solid var(--accent-line, #D4AF5A66); }
-.home-hello { margin: 0; font: 600 .78rem "Source Sans 3", system-ui, sans-serif; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
-.home-cta { background: var(--gold); color: #1C1210; }
-.home-page h3 { margin: 0; }
-.home-liturgy { display: grid; gap: 8px; padding: 20px 18px; background: linear-gradient(180deg, #3A1220, #2A1014); color: #F3EBDD; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; }
-.home-liturgy-label { margin: 0; font: 600 .78rem "Source Sans 3", system-ui, sans-serif; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
-.home-liturgy-season { margin: 0; font: 600 1.15rem "EB Garamond", Georgia, serif; color: #F8EFE2; }
-.home-liturgy .verse { margin: 0; padding: 0; background: none; border: 0; color: #F3EBDD; }
-.home-liturgy .verse small { color: #E9CF8E; }
-.home-activity { display: grid; gap: 10px; }
-.home-activity .summary { gap: 10px; }
-.home-song { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+/* Home: liturgy in wine, activity on parchment, music in night blue. */
+.home-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; text-align: left; }
+body:has(.home-page) #status:empty { display: none; }
+body.signed main:has(.home-page) { padding-top: 0; }
+.home-page h3 { margin: 0; font-size: 1.35rem; }
+
+.home-hero { display: grid; margin: 0 -16px 8px; overflow: hidden; text-align: center; color: #F6EEE3; background: radial-gradient(90% 60% at 50% 20%, #6B1A2A 0%, #2A1014 55%, #14101A 100%); border-bottom: 2px solid #C9A24A; }
+.home-hero-art { grid-row: 1; height: 232px; padding-top: 12px; }
+.home-hero-art > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-art .glass { stroke: #D4AF5A; stroke-width: 2; }
+.home-art .glass.wine { fill: #7A1F33; }
+.home-art .glass.blue { fill: #223E7C; }
+.home-art .lead, .home-art .sill { fill: none; stroke: #D4AF5A; }
+.home-art .lead { opacity: .45; }
+.home-art .sill { stroke-width: 3; }
+.home-rose path, .home-rose circle { stroke: #E9CF8E; stroke-width: 1.6; }
+.home-rose .wine { fill: #A32D45; }
+.home-rose .blue { fill: #3D66C4; }
+.home-rose .amber { fill: #D99F3A; }
+.home-rose .ring { fill: none; }
+.home-art .wax { fill: #EBD6AC; }
+.home-art .flame { fill: #FFD37A; }
+.home-art .halo { fill: #F4B443; opacity: .18; }
+
+.home-hero-copy { display: grid; justify-items: center; align-content: center; gap: 6px; padding: 12px 20px 24px; }
+.home-hero-copy p { margin: 0; }
+.home-hello { font: 600 .78rem "Source Sans 3", system-ui, sans-serif; color: #E9CF8E; letter-spacing: .16em; text-transform: uppercase; }
+.home-motto { font: italic 600 clamp(2.4rem, 11vw, 3rem)/1.02 "EB Garamond", Georgia, serif; }
+.home-motto span { display: inline-block; }
+.home-meaning { font: 400 1.15rem "EB Garamond", Georgia, serif; color: #E9CF8E; }
+.home-lead { max-width: 26rem; font-size: .95rem; color: #DCCFD6; }
+.home-cta { margin-top: 12px; border-radius: 26px; padding: 0 28px; background: #D9B25C; color: #1C1210; }
+
+.home-liturgy, .home-activity, .home-song, .home-community { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 20px 18px; border: 1px solid var(--line); border-radius: 16px; }
+.home-activity, .home-community { background: var(--surface); }
+.home-liturgy { color: #F8EFE2; background: linear-gradient(165deg, #5A1826, #2A1014); border-color: #C9A24A66; }
+.home-liturgy p { margin: 0; }
+.home-liturgy-label { font: 600 .75rem "Source Sans 3", system-ui, sans-serif; color: #E9CF8E; letter-spacing: .16em; text-transform: uppercase; }
+.home-liturgy-season { font: 600 1.8rem/1.1 "EB Garamond", Georgia, serif; }
+.home-liturgy .verse { margin-top: 8px; padding: 14px 0 0; background: none; border: 0; border-top: 1px solid #C9A24A66; border-radius: 0; }
+.home-activity .upcoming { padding: 0 0 4px; border: 0; background: none; }
+
+.home-song { color: #F3EBDD; background: linear-gradient(165deg, #1C2C52, #0E1528); border-color: #C9A24A66; }
+.home-song small, .home-song-empty { color: #B9C3DA; }
+.home-song-empty { margin: 0; }
 .song-lead { display: flex; align-items: center; gap: 14px; }
-.song-glyph { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--hero); color: #E9CF8E; font-size: 1.3rem; }
-.song-info strong { display: block; font: 600 1.35rem/1.2 "EB Garamond", Georgia, serif; }
-.song-info small { display: block; color: var(--muted); }
-.home-song-empty { margin: 0; color: var(--muted); }
-.home-community { display: grid; gap: 12px; }
-.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent-line, #D4AF5A66); border-radius: 12px; color: var(--muted); font-size: .75rem; }
-.ann-actions { display: flex; gap: 12px; }
+.song-info { min-width: 0; }
+.song-glyph { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: 1px solid #D4AF5A; border-radius: 50%; color: #E9CF8E; font-size: 1.5rem; }
+.song-info strong { display: block; font: 600 1.6rem/1.15 "EB Garamond", Georgia, serif; overflow-wrap: anywhere; }
+.home-song button.row { background: #FFFFFF0F; border-color: #D4AF5A66; }
+
+.ann-date { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: .75rem; }
+.ann-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .ann.archived { opacity: .65; }
 .archived-list summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 8px 0; }
-.home-dues { display: grid; gap: 6px; padding-left: 12px; border-left: 3px solid var(--gold); }
-.home-dues h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.home-community article p { overflow-wrap: anywhere; }
+
+.home-dues { display: grid; align-content: start; gap: 8px; padding-left: 12px; border-left: 3px solid var(--gold); }
+.home-page .home-dues h3 { font-size: 1rem; color: var(--gold); }
+/* No heading over nothing while dues are unknown (offline, or no member file). */
+.home-dues:not(:has(button:not([hidden]))) { display: none; }
 
 @media (min-width: 52rem) {
   main:has(.home-page) { max-width: 76rem; padding-inline: 24px; }
-  .home-page { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; row-gap: 24px; align-items: start; }
-  .home-hero { grid-column: 1 / -1; margin: 0; }
-  .home-stage { min-height: 340px; padding: 200px 32px 40px; }
-  .home-rose { width: 360px; top: -40px; }
-  .home-motto { font-size: 2.3rem; }
-  .home-liturgy { grid-column: 1 / span 7; }
-  .home-activity { grid-column: 8 / span 5; }
-  .home-song { grid-column: 1 / span 5; }
-  .home-community { grid-column: 6 / span 7; }
-  .home-dues { grid-column: 1 / -1; }
+  body:has(.home-page) #appbar { padding-inline: max(24px, calc((100% - 76rem) / 2)); }
+  body:has(.home-page) #menu { right: max(24px, calc((100% - 76rem) / 2)); }
+  .home-page { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .home-hero { grid-column: 1 / -1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin: 24px 0 0; min-height: 440px; text-align: left; border: 1px solid #C9A24A66; border-radius: 20px; background: radial-gradient(70% 100% at 78% 45%, #6B1A2A 0%, #2A1014 52%, #101426 100%); }
+  .home-hero-art { grid-area: 1 / 2; height: 440px; padding: 16px 24px 0 0; }
+  .home-hero-copy { grid-area: 1 / 1; justify-items: start; gap: 12px; padding: 40px clamp(32px, 5vw, 72px); }
+  .home-motto { font-size: clamp(3.4rem, 6.4vw, 5.6rem); }
+  .home-motto span { display: block; }
+  .home-meaning { font-size: 1.5rem; }
+  .home-liturgy { grid-column: span 6; align-self: stretch; }
+  .home-activity { grid-column: span 6; align-self: stretch; }
+  .home-song { grid-column: 1 / -1; }
+  .home-community { grid-column: span 8; }
+  .home-dues { grid-column: span 4; align-self: start; }
+  .home-song .song-lead { flex-direction: column; align-items: flex-start; }
+  .home-page:not(:has(.home-dues button:not([hidden]))) .home-community { grid-column: 1 / -1; }
 }
-@media (min-width: 80rem) {
-  main:has(.home-page) { max-width: 82rem; }
-  .home-liturgy { grid-column: 1 / span 6; }
-  .home-activity { grid-column: 7 / span 6; }
-  .home-song { grid-column: 1 / span 4; }
-  .home-community { grid-column: 5 / span 8; }
+@media (min-width: 68rem) {
+  .home-liturgy, .home-activity { grid-column: span 4; }
+  .home-song { grid-column: span 4; align-self: stretch; }
 }

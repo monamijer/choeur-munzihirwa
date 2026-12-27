@@ -47,37 +47,64 @@ export function hero() {
 
 const GREETING_KEYS = ["homeWelcomeMorning", "homeWelcomeAfternoon", "homeWelcomeEvening"];
 
+/** Three lancets, the rose window and altar candles. Drawn in code, so it works offline. */
+function sanctuary() {
+  const svg = shape("svg", { viewBox: "0 0 400 420", class: "home-art", "aria-hidden": "true", preserveAspectRatio: "xMidYMax meet" });
+  const lancets = [
+    ["M34 372V190C34 140 62 112 82 98C102 112 130 140 130 190V372Z", "blue"],
+    ["M140 372V128C140 70 172 36 200 18C228 36 260 70 260 128V372Z", "wine"],
+    ["M270 372V190C270 140 298 112 318 98C338 112 366 140 366 190V372Z", "blue"],
+  ];
+  for (const [d, tone] of lancets) svg.append(shape("path", { d, class: `glass ${tone}` }));
+  svg.append(shape("path", {
+    class: "lead",
+    d: "M82 98V372M318 98V372M200 212V372M34 232H130M270 232H366M34 302H130M270 302H366M140 232H260M140 302H260M170 212V372M230 212V372",
+  }));
+  const rose = roseWindow();
+  rose.setAttribute("class", "home-rose");
+  for (const [name, value] of Object.entries({ x: 146, y: 90, width: 108, height: 108 })) rose.setAttribute(name, value);
+  svg.append(rose, shape("path", { d: "M12 374H388", class: "sill" }));
+  for (const [x, height] of [[62, 46], [104, 66], [296, 66], [338, 46]]) {
+    const top = 373 - height;
+    svg.append(
+      shape("circle", { cx: x, cy: top - 12, r: 22, class: "halo" }),
+      shape("rect", { x: x - 6, y: top, width: 12, height, rx: 2, class: "wax" }),
+      shape("path", { d: `M${x} ${top - 24}c9 12 7 20 0 20s-9-8 0-20Z`, class: "flame" }),
+    );
+  }
+  return svg;
+}
+
+const node = (tag, className, textContent = "") => Object.assign(document.createElement(tag), { className, textContent });
+
 export function homeHero() {
   const hour = new Date().getHours();
   const slot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
-  const box = document.createElement("section");
-  box.className = "home-hero";
+  const box = node("section", "home-hero");
 
-  const stage = document.createElement("div");
-  stage.className = "home-stage";
-  const rose = roseWindow();
-  rose.classList.add("home-rose");
-  stage.append(rose);
-  const motto = document.createElement("p");
-  motto.className = "home-motto";
-  motto.textContent = "Unum cor, una vox.";
-  const lead = document.createElement("p");
-  lead.className = "home-lead";
-  lead.textContent = t.homeWelcomeLead;
-  stage.append(motto, lead);
+  const art = node("div", "home-hero-art");
+  // A choir photograph placed at public/home.jpg replaces the drawing.
+  const photo = new Image();
+  photo.alt = "";
+  photo.onload = () => art.replaceChildren(photo);
+  photo.src = "home.jpg";
+  art.append(sanctuary());
 
-  const lower = document.createElement("div");
-  lower.className = "home-hero-lower";
-  const hello = document.createElement("p");
-  hello.className = "home-hello";
-  hello.textContent = t[GREETING_KEYS[slot]];
-  const cta = document.createElement("button");
+  const motto = node("p", "home-motto");
+  motto.lang = "la";
+  motto.append(node("span", "", "Unum cor,"), " ", node("span", "", "una vox."));
+  const cta = node("button", "home-cta", t.homeExploreSongs);
   cta.type = "button";
-  cta.className = "home-cta";
-  cta.textContent = t.homeExploreSongs;
   cta.onclick = () => document.querySelector("#tabs button:nth-child(2)")?.click();
-  lower.append(hello, cta);
 
-  box.append(stage, lower);
+  const copy = node("div", "home-hero-copy");
+  copy.append(
+    node("p", "home-hello", t[GREETING_KEYS[slot]]),
+    motto,
+    node("p", "home-meaning", t.motto),
+    node("p", "home-lead", t.homeWelcomeLead),
+    cta,
+  );
+  box.append(copy, art);
   return box;
 }

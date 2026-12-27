@@ -118,3 +118,14 @@ Done:
 - Desktop 12-col grid on .home-page: hero full width, liturgy 7 / activity 5, song 5 / community 7, dues full; at >=80rem liturgy 6 / activity 6, song 4 / community 8.
 
 Note: main:has() requires Chrome 105+, Safari 15.4+, Firefox 121+. Older iOS falls back to the 34rem column on desktop only; mobile is unaffected.
+
+## Home v6
+Problem: rules from Home v2 to v5 overrode each other. On desktop the hero was boxed into a narrow column, the grid left voids and an empty dues heading showed.
+
+Done:
+- One Home style block; signed-in spacing rules kept.
+- Desktop: editorial motto beside three lancets, rose window and candles; aligned cards for liturgy (wine), activity (parchment) and music (night blue).
+- Mobile: lancets above the motto, compact song row.
+- The dues block is hidden while its value is unknown; the app bar aligns with the content on desktop.
+
+Checked in headless Chromium with mocked API data: 1440, 1280, 900, 390 and 360 px, dark and light, offline without cache, no horizontal overflow. Not checked: real phone, Safari, Firefox, real backend.
