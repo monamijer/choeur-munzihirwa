@@ -48,3 +48,73 @@ Human review needed: migration `songs/0002` and the new `frame-src` in the CSP.
 Constraints found while planning:
 - A browser cannot overwrite a file already in Downloads. The app can reuse the same file name and warn first; the browser decides whether to replace or number it.
 - Embedding YouTube needs `frame-src https://www.youtube-nocookie.com` in the CSP, and a connection. Only videos the choir has checked should be linked.
+
+## Stage 1–2 audit
+- Consolidated semantic CSS tokens and removed duplicate `h3` / relative `node_modules` `@font-face` rules.
+- Used active locale `t` for connection status in `main.js` and separated announcements on Home.
+
+## Home redesign
+Problem: the Home screen was a linear stack with no welcome, no hero, and no musical identity; the rehearsal section communicated absence; announcements looked administrative; the desktop layout was a narrow column.
+
+Done:
+- New `homeHero` (arch + glass + motto + greeting by time of day) on top of Home.
+- Liturgical season and daily verse grouped in a gold-ruled `liturgy-card`.
+- Next activity section with heading; empty state now invites exploring songs.
+- `songCard` deterministic pick from the cached library with open-lyrics action.
+- `homeAnnouncements` wrapper keeps admin actions discreet.
+- Contribution status demoted to a thin row at the bottom.
+- Desktop two-column grid from `52rem`.
+
+Not done on purpose: no birthdays, no liturgical colour, no readings, no audio, no new dependency, no backend change.
+
+## Home v2
+Problem: announcements were rendered twice (summary() and homeAnnouncements()); the hero was clipped by the appbar; equal two-column grid left large voids; song block lacked musical presence.
+
+Done:
+- summary() no longer renders announcements; homeAnnouncements() is the single owner.
+- Rehearsal empty state is one line plus an "Explorer les chants" button.
+- Hero is a full-bleed wine-to-night band with the gold arch, under the appbar.
+- 12-column desktop grid: liturgy 7, activity 5, song 5, community 7, dues full width as a hairline status bar.
+- Announcements: date chip, discreet actions, local "Archiver / Restaurer" (localStorage archivedAnnouncements, no backend call), archived items collapsed under "Annonces archivées (n)".
+
+Not done: no backend archive field (not in API contract); no invented events/birthdays/audio.
+
+## Home v3
+Problem: the 12-column desktop grid was declared on `body.signed main` with `#view { display: contents }`, so every signed-in tab (Chants, Presences, Caisse, Moi) became a grid board. Home needed a hero with real visual identity.
+
+Done:
+- Grid scoped to `.home-page` inside `#view`; other tabs return to the single column.
+- Home hero: radial wine-to-night band, generated rose window (reused from `ui/hero.js`, not a photo), nave-arch pattern, motto "Unum cor, una vox." in large italic Garamond, greeting by time of day.
+- Liturgy section as a gold-ruled card with the season label and the existing verse.
+- Activity section with single heading; empty state invites exploring songs.
+- Song discovery card from `songOfDay()`; no fake audio or score.
+- Announcements: date chip, discreet admin actions, local archive/restore under a collapsible.
+- Dues as a thin gold-ruled row.
+- Desktop: hero full width, liturgy 7 / activity 5, song 5 / community 7, dues full width.
+
+Not done: no fabricated data, no backend change, no new dependency.
+
+## Home v4
+Problem: desktop Home was constrained by main max-width 34rem; the hero was an abstract arch with no choir symbolism; the bottom tabs overlapped the last Home section on mobile.
+
+Done:
+- main widened to 76rem at >=52rem for Home only, via body[data-tab="home"] main; other tabs stay 34rem.
+- Hero rebuilt: large centered rose window (roseWindow() from ui/hero.js) above the motto "Unum cor, una vox." in display Garamond, welcome line, and a gold CTA that opens Songs.
+- Liturgy merged into one burgundy "page" with season label and the existing verse block.
+- Song discovery presented as a proper card; activity card unchanged in content but composed with real date tile.
+- Announcements keep the archive/restore flow; admin actions stay discreet.
+- Dues as a thin gold-ruled status row.
+- Mobile bottom fix: main padding-bottom 120px + safe-area; .update bottom 100px + safe-area; #tabs z-index 3.
+
+Not done: no fabricated data, no backend change, no new dependency. Visual verification was not performed in this environment.
+
+## Home v5
+Problem: Home v4 build failed on a duplicate GREETING_KEYS in web/src/ui/hero.js, leaving a white screen; the desktop widening also depended on data-tab which never applied because the JS bundle was broken.
+
+Done:
+- hero.js rewritten to declare GREETING_KEYS once and export homeHero() with the rose window, motto, welcome line and gold CTA.
+- style.css Home v4 block replaced by Home v5: main is widened at >=52rem only when .home-page is present (main:has(.home-page)), no data-tab dependency.
+- Hero height uses padding + clamp-sized rose; mobile bottom padding 128px + safe-area, update banner at 108px + safe-area, tabs z-index 3.
+- Desktop 12-col grid on .home-page: hero full width, liturgy 7 / activity 5, song 5 / community 7, dues full; at >=80rem liturgy 6 / activity 6, song 4 / community 8.
+
+Note: main:has() requires Chrome 105+, Safari 15.4+, Firefox 121+. Older iOS falls back to the 34rem column on desktop only; mobile is unaffected.

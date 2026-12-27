@@ -36,3 +36,13 @@ Still to do for songs: scores that are free of rights (batch F), with a licence 
 1. Branch from an up-to-date `main`, one topic per pull request.
 2. Follow `CLAUDE.md`; run `pytest` in `api/` and `npm test && npm run build` in `web/`.
 3. Update this file and `ui-review.md` before opening the pull request.
+
+- Frontend Stage 1–2 polish (tokens, active locale status, Home sections): drafted in `web/src/style.css`, `web/src/main.js`, `web/src/features/songs.js`.
+
+- Home announcements can be archived locally (localStorage `archivedAnnouncements`); a real archive field is still missing from the API.
+
+- Home v3: hero with rose window, liturgy card, activity, song of the day, archiveable announcements, dues row; desktop grid scoped to `.home-page` (other tabs fixed).
+
+- Home v4: desktop Home widened to 76rem (other tabs unchanged), hero uses the rose window + motto + gold CTA, liturgy merged into one burgundy page, mobile bottom padding accounts for tabs and update banner.
+
+- Home v5: fixed duplicate GREETING_KEYS that broke the Vite build; Home v4 CSS replaced; desktop widening now driven by main:has(.home-page) instead of data-tab.
