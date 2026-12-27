@@ -88,12 +88,12 @@ export function summary() {
 export function showSongs() {
   tab("songs");
   const { nodes: [chips, search, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
-  const banner = el("header", { className: "songs-banner" },
+  const banner = el("header", { className: "page-banner" },
     el("h2", { textContent: t.songs }),
     el("p", { textContent: `${t.season} \u00B7 ${t[`season_${season()}`]}` }));
-  const filters = el("div", { className: "songs-filters" }, search, chips,
+  const filters = el("div", { className: "page-side" }, search, chips,
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));
-  show(el("div", { className: "songs-page" }, banner, filters, results));
+  show(el("div", { className: "split-page" }, banner, filters, results));
   refresh().then(render);
 }
 
