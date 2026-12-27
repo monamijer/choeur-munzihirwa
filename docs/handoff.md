@@ -6,7 +6,7 @@ Read this first. Every pull request that changes behaviour updates it.
 
 ## Next task
 **Home:** review the reconstruction on a real phone and desktop. Then:
-- the song of the day does not redraw when the library first arrives (`songCard` in `songs.js`);
+- announcements on Home do not redraw when the library first arrives;
 - birthdays on Home are still open;
 - add `web/public/home.jpg` only with consent from everyone pictured (guardians for minors): the repository is public.
 

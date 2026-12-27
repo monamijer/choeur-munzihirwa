@@ -129,3 +129,7 @@ Done:
 - The dues block is hidden while its value is unknown; the app bar aligns with the content on desktop.
 
 Checked in headless Chromium with mocked API data: 1440, 1280, 900, 390 and 360 px, dark and light, offline without cache, no horizontal overflow. Not checked: real phone, Safari, Firefox, real backend.
+
+## Songs on desktop
+Problem: a narrow phone column on wide screens; on a first visit the Home "song of the day" stayed empty.
+Done: two-column list and wrapping season chips from 52rem; the song card redraws when the library arrives.

@@ -201,7 +201,7 @@ button.secondary { background: var(--surface); color: var(--text); border: 1px s
 
 /* Songs: season chips that scroll sideways, rows with a clear glyph, a 16:9 stage. */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-.chips label { flex: none; flex-direction: row; font-size: .9rem; cursor: pointer; }
+.chips label { position: relative; flex: none; flex-direction: row; font-size: .9rem; cursor: pointer; }
 .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
 .chips span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
 .chips input:checked + span { border-color: var(--gold); color: var(--gold); font-weight: 600; }
@@ -303,4 +303,13 @@ body.signed main:has(.home-page) { padding-top: 0; }
 @media (min-width: 68rem) {
   .home-liturgy, .home-activity { grid-column: span 4; }
   .home-song { grid-column: span 4; align-self: stretch; }
+}
+
+/* Songs on wide screens: chips on one view, rows in two columns. */
+@media (min-width: 52rem) {
+  main:has(#view > .chips) { max-width: 60rem; }
+  #view > .chips { flex-wrap: wrap; }
+  #view > .chips ~ div > .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; overflow: visible; }
+  #view > .chips ~ div > .group button.song { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  #view > .chips ~ button { align-self: flex-start; }
 }
