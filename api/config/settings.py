@@ -36,6 +36,11 @@ CORS_ALLOWED_ORIGINS = ["https://monamijer.github.io", "http://localhost:5173"]
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
+# Online song search is off until a key is provided by the server.
+YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
+# Kept on disk so that cached searches survive a reload and spare the daily quota.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+                      "LOCATION": BASE_DIR / "cache"}}
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 TIME_ZONE = "UTC"
 USE_TZ = True

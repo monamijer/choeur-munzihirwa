@@ -2,8 +2,8 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 27 December 2026. Pull requests up to #16 are merged; `fix/home-and-me` (Home
-announcements, Me sub-screens, this documentation) is pending. Not released: no `v1.0.0` tag yet.
+**Last updated:** 28 December 2026. Pull requests up to #18 are merged. Tag `v1.0.0` exists but predates
+the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
 | Area | State |
@@ -22,7 +22,7 @@ Then, in any order:
 - Screens not redesigned yet: pending accounts, roles, members, backup, second factor, and the edit forms.
 - The bell also lists announcements archived on Home.
 - The Excel downloads of the cash reports are still there; the owner only asked to remove the presence one.
-- Birthdays on Home and in notifications.
+- Birthdays in the header notifications (they show on Home).
 - The verse on Home rotates through four fixed verses. It is not the psalm of the day.
 - Scores that are free of rights (batch F), with a licence check for each source.
 - A choir photo can replace the Home drawing as `web/public/home.jpg`, only with consent from
@@ -52,3 +52,18 @@ Item by item in `v2-requirements.md`.
 ## Last verification
 `pytest` 66 passed, `npm test` 5 passed, build succeeded. The interface was checked in headless
 Chromium with mocked data only: no real phone, Safari, Firefox or real backend.
+
+## Owner priorities (28 December 2026)
+1. Find liturgical songs quickly. 2. Take attendance and get reports at any time.
+3. Follow and rehearse at home. 4. See one's identity.
+
+## Online song search
+- Needs `YOUTUBE_API_KEY` in the server environment (YouTube Data API v3). About 100 searches a day
+  for the whole choir: answers are cached 30 days, 10 new searches per person per day.
+- "Saved songs" keeps titles and links on the phone. Videos cannot be played offline: YouTube's
+  terms forbid downloading them.
+- To do before release: a privacy notice mentioning YouTube, as its API terms require.
+
+## Settings and profile photo (version 1.1.0)
+The three-dot menu holds Settings (theme, language, backup, second factor, install, about, version).
+A new profile photo is previewed, then saved only after confirmation.

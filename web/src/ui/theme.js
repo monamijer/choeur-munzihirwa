@@ -22,6 +22,19 @@ function paint(button, theme) {
   button.querySelector("path").setAttribute("d", ICONS[theme]);
 }
 
+export function themeChoice() {
+  return localStorage.getItem("theme") ?? "auto";
+}
+
+export function setTheme(choice) {
+  if (choice === "auto") {
+    localStorage.removeItem("theme");
+  } else {
+    localStorage.setItem("theme", choice);
+  }
+  apply();
+}
+
 export function themeToggle() {
   const button = document.createElement("button");
   button.type = "button";

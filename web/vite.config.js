@@ -3,6 +3,8 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { defineConfig } from "vite";
 
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+
 const listFiles = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   return statSync(path).isDirectory() ? listFiles(path) : [path];
@@ -31,4 +33,4 @@ function appShell() {
   };
 }
 
-export default defineConfig({ base: "./", build: { assetsInlineLimit: 0 }, server: { proxy: { "/api": "http://127.0.0.1:8000" } }, define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN) }, plugins: [appShell()] });
+export default defineConfig({ base: "./", build: { assetsInlineLimit: 0 }, server: { proxy: { "/api": "http://127.0.0.1:8000" } }, define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN), __APP_VERSION__: JSON.stringify(version) }, plugins: [appShell()] });

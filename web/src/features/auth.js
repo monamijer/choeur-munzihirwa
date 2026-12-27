@@ -1,6 +1,7 @@
 import { api, session } from "../core/api.js";
+import { showSettings } from "./settings.js";
+import { birthdays } from "./birthdays.js";
 import t, { LANGUAGES, language, setLanguage } from "../core/i18n.js";
-import { backupLabel, showBackup } from "./backup.js";
 import { duesLine, showCash, showDues } from "./cash.js";
 import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary, songCard } from "./songs.js";
@@ -131,14 +132,11 @@ export function tab(active) {
 function menuItems() {
   const { user } = session.get();
   const can = (permission) => user.permissions?.includes(permission);
-  const install = document.querySelector("#install");
   return [
     can("members.read") && [t.members, () => showMembers(user)],
     user.can_approve && [t.pendingAccounts, showPending],
     user.can_approve && [t.rolesTitle, showAccounts],
-    can("backup") && [backupLabel(), () => showBackup(showMe)],
-    user.totp_setup && [t.protect, showTotpSetup],
-    !install.hidden && [t.install, () => install.click()],
+    [t.settings, showSettings],
     [t.logout, logout],
   ].filter(Boolean);
 }
@@ -164,6 +162,7 @@ export function showHome() {
   const current = season();
   const page = el("div", { className: "home-page" },
     homeHero(),
+    birthdays(),
     el("section", { className: "home-liturgy" },
       el("p", { className: "home-liturgy-label", textContent: t.liturgy }),
       el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
@@ -189,7 +188,7 @@ export function showMe() {
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
   const banner = el("header", { className: "page-banner me" }, avatar(user.full_name),
     el("h2", { textContent: user.full_name }), el("p", { textContent: `${roles} \u00B7 ${user.username}` }));
-  const side = el("div", { className: "page-side" }, languagePicker());
+  const side = el("div", { className: "page-side" });
   const links = el("div", { className: "group" },
     button(t.myProfile, showProfile, "row"),
     button(t.myDues, showDues, "row"),
@@ -255,7 +254,7 @@ function showAccount(account) {
   );
 }
 
-async function showTotpSetup() {
+export async function showTotpSetup() {
   const response = await api("auth/totp/setup", {});
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
@@ -282,7 +281,7 @@ function languageLinks() {
 }
 
 // Each language is named in itself, so anyone can find their own.
-function languagePicker() {
+export function languagePicker() {
   return el("select", { ariaLabel: "Langue · Language · Lugha", onchange: (event) => setLanguage(event.target.value) },
     ...LANGUAGES.map(([value, textContent]) => el("option", { value, textContent, selected: value === language })));
 }
