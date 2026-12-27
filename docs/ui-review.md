@@ -146,3 +146,6 @@ Done: both Cash screens (treasurer and member) share the split layout, with the 
 
 ## Me
 Done: identity banner, language choice at the side, personal screens as cards. Sub-screens (profile, directory, login history) are unchanged.
+
+## Home announcements
+Problem: empty on a first visit until Home was opened again. Done: the section redraws when the library arrives.

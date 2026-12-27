@@ -1,6 +1,7 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, showHome } from "./auth.js";
+import { refresh } from "./songs.js";
 
 const canPublish = () => session.get().user.permissions.includes("announcements.write");
 
@@ -54,11 +55,19 @@ const toggleArchive = (id) => {
 };
 
 export function homeAnnouncements() {
+  const box = el("section", { className: "home-community" });
+  fillAnnouncements(box);
+  // The first visit has no cache yet: draw again once the library arrives.
+  refresh().then(() => fillAnnouncements(box));
+  return box;
+}
+
+function fillAnnouncements(box) {
   const items = JSON.parse(localStorage.getItem("library") ?? "{\"songs\":[]}").announcements ?? [];
   const archived = archivedIds();
   const active = items.filter((item) => !archived.includes(item.id));
   const hidden = items.filter((item) => archived.includes(item.id));
-  const box = el("section", { className: "home-community" });
+  box.replaceChildren();
   box.append(el("h3", { textContent: t.homeCommunity }));
 
   const card = (item, isArchived) => {
@@ -71,7 +80,7 @@ export function homeAnnouncements() {
       }, "link");
       const archive = button(isArchived ? t.restore : t.archive, () => {
         toggleArchive(item.id);
-        box.replaceWith(homeAnnouncements());
+        fillAnnouncements(box);
       }, "link");
       actions.append(remove, archive);
     }
@@ -84,7 +93,7 @@ export function homeAnnouncements() {
   if (canPublish()) box.append(button(t.newAnnouncement, publish, "row"));
   if (!active.length && !hidden.length) {
     box.append(el("p", { textContent: t.noAnnouncement }));
-    return box;
+    return;
   }
   active.forEach((item) => box.append(card(item, false)));
   if (hidden.length) {
@@ -93,5 +102,4 @@ export function homeAnnouncements() {
     hidden.forEach((item) => details.append(card(item, true)));
     box.append(details);
   }
-  return box;
 }

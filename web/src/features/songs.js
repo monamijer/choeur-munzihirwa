@@ -47,7 +47,7 @@ export function songCard() {
 
 // Home asks for the library twice; both callers share one request.
 let pending;
-const refresh = () => (pending ??= fetchLibrary().finally(() => { pending = undefined; }));
+export const refresh = () => (pending ??= fetchLibrary().finally(() => { pending = undefined; }));
 
 async function fetchLibrary() {
   const response = await api("library");
