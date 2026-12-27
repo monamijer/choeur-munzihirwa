@@ -23,7 +23,7 @@ def test_approval_links_the_existing_record_without_duplicate(client):
     director = headers("Administrator")
     Member.objects.create(full_name="Grégoire Amani")
     waiting = services.register("grégoire  amani", "482915")
-    assert post(client, director, f"accounts/{waiting.id}/approve").status_code == 204
+    assert post(client, director, f"accounts/{waiting.id}/approve", {"voice": "alto"}).status_code == 204
     assert Member.objects.get().user == User.objects.get(id=waiting.id)
 
 

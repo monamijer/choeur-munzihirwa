@@ -58,7 +58,9 @@ def test_only_an_approver_can_approve(client):
     url = f"/api/v1/accounts/{waiting.id}/approve"
     assert client.post(url).status_code == 401
     assert client.post(url, **bearer(client, member)).status_code == 403
-    assert client.post(url, **bearer(client, admin)).status_code == 204
+    assert client.post(url, **bearer(client, admin)).status_code == 400  # The voice must be confirmed.
+    ok = client.post(url, {"voice": "tenor"}, content_type="application/json", **bearer(client, admin))
+    assert ok.status_code == 204
     assert login(client, waiting.username).status_code == 200
 
 

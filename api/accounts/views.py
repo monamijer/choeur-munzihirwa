@@ -7,6 +7,7 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.validators import UniqueValidator
 
 from members.permissions import allowed
+from members.voices import VOICES
 
 from . import services, totp
 from .models import User
@@ -34,6 +35,7 @@ class RegisterSerializer(serializers.Serializer):
     pin = serializers.CharField(validators=[pin_field])
     phone = serializers.RegexField(r"^\+?[0-9]{9,15}\Z", required=False, validators=[UniqueValidator(User.objects.all())])
     email = serializers.EmailField(required=False, validators=[UniqueValidator(User.objects.all())])
+    voice = serializers.ChoiceField(VOICES, required=False)
 
     def validate_pin(self, value):
         if services.is_weak_pin(value):
@@ -86,6 +88,7 @@ def login(request):
 
 @api_view(["POST"])
 def logout(request):
+    services.log_login(request.user, "logout")
     request.auth.delete()
     return Response(status=204)
 
@@ -99,7 +102,7 @@ def me(request):
 @permission_classes([CanApprove])
 def pending(request):
     users = User.objects.filter(status=User.Status.PENDING).order_by("full_name")
-    return Response(list(users.values("id", "username", "full_name", "phone", "email")))
+    return Response(list(users.values("id", "username", "full_name", "phone", "email", "voice_requested")))
 
 
 @api_view(["POST"])
@@ -108,8 +111,18 @@ def approve(request, user_id):
     user = User.objects.filter(id=user_id, status=User.Status.PENDING).first()
     if user is None:
         return Response({"code": "not_found"}, status=404)
-    services.approve(user, request.user)
+    try:
+        services.approve(user, request.user, request.data.get("voice"))
+    except services.VoiceRequired:
+        return Response({"code": "voice_required"}, status=400)
     return Response(status=204)
+
+
+@api_view(["GET"])
+def my_logins(request):
+    """The owner's own sign-in history, newest first."""
+    events = request.user.login_events.all()[:30]
+    return Response([{"at": e.at, "result": e.result} for e in events])
 
 
 def role_names(user):

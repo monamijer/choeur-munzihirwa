@@ -4,6 +4,8 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 
+from members.voices import VOICE_CHOICES
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     class Status(models.TextChoices):
@@ -22,6 +24,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     totp_secret = models.CharField(max_length=32, blank=True)
     totp_confirmed = models.BooleanField(default=False)
     totp_last_step = models.PositiveIntegerField(default=0)
+    voice_requested = models.CharField(max_length=10, choices=VOICE_CHOICES, blank=True)
 
     objects = BaseUserManager()
     USERNAME_FIELD = "username"
@@ -51,3 +54,14 @@ class AuditLog(models.Model):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Audit entries are immutable")
+
+
+class LoginEvent(models.Model):
+    """What happened at each sign-in attempt on an account; shown to its owner. Never edited."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="login_events")
+    result = models.CharField(max_length=30)  # "ok", "logout" or the refusal code
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at"]
