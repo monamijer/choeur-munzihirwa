@@ -305,11 +305,43 @@ body.signed main:has(.home-page) { padding-top: 0; }
   .home-song { grid-column: span 4; align-self: stretch; }
 }
 
-/* Songs on wide screens: chips on one view, rows in two columns. */
+/* Songs and Attendance: a banner, then tools beside the content on wide screens. */
+.split-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; text-align: left; }
+.split-page > *, .page-side { min-width: 0; }
+body.signed main:has(.split-page) { padding-top: 0; }
+body:has(.split-page) #status:empty { display: none; }
+.page-banner { margin: 0 -16px; padding: 32px 20px 24px; color: #F6EEE3; background: linear-gradient(90deg, #16223F 30%, #16223F99), url("./ui/nave.svg") right top / 140px 240px repeat-x, #16223F; border-bottom: 2px solid #C9A24A; }
+.page-banner h2 { font-size: clamp(2.4rem, 9vw, 4rem); font-style: italic; }
+.page-banner p { margin: 8px 0 0; color: #E9CF8E; font: 600 .78rem "Source Sans 3", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.page-side { display: flex; flex-direction: column; gap: 12px; }
+.split-page .group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; background: none; border: 0; overflow: visible; }
+.split-page .group button.song, .split-page .group button.session { min-height: 84px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 14px; }
+.split-page .glyph { width: 56px; height: 56px; border-radius: 50%; border: 1px solid #D4AF5A; }
+.split-page .what { min-width: 0; overflow-wrap: anywhere; }
+.split-page .what strong { font: 600 1.35rem/1.2 "EB Garamond", Georgia, serif; }
+
 @media (min-width: 52rem) {
-  main:has(#view > .chips) { max-width: 60rem; }
-  #view > .chips { flex-wrap: wrap; }
-  #view > .chips ~ div > .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; overflow: visible; }
-  #view > .chips ~ div > .group button.song { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-  #view > .chips ~ button { align-self: flex-start; }
+  main:has(.split-page) { max-width: 76rem; padding-inline: 24px; }
+  body:has(.split-page) #appbar { padding-inline: max(24px, calc((100% - 76rem) / 2)); }
+  body:has(.split-page) #menu { right: max(24px, calc((100% - 76rem) / 2)); }
+  .split-page { grid-template-columns: 15rem minmax(0, 1fr); gap: 24px; align-items: start; }
+  .page-banner { grid-column: 1 / -1; margin: 24px 0 0; padding: 48px 56px; border: 1px solid #C9A24A66; border-radius: 20px; }
+  .page-side .chips { flex-direction: column; overflow: visible; }
+  .page-side .chips span { flex: 1; justify-content: start; }
+  .split-page .group { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+}
+
+/* Tokens the rules above rely on. */
+:root { --on-accent: #FFF8EC; --on-hero: #F8EFE2; --on-hero-muted: #E7D3C4; --ok: #2F6B43; --warn: #855608; --border-strong: #8A7462; --gold-bright: #C9A24A; --accent-line: #D4AF5A66; }
+
+/* Attendance: wine banner, dated rehearsal cards and a two-column roll call. */
+.page-banner.wine { background: linear-gradient(90deg, #3A1220 30%, #3A122099), url("./ui/nave.svg") right top / 140px 240px repeat-x, #3A1220; }
+.page-side > button.row { flex: none; }
+.split-page .group button.session .day { min-width: 56px; }
+.split-page .group button.session .day b { font-size: 2rem; }
+.split-page > .group, .split-page > p { align-content: start; }
+@media (min-width: 52rem) {
+  main:has(#view > .panel) { max-width: 60rem; }
+  #view > .panel .roll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; }
+  #view > .panel .roll li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 }

@@ -2,6 +2,7 @@ import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
 import { avatar, button, el, field, form, show, tab } from "./auth.js";
+import { season } from "../ui/liturgy.js";
 
 const KEY = "attendance";
 const STATUSES = ["present", "late", "absent", "excused"];
@@ -100,14 +101,16 @@ export function showAttendance() {
   const known = data.rehearsals.filter((rehearsal) => !data.newRehearsals[rehearsal.id]);
   const rehearsals = [...added, ...known].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
   tab("attendance");
-  show(
+  const banner = el("header", { className: "page-banner wine" },
     el("h2", { textContent: t.tab_attendance }),
+    el("p", { textContent: `${t.season} \u00B7 ${t[`season_${season()}`]}` }));
+  const side = el("div", { className: "page-side" },
     ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),
-    ...(rehearsals.length
-      ? [el("div", { className: "group" }, ...rehearsals.map(rehearsalRow))]
-      : [el("p", { textContent: t.noRehearsal })]),
-    button(t.presenceList, showPresenceList, "row"),
-  );
+    button(t.presenceList, showPresenceList, "row"));
+  const sessions = rehearsals.length
+    ? el("div", { className: "group" }, ...rehearsals.map(rehearsalRow))
+    : el("p", { textContent: t.noRehearsal });
+  show(el("div", { className: "split-page" }, banner, side, sessions));
 }
 
 function showNewRehearsal() {
