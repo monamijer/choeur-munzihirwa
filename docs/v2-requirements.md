@@ -5,43 +5,45 @@ Rules from `CLAUDE.md` apply to everything below (English code, i18n keys, FC in
 
 Design decision (owner): keep the wine and gold identity, five tabs, plain wording, no technical words in the interface.
 
-## Batch A: fixes (in progress)
+Ticked means built and merged or pending review, not tested on real phones.
+
+## Batch A: fixes (done)
 - [x] Android stuck on an old screen; computer needs repeated reloads. Pages now come from the network first, the saved copy is only the offline fallback.
 - [x] Replace "server reachable / unreachable" with "No connection" and "Connection restored".
 - [x] Login: remove the "not my phone" checkbox, one round arrow button, small language links at the foot.
 - [x] Account creation: confirm the PIN.
 - [x] Five tabs: Home, Songs, Attendance (named "Présences"), Cash, Me. Attendance shows only for roles that take it.
-- [x] No export button on an empty attendance list.
+- [x] No export button on an empty attendance list (the presence Excel button was later removed entirely).
 
 ## Batch B: accounts and profile
-- Registration asks for voice part and the other fields defined in the design; the admin validates the voice when approving.
-- Everyone edits their own profile: birth date, birthplace, sex (female or male, required), parents, a public bio, birth year.
-- Each field is public or private, except the birth date, which is always public.
-- Birthdays appear in notifications and in the header.
-- Admin can suspend an account.
-- Profile page shows the person's login history (reference: the admin profile screenshot).
+- [x] Registration asks for voice part and the other fields defined in the design; the admin validates the voice when approving.
+- [x] Everyone edits their own profile: birth date, birthplace, sex (female or male, required), parents, a public bio, birth year.
+- [x] Each field is public or private, except the birth date, which is always public.
+- [ ] Birthdays appear in notifications and in the header. (open: shown only in the choir directory)
+- [x] Admin can suspend an account.
+- [x] Profile page shows the person's login history (reference: the admin profile screenshot).
 
 ## Batch C: cash and payments
-- A member submits a contribution for validation and chooses which treasurer (staff member with the treasurer role) validates it.
-- The treasurer validates or rejects. Every step is written to the activity log.
-- Real-time alerts and notifications for payments and balances.
-- Printable payment sheet per member.
-- Exportable PDF reports: cash and events.
+- [x] A member submits a contribution for validation and chooses which treasurer (staff member with the treasurer role) validates it.
+- [x] The treasurer validates or rejects. Every step is written to the activity log. (logged; no screen to read the log yet)
+- [ ] Real-time alerts and notifications for payments and balances. (open)
+- [x] Printable payment sheet per member.
+- [ ] Exportable PDF reports: cash and events. (cash done, events open)
 
 ## Batch D: alb taking (core of choir life)
-- Each profile shows the date the member took the alb, plus the history of alb takings and of presidents.
+- [ ] Each profile shows the date the member took the alb, plus the history of alb takings and of presidents.
 
 ## Batch E: administration
-- Dashboard.
-- Settings: user accounts, login journal, activity journal (who did what and when), system information.
-- Choir management, members, archive, trash, backup, about us, privacy policy.
+- [ ] Dashboard.
+- [ ] Settings: user accounts, login journal, activity journal (who did what and when), system information. (accounts and roles done; journals and system information open)
+- [ ] Choir management, members, archive, trash, backup, about us, privacy policy. (members and backup done; archive, trash, about and privacy open)
 
 ## Batch F: home and songs
-- Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first.
-- Songs tab filled by a dependency that collects videos from Christian platforms and YouTube, and downloads scores that are free of rights. Licence check is mandatory.
+- [ ] Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first. (season and a fixed rotation of verses done; daily psalm, readings, color and Bible open)
+- [ ] Songs tab filled by a dependency that collects videos from Christian platforms and YouTube, and downloads scores that are free of rights. Licence check is mandatory. (links added by hand, by owner decision; scores open)
 
 ## Batch G: delivery
-- PDF user guide with screenshots, once the batches above are done.
+- [ ] PDF user guide with screenshots, once the batches above are done.
 
 ## Later (note for future contributors)
 - Writing directly inside the app.
