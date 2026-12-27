@@ -23,6 +23,9 @@ function back() {
   return button(t.back, showMe, "link");
 }
 
+const banner = (title) => el("header", { className: "page-banner me" }, el("h2", { textContent: title }));
+const page = (...nodes) => show(el("div", { className: "split-page" }, ...nodes));
+
 // Facts are read first and edited on demand, each with its own audience.
 export async function showProfile() {
   tab("me");
@@ -59,7 +62,7 @@ function fact(label, value, seenBy) {
 
 function showAbout(profile) {
   const voice = profile.voice_validated ? t[`voice_${profile.voice}`] : t.voicePending;
-  show(
+  page(
     el(
       "div",
       { className: "cover" },
@@ -68,6 +71,7 @@ function showAbout(profile) {
       el("small", { textContent: voice }),
       ...(profile.bio ? [el("p", { className: "bio", textContent: profile.bio })] : []),
     ),
+    el("div", { className: "page-main" },
     button(t.editProfile, () => showEditor(profile)),
     el("h3", { textContent: t.aboutMe }),
     el(
@@ -78,7 +82,7 @@ function showAbout(profile) {
       fact(t.sex, profile.sex && t[`sex_${profile.sex}`], audience(profile, "sex")),
       fact(t.father_name, profile.father_name, audience(profile, "father_name")),
       fact(t.mother_name, profile.mother_name, audience(profile, "mother_name")),
-    ),
+    )),
     back(),
   );
   scrollTo(0, 0);
@@ -188,12 +192,12 @@ export async function showLogins() {
     return new Date(at).toLocaleString(language, { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" });
   }
 
-  show(
-    el("h2", { textContent: t.loginHistory }),
+  page(
+    banner(t.loginHistory),
     response.data.length
       ? el(
           "ul",
-          {},
+          { className: "full cards" },
           ...response.data.map((e) =>
             el(
               "li",
@@ -207,7 +211,7 @@ export async function showLogins() {
             ),
           ),
         )
-      : el("p", { textContent: t.noLogins }),
+      : el("p", { className: "full", textContent: t.noLogins }),
     back(),
   );
 }
@@ -226,12 +230,12 @@ export async function showChoir() {
     return parts.filter(Boolean).join(" · ");
   }
 
-  show(
-    el("h2", { textContent: t.choirDirectory }),
+  page(
+    banner(t.choirDirectory),
     response.data.length
       ? el(
           "ul",
-          {},
+          { className: "full cards" },
           ...response.data.map((m) =>
             el(
               "li",
@@ -247,7 +251,7 @@ export async function showChoir() {
             ),
           ),
         )
-      : el("p", { textContent: t.noChoir }),
+      : el("p", { className: "full", textContent: t.noChoir }),
     back(),
   );
 }
