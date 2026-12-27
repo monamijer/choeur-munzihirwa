@@ -2,11 +2,13 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 27 December 2026, after pull request #7. Not released: no `v1.0.0` tag yet.
+**Last updated:** 27 December 2026, after pull request #11 (Home reconstruction pending review). Not released: no `v1.0.0` tag yet.
 
 ## Next task
-**Home** (`showHome` in `web/src/features/auth.js`, `summary` in `songs.js`): a clear hierarchy of
-next event, today's songs, birthdays, dues and announcements.
+**Home:** review the reconstruction on a real phone and desktop. Then:
+- the song of the day does not redraw when the library first arrives (`songCard` in `songs.js`);
+- birthdays on Home are still open;
+- add `web/public/home.jpg` only with consent from everyone pictured (guardians for minors): the repository is public.
 
 Still to do for songs: scores that are free of rights (batch F), with a licence check for each source.
 
@@ -46,3 +48,5 @@ Still to do for songs: scores that are free of rights (batch F), with a licence 
 - Home v4: desktop Home widened to 76rem (other tabs unchanged), hero uses the rose window + motto + gold CTA, liturgy merged into one burgundy page, mobile bottom padding accounts for tabs and update banner.
 
 - Home v5: fixed duplicate GREETING_KEYS that broke the Vite build; Home v4 CSS replaced; desktop widening now driven by main:has(.home-page) instead of data-tab.
+
+- Home v6: the stacked v2-v5 CSS is replaced by one block. Split hero (text and drawn lancets; `public/home.jpg` replaces the drawing), liturgy/activity/song in three columns from 68rem, community and dues below.
