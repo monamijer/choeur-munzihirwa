@@ -132,4 +132,4 @@ Checked in headless Chromium with mocked API data: 1440, 1280, 900, 390 and 360 
 
 ## Songs on desktop
 Problem: a narrow phone column on wide screens; on a first visit the Home "song of the day" stayed empty.
-Done: two-column list and wrapping season chips from 52rem; the song card redraws when the library arrives.
+Done: music banner, filter sidebar beside a card grid from 52rem; the song card redraws when the library arrives.
