@@ -11,6 +11,13 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - No secrets or real data in Git (public repository).
 - Commits: `feat:`, `fix:`, `test:`, `docs:`.
 
+## Interface layout
+- Tabs share one layout: `.split-page` with a `.page-banner`, an optional `.page-side` and the content. Home has its own `.home-page`.
+- A sub-screen keeps a `button(t.back, …, "link")`: the app bar chevron presses it.
+- Colors come from tokens; define a token before using it.
+- One style block per screen: edit it, do not stack a new version on top.
+- Check 360 px and desktop, light and dark.
+
 ## Order of a change
 model → migration → service and tests → API and permission tests → interface → offline → translation → review → commit.
 

@@ -9,7 +9,7 @@ Owner's brief: critique each screen as a demanding product designer would, then 
 - JavaScript follows the MDN code style; comments explain why, in English.
 - Interface text only through i18n keys; data only through `textContent` or properties.
 
-## Profile (this pull request)
+## Profile
 Problem: a flat form, visibility checkboxes detached from their fields, no photo.
 Done:
 - Read view first, edit on demand; facts grouped with their audience.
@@ -22,7 +22,7 @@ Human review needed: migration `0003_member_photo`, photos of minors, and the CS
 ## Parents
 Father and mother are two separate fields. The guardian stays on the administrative record, for consent.
 
-## Attendance (this pull request)
+## Attendance
 Problem: a single cycling button hid the choices; rows stacked without hierarchy.
 Done: grouped rehearsal list, four live figures, a button that opens the members, and four radio
 buttons per person (Present, Late, Absent, Excused) usable by keyboard and screen readers.
@@ -40,10 +40,9 @@ YouTube links. Nothing is stored or downloaded; YouTube is contacted only after 
 `youtube-nocookie.com`. The choir adds the links: none is shipped with the app.
 Human review needed: migration `songs/0002` and the new `frame-src` in the CSP.
 
-## Next, in order
-| Screen | Expected |
-|---|---|
-| Home | Next event, today's songs, birthdays, dues and announcements in a clear hierarchy |
+## Current state
+All five tabs are reviewed. The sections below are a history: later ones supersede earlier ones.
+What comes next is in `handoff.md`.
 
 Constraints found while planning:
 - A browser cannot overwrite a file already in Downloads. The app can reuse the same file name and warn first; the browser decides whether to replace or number it.
@@ -145,7 +144,7 @@ Done: back chevron on sub-screens (it presses the screen's own back link), a bel
 Done: both Cash screens (treasurer and member) share the split layout, with the balance or dues status in the banner.
 
 ## Me
-Done: identity banner, language choice at the side, personal screens as cards. Sub-screens (profile, directory, login history) are unchanged.
+Done: identity banner, language choice at the side, personal screens as cards. Sub-screens followed, see below.
 
 ## Home announcements
 Problem: empty on a first visit until Home was opened again. Done: the section redraws when the library arrives.
