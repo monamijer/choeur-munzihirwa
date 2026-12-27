@@ -259,5 +259,19 @@
   "voicePending": "Sauti inasubiri uthibitisho",
   "father_name": "Jina la baba",
   "mother_name": "Jina la mama",
-  "showMembers": "Onyesha wanachama"
+  "showMembers": "Onyesha wanachama",
+  "reports": "Ripoti",
+  "cashReport": "Ripoti ya hazina",
+  "period": "Kipindi",
+  "period_month": "Mwezi huu",
+  "period_year": "Mwaka huu",
+  "period_all": "Yote",
+  "report_opening": "Salio la mwanzo",
+  "report_income": "Mapato",
+  "report_spent": "Matumizi",
+  "report_closing": "Salio la mwisho",
+  "noEntry": "Hakuna ingizo katika kipindi hiki.",
+  "downloadPdf": "Pakua PDF",
+  "downloadExcelAll": "Excel: hazina yote",
+  "downloadAgain": "Imeshapakuliwa. Gusa tena kurudia"
 }

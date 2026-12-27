@@ -27,10 +27,15 @@ Problem: a single cycling button hid the choices; rows stacked without hierarchy
 Done: grouped rehearsal list, four live figures, a button that opens the members, and four radio
 buttons per person (Present, Late, Absent, Excused) usable by keyboard and screen readers.
 
+## Cash (pull request `feat/ui-cash`)
+Problem: a tap downloaded a file without showing it; four stacked buttons of equal weight.
+Done: Receive and Spend side by side; a Reports screen with a period choice and a paper preview;
+a second download of the same file asks for a second tap. The preview is the same data as the PDF,
+not a picture of it, because mobile browsers do not reliably display a PDF inside a page.
+
 ## Next, in order
 | Screen | Expected |
 |---|---|
-| Cash reports | Preview on screen, then a download button; a second download asks for confirmation |
 | Songs | YouTube links by liturgical season, opened or embedded on tap, never stored as files |
 | Home | Next event, today's songs, birthdays, dues and announcements in a clear hierarchy |
 

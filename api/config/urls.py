@@ -36,6 +36,7 @@ urlpatterns = [
     path("api/v1/reports/attendance.xlsx", reports.attendance_file),
     path("api/v1/reports/cash.xlsx", reports.cash_file),
     path("api/v1/reports/cash.pdf", reports.cash_pdf),
+    path("api/v1/reports/cash", reports.cash_preview),
     path("api/v1/reports/members/<uuid:member_id>/sheet.pdf", reports.member_sheet_pdf),
     path("api/v1/me/dues/sheet.pdf", reports.my_sheet_pdf),
     path("api/v1/cash", cash.overview),

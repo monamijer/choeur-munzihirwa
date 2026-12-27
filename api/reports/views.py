@@ -112,22 +112,50 @@ def parse_day(value, default):
     return default if not value else date.fromisoformat(value)
 
 
+def journal(request):
+    """Return (entries, opening balance, start, end) of the asked period, or None."""
+    today = services.today()
+    try:
+        start = parse_day(request.query_params.get("from"), date(today.year, 1, 1))
+        end = parse_day(request.query_params.get("to"), today)
+    except ValueError:
+        return None
+    if start > end:
+        return None
+    before = CashEntry.objects.filter(occurred_on__lt=start).aggregate(
+        income=Sum("amount", filter=Q(direction="in")), spent=Sum("amount", filter=Q(direction="out")))
+    opening = (before["income"] or 0) - (before["spent"] or 0)
+    entries = CashEntry.objects.filter(occurred_on__range=(start, end)).select_related("member")
+    return list(entries.order_by("occurred_on", "created_at")), opening, start, end
+
+
+@api_view(["GET"])
+@permission_classes([needs("cash.read")])
+def cash_preview(request):
+    """The same figures as the PDF, for reading on screen before downloading."""
+    data = journal(request)
+    if data is None:
+        return Response({"code": "invalid_date"}, status=400)
+    entries, opening, start, end = data
+    income = sum(e.amount for e in entries if e.direction == "in")
+    spent = sum(e.amount for e in entries if e.direction == "out")
+    return Response({
+        "from": start, "to": end, "opening": opening, "income": income, "spent": spent,
+        "closing": opening + income - spent,
+        "entries": [{"occurred_on": e.occurred_on, "direction": e.direction, "amount": e.amount,
+                     "category": e.category, "label": e.label or (e.member.full_name if e.member else "")}
+                    for e in entries],
+    })
+
+
 @api_view(["GET"])
 @permission_classes([needs("cash.read")])
 def cash_pdf(request):
     """Cash journal of a period (this year by default) with opening and closing balance."""
-    today = services.today()
-    try:
-        start, end = parse_day(request.query_params.get("from"), date(today.year, 1, 1)), parse_day(request.query_params.get("to"), today)
-    except ValueError:
+    data = journal(request)
+    if data is None:
         return Response({"code": "invalid_date"}, status=400)
-    if start > end:
-        return Response({"code": "invalid_date"}, status=400)
-    before = CashEntry.objects.filter(occurred_on__lt=start).aggregate(
-        income=Sum("amount", filter=Q(direction="in")), spent=Sum("amount", filter=Q(direction="out")))
-    opening = (before["income"] or 0) - (before["spent"] or 0)
-    entries = list(CashEntry.objects.filter(occurred_on__range=(start, end)).select_related("member").order_by("occurred_on", "created_at"))
-    return pdf_file(request, "cash.pdf", pdf.cash_report(entries, opening, start, end, language(request), today))
+    return pdf_file(request, "cash.pdf", pdf.cash_report(*data, language(request), services.today()))
 
 
 def sheet_for(request, member):
