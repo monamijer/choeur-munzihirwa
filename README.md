@@ -1,5 +1,7 @@
 # Choeur Mgr Christophe Munzihirwa
 
+Contributing? Start with [docs/handoff.md](docs/handoff.md).
+
 ## Local
     cd api && pip install -r requirements-dev.txt && DJANGO_DEBUG=1 python manage.py runserver
     cd web && npm ci && npm run dev
