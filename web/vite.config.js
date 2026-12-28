@@ -13,7 +13,7 @@ const listFiles = (dir) => readdirSync(dir).flatMap((name) => {
 // Single source of truth for the backend address.
 const API_ORIGIN = "https://munzihirwa.pythonanywhere.com";
 
-const CSP = `default-src 'self'; img-src 'self' data:; connect-src 'self' ${API_ORIGIN} http://127.0.0.1:8000; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'self'`;
+const CSP = `default-src 'self'; img-src 'self' data: https://i.ytimg.com; connect-src 'self' ${API_ORIGIN} http://127.0.0.1:8000; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'self'`;
 
 function appShell() {
   return {

@@ -137,7 +137,7 @@ export function carousel() {
   }
   draw();
   if (session.get()) {
-    api("history?carousel=1").then((response) => {
+    api("history?carousel=1", undefined, "GET", { quiet: true }).then((response) => {
       if (!response.ok) return;
       items = response.data.map(({ title, photo }) => ({ title, photo }));
       try {

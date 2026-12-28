@@ -1,7 +1,7 @@
 import { api, download } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
-import { avatar, button, el, errorText, show, tab } from "./auth.js";
+import { button, el, errorText, show, tab } from "./auth.js";
 
 // A second download of the same file name is asked for explicitly.
 export function downloadButton(path, name, label = t.downloadExcel) {
@@ -44,26 +44,37 @@ export async function showPresenceList() {
   const back = button(t.back, showAttendance, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const { rehearsals, members } = response.data;
+  const STATES = ["present", "late", "absent", "excused"];
   show(
     el("h2", { textContent: t.presenceList }),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
     el(
-      "ul",
-      {},
-      ...members.map((m) =>
+      "table",
+      { className: "list-table" },
+      el(
+        "thead",
+        {},
         el(
-          "li",
+          "tr",
           {},
-          avatar(m.full_name),
-          el(
-            "span",
-            {},
-            el("strong", { textContent: m.full_name }),
-            el("small", {
-              textContent: `${t.mark_present} ${m.present} · ${t.mark_late} ${m.late} · ${t.mark_absent} ${m.absent} · ${t.mark_excused} ${m.excused}`,
-            }),
+          el("th", { scope: "col", textContent: t.full_name }),
+          ...STATES.map((state) =>
+            el("th", { scope: "col", className: state }, el("abbr", { title: t[`mark_${state}`], textContent: t[`markShort_${state}`] })),
           ),
-          el("strong", { textContent: m.rate === null ? "—" : `${m.rate} %` }),
+          el("th", { scope: "col", textContent: "%" }),
+        ),
+      ),
+      el(
+        "tbody",
+        {},
+        ...members.map((m) =>
+          el(
+            "tr",
+            {},
+            el("th", { scope: "row", textContent: m.full_name }),
+            ...STATES.map((state) => el("td", { textContent: m[state] })),
+            el("td", { className: "rate", textContent: m.rate === null ? "—" : `${m.rate} %` }),
+          ),
         ),
       ),
     ),

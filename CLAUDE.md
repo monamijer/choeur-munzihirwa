@@ -18,6 +18,9 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - Colors come from tokens; define a token before using it.
 - One style block per screen: edit it, do not stack a new version on top.
 - Check 360 px and desktop, light and dark.
+- Lists of people are tables (one line per person, sticky head), never one card per person.
+- Offline: `api()` keeps a copy of every GET. Start a screen with `tab(...)`; pass `{ quiet: true }` for background calls; never write a "no connection" text. A page without a copy shows the ring until the network returns.
+- No zoom for now (owner decision, see handoff): do not add elements that rely on pinch zoom.
 
 ## Order of a change
 model → migration → service and tests → API and permission tests → interface → offline → translation → review → commit.

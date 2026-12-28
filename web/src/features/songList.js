@@ -4,16 +4,48 @@ import { button, el } from "./auth.js";
 
 export const SEASONS = ["any", "advent", "christmas", "lent", "easter", "ordinary"];
 
+function videoId(link) {
+  try {
+    return new URL(link).searchParams.get("v");
+  } catch {
+    return null;
+  }
+}
+
+// The picture comes from YouTube while online; a plain panel with the play mark stands in until then
+function thumbnail(song) {
+  const frame = el("span", { className: "thumb" }, el("i", { ariaHidden: "true" }));
+  const id = song.video_url && videoId(song.video_url);
+  if (id) {
+    const picture = el("img", {
+      src: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`,
+      alt: "",
+      loading: "lazy",
+      referrerPolicy: "no-referrer",
+    });
+    picture.onerror = () => picture.remove();
+    frame.prepend(picture);
+  }
+  return frame;
+}
+
+// A card as on YouTube: the picture across the full width, then the title and a short description
 function songRow(song, open) {
-  const row = button("", () => open(song), "row song");
-  const glyph = el("span", { className: song.video_url ? "glyph video" : "glyph", ariaHidden: "true" });
-  glyph.textContent = song.video_url ? "▶" : "♪";
-  const detail = [t[`part_${song.mass_part}`], song.video_url && t.hasVideo].filter(Boolean).join(", ");
-  row.append(
-    glyph,
-    el("span", { className: "what" }, el("strong", { textContent: song.title }), el("small", { textContent: detail })),
+  const detail = [t[`part_${song.mass_part}`], song.season && song.season !== "any" && t[`season_${song.season}`]]
+    .filter(Boolean)
+    .join(" · ");
+  return el(
+    "button",
+    { type: "button", className: "video-card", onclick: () => open(song) },
+    thumbnail(song),
+    el(
+      "span",
+      { className: "what" },
+      el("strong", { textContent: song.title }),
+      el("small", { textContent: detail }),
+      ...(song.lyrics ? [el("span", { className: "blurb", textContent: song.lyrics.replace(/\s+/g, " ") })] : []),
+    ),
   );
-  return row;
 }
 
 // Season chips open on today's season; songs for every season always show.
@@ -31,7 +63,7 @@ export function songList(songs, open) {
     );
     results.replaceChildren(
       found.length
-        ? el("div", { className: "group" }, ...found.map((song) => songRow(song, open)))
+        ? el("div", { className: "videos" }, ...found.map((song) => songRow(song, open)))
         : el("p", { textContent: t.noSong }),
     );
   }
@@ -57,11 +89,8 @@ export function songList(songs, open) {
 export function player(link, title) {
   const id = new URL(link).searchParams.get("v");
   const stage = el("div", { className: "player" });
-  const play = button(t.watch, () => {
-    if (!navigator.onLine) {
-      play.textContent = t.offline;
-      return;
-    }
+
+  function launch() {
     stage.replaceChildren(
       el("iframe", {
         src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1`,
@@ -70,6 +99,16 @@ export function player(link, title) {
         referrerPolicy: "strict-origin-when-cross-origin",
       }),
     );
+  }
+
+  const play = button(t.watch, () => {
+    if (navigator.onLine) {
+      launch();
+      return;
+    }
+    // Like a story waiting for the network: the ring turns and the video starts by itself
+    stage.replaceChildren(el("span", { className: "ring" }));
+    addEventListener("online", launch, { once: true });
   });
   stage.append(play);
   const outside = el("a", { href: link, target: "_blank", rel: "noopener noreferrer", textContent: t.openYoutube });

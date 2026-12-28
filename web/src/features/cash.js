@@ -192,13 +192,13 @@ export function duesLine() {
   line.hidden = true;
   const waiting = button("", showCash, "row");
   waiting.hidden = true;
-  api("me/dues").then(({ ok, data }) => {
+  api("me/dues", undefined, "GET", { quiet: true }).then(({ ok, data }) => {
     if (!ok) return;
     line.textContent = `${t.myDues} : ${status(data)}`;
     line.hidden = false;
   });
   async function showWaiting() {
-    const { ok, data } = await api("cash/requests");
+    const { ok, data } = await api("cash/requests", undefined, "GET", { quiet: true });
     if (!ok || !data.waiting) return;
     waiting.textContent = `${data.waiting} ${t.waitingPayments}`;
     waiting.hidden = false;

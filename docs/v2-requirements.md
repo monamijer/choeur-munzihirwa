@@ -45,6 +45,14 @@ Ticked means built and merged or pending review, not tested on real phones.
 ## Batch G: delivery
 - [ ] PDF user guide with screenshots, once the batches above are done.
 
+## Batch H: feel of the app (28 December evening)
+- [x] Me screen simple, like a messaging app.
+- [x] No connection banner: visited pages open from a saved copy (cash included); the rest shows a turning ring.
+- [x] Songs as full-width video cards with picture and description.
+- [x] Presence list and roll call as tables, one line per person, date fixed while scrolling.
+- [x] No pinch or keyboard zoom for now.
+- [ ] Bulk alb ceremony by the Administrator or the President role (see handoff, next task 0).
+
 ## Later (note for future contributors)
 - Writing directly inside the app.
 - Templates for recommendation letters and other requests.
