@@ -1,4 +1,3 @@
-import { saved } from "./savedSongs.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
 import { api, leaveScreen, session } from "../core/api.js";
@@ -219,13 +218,21 @@ function entry(name, title, hint, action) {
 // Plain groups of rows, as in a messaging app's settings: no titles, no figures
 const section = (...items) => el("section", { className: "me-list" }, ...items);
 
+// "About" is the last group of Settings: open the screen there, not at the top.
+function showAbout() {
+  showSettings();
+  document.querySelector("#view .app-credits").previousElementSibling.scrollIntoView();
+}
+
 export function showMe() {
   tab("me");
   const { user } = session.get();
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
   const picture = el("div", { className: "me-picture" }, avatar(user.full_name));
-  const logoutButton = el("button", { type: "button", className: "me-logout", textContent: t.logout });
-  logoutButton.onclick = () => logout(logoutButton);
+  // The whole row signs out; only its label changes when a second tap is asked for.
+  const logoutLabel = el("span", { textContent: t.logout });
+  const logoutButton = el("button", { type: "button", className: "me-logout", onclick: () => logout(logoutLabel) },
+    icon("exit"), logoutLabel);
 
   show(el("div", { className: "me-page" },
     el("section", { className: "me-hero" },
@@ -241,8 +248,8 @@ export function showMe() {
       entry("book", t.choirHistory, t.hintHistory, showHistory)),
     section(
       entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
-      entry("info", t.about, t.hintAbout, showSettings)),
-    el("div", { className: "me-exit" }, icon("exit"), logoutButton)));
+      entry("info", t.about, t.hintAbout, showAbout)),
+    logoutButton));
   scrollTo(0, 0);
 
   // The photo may not arrive without a network: the initials then stay
