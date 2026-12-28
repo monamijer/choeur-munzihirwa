@@ -7,7 +7,7 @@ import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary, songCard } from "./songs.js";
 import { showMembers } from "./members.js";
 import { showHistory } from "./history.js";
-import { showChoir, showLogins, showProfile, voiceSelect } from "./profile.js";
+import { showChoir, showProfile, voiceSelect } from "./profile.js";
 import { season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
@@ -194,8 +194,7 @@ export function showMe() {
     button(t.myProfile, showProfile, "row"),
     button(t.myDues, showDues, "row"),
     button(t.choirDirectory, showChoir, "row"),
-    button(t.choirHistory, showHistory, "row"),
-    button(t.loginHistory, showLogins, "row"));
+    button(t.choirHistory, showHistory, "row"));
   show(el("div", { className: "split-page" }, banner, side, links));
 }
 

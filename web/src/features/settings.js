@@ -3,6 +3,8 @@ import t from "../core/i18n.js";
 import { setTheme, themeChoice } from "../ui/theme.js";
 import { backupLabel, showBackup } from "./backup.js";
 import { showPrivacy, youtubeLinks } from "./privacy.js";
+import { showLicense } from "./license.js";
+import { showLogins } from "./profile.js";
 import { button, el, languagePicker, show, showTotpSetup, tab } from "./auth.js";
 
 function group(title, ...content) {
@@ -27,6 +29,7 @@ export function showSettings() {
   const { user } = session.get();
   const install = document.querySelector("#install");
   const account = [
+    button(t.loginHistory, () => showLogins(showSettings), "row"),
     user.permissions?.includes("backup") && button(backupLabel(), () => showBackup(showSettings), "row"),
     user.totp_setup && button(t.protect, showTotpSetup, "row"),
     !install.hidden && button(t.install, () => install.click(), "row"),
@@ -41,12 +44,12 @@ export function showSettings() {
       el("p", { textContent: t.aboutText }),
       el("p", { textContent: t.privacyText }),
       button(t.privacyTitle, () => showPrivacy(showSettings), "row"),
+      button(t.licenseTitle, () => showLicense(showSettings), "row"),
       youtubeLinks(),
-      el("p", {}, el("a", { href: "https://github.com/monamijer", textContent: t.developedBy, target: "_blank", rel: "noopener noreferrer" })),
-      el("p", {}, el("a", { href: "https://github.com/monamijer/choeur-munzihirwa", textContent: t.sourceCode, target: "_blank", rel: "noopener noreferrer" })),
-      el("small", { textContent: t.fontCredits }),
-      el("small", { textContent: `${t.version} ${__APP_VERSION__}` }),
     ),
+    el("footer", { className: "app-credits" },
+      el("span", { textContent: `${t.version} ${__APP_VERSION__} \u00B7 ` }),
+      el("a", { href: "https://github.com/monamijer", textContent: t.developedBy, target: "_blank", rel: "noopener noreferrer" })),
   );
   scrollTo(0, 0);
 }

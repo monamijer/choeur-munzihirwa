@@ -225,36 +225,32 @@ function showEditor(profile) {
   );
 }
 
-export async function showLogins() {
+/** A compact log, newest first. `goBack` returns to the screen that opened it. */
+export async function showLogins(goBack) {
   tab("me");
+  const link = button(t.back, goBack, "link");
   const response = await api("me/logins");
-  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back());
-  function when(at) {
-    return new Date(at).toLocaleString(language, { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" });
-  }
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
+  const when = (at) => new Date(at).toLocaleString(language, {
+    timeZone: ZONE, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const rows = response.data.map((entry) =>
+    el("tr", { className: ["ok", "logout"].includes(entry.result) ? "" : "failed" },
+      el("td", {}, el("time", { dateTime: entry.at, textContent: when(entry.at) })),
+      el("td", { textContent: t[`login_${entry.result}`] ?? entry.result })));
 
-  page(
-    banner(t.loginHistory),
-    response.data.length
-      ? el(
-          "ul",
-          { className: "full cards" },
-          ...response.data.map((e) =>
-            el(
-              "li",
-              {},
-              el(
-                "span",
-                {},
-                el("strong", { textContent: t[`login_${e.result}`] ?? e.result }),
-                el("small", { textContent: when(e.at) }),
-              ),
-            ),
-          ),
-        )
-      : el("p", { className: "full", textContent: t.noLogins }),
-    back(),
+  show(
+    el("section", { className: "log" },
+      el("h2", { textContent: t.loginHistory }),
+      rows.length
+        ? el("table", {},
+          el("caption", { textContent: `${t.loginEntries} : ${rows.length}` }),
+          el("thead", {}, el("tr", {}, el("th", { textContent: t.loginWhen }), el("th", { textContent: t.loginResult }))),
+          el("tbody", {}, ...rows))
+        : el("p", { textContent: t.noLogins })),
+    link,
   );
+  scrollTo(0, 0);
 }
 
 export async function showChoir() {

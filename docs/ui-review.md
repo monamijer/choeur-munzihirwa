@@ -154,3 +154,7 @@ Done: directory and login history use a banner and a card grid; the profile show
 
 ## Choir history
 Done: a banner and two card lists (alb ceremonies, presidents) reached from Me. The administrator alone sees "Add a term" and "End the term", both plain forms with one primary action. The profile shows the alb date read-only with its audience selector; the staff member form has the date field. Checked at phone size; desktop and dark theme not re-checked.
+
+## Settings and sign-in history
+Done: the sign-in history moved from Me to Settings and is a compact table; the licence opens in its own
+screen; the developer credit is a small footer line.

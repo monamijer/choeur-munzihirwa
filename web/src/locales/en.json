@@ -1,4 +1,9 @@
 {
+  "licenseTitle": "License",
+  "licenseSummary": "This app is free software under the GNU AGPL version 3. You may use, study, change and share it. A modified version, even when run online, must stay free. It comes without warranty. © 2026 Monami Jérôme.",
+  "loginEntries": "Entries",
+  "loginWhen": "Date and time",
+  "loginResult": "Result",
   "sourceCode": "Free software (AGPL-3.0): source code",
   "accept": "I agree",
   "savedVideo": "Saved video",
