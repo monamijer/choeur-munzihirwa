@@ -2,6 +2,7 @@ import { session } from "../core/api.js";
 import t from "../core/i18n.js";
 import { setTheme, themeChoice } from "../ui/theme.js";
 import { backupLabel, showBackup } from "./backup.js";
+import { showPrivacy, youtubeLinks } from "./privacy.js";
 import { button, el, languagePicker, show, showTotpSetup, tab } from "./auth.js";
 
 function group(title, ...content) {
@@ -39,6 +40,8 @@ export function showSettings() {
       t.about,
       el("p", { textContent: t.aboutText }),
       el("p", { textContent: t.privacyText }),
+      button(t.privacyTitle, () => showPrivacy(showSettings), "row"),
+      youtubeLinks(),
       el("small", { textContent: `${t.version} ${__APP_VERSION__}` }),
     ),
   );
