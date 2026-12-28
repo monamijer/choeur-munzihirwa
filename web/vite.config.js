@@ -33,4 +33,4 @@ function appShell() {
   };
 }
 
-export default defineConfig({ base: "./", build: { assetsInlineLimit: 0 }, server: { proxy: { "/api": "http://127.0.0.1:8000" } }, define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN), __APP_VERSION__: JSON.stringify(version) }, plugins: [appShell()] });
+export default defineConfig({ base: "./", build: { assetsInlineLimit: 0 }, server: { proxy: { "/api": "http://127.0.0.1:8000" }, fs: { allow: [".", "../LICENSE"] } }, define: { __API_ORIGIN__: JSON.stringify(API_ORIGIN), __APP_VERSION__: JSON.stringify(version) }, plugins: [appShell()] });

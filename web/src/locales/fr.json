@@ -1,4 +1,9 @@
 {
+  "licenseTitle": "Licence",
+  "licenseSummary": "Cette application est un logiciel libre sous licence GNU AGPL version 3. Vous pouvez l’utiliser, l’étudier, la modifier et la partager. Toute version modifiée, même mise en ligne, doit rester libre. Elle est fournie sans garantie. Le texte officiel est en anglais. © 2026 Monami Jérôme.",
+  "loginEntries": "Entrées",
+  "loginWhen": "Date et heure",
+  "loginResult": "Résultat",
   "sourceCode": "Logiciel libre (AGPL-3.0) : code source",
   "accept": "J’accepte",
   "savedVideo": "Vidéo enregistrée",

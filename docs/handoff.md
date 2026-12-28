@@ -12,7 +12,7 @@ the redesign; the next release is `v1.1.0`, after birthdays, song search and a t
 | Songs | Banner, season filters, search, card grid; YouTube links added by the choir |
 | Attendance | Banner, rehearsal cards, two-column roll call, presence list without Excel download |
 | Cash | Treasurer and member screens in the shared layout |
-| Me | Identity banner and cards; wide profile, directory, login history and choir history (alb ceremonies, presidents) |
+| Me | Identity banner and cards; wide profile, directory and choir history (alb ceremonies, presidents) |
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
@@ -77,7 +77,7 @@ Safari or Firefox.
   The owner must review its text, and a native speaker the Swahili.
 - Approved channels keep only their identifier. Human review needed: migration `songs/0004`.
 - Still open: "Add to repertoire" copies the YouTube title into the choir's library, where it stays.
-- Licence: AGPL-3.0-only (owner decision), linked from Settings > About.
+- Licence: AGPL-3.0-only (owner decision), readable in Settings > About. Sign-in history is in Settings.
 
 ## Settings and profile photo (version 1.1.0)
 The three-dot menu holds Settings (theme, language, backup, second factor, install, about, version).
