@@ -1,6 +1,7 @@
 import { api, session } from "../core/api.js";
 import t from "../core/i18n.js";
 import { player } from "./songList.js";
+import { showPrivacy, youtubeLinks } from "./privacy.js";
 import { showSongs } from "./songs.js";
 import { button, el, errorText, show, tab } from "./auth.js";
 
@@ -130,6 +131,9 @@ export function showOnlineSongs() {
   show(
     el("h2", { textContent: t.searchOnline }),
     search,
+    el("p", { className: "legal-links", textContent: t.youtubeConsent }),
+    button(t.privacyTitle, () => showPrivacy(showOnlineSongs), "link"),
+    youtubeLinks(),
     message,
     found,
     el("h3", { textContent: t.mySongs }),
