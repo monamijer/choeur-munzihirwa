@@ -1,7 +1,7 @@
 import { saved } from "./savedSongs.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
-import { api, session } from "../core/api.js";
+import { api, leaveScreen, session } from "../core/api.js";
 import { showSettings } from "./settings.js";
 import { birthdays } from "./birthdays.js";
 import t, { LANGUAGES, language, setLanguage } from "../core/i18n.js";
@@ -37,7 +37,7 @@ export function field(name, props) {
 const pinProps = { type: "password", inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, required: true };
 
 export function errorText({ status, data }) {
-  if (status === 0) return t.offline;
+  if (status === 0) return t.tryAgain;
   if (status === 429) return t.throttled;
   if (data?.code === "no_member") return t.error_no_member;
   const first = Object.values(data ?? {})[0];
@@ -125,6 +125,9 @@ function showRegister() {
 // Five tabs at most: everyone sees Home, Songs, Cash and Me,
 // and Attendance appears only for the roles that take it
 export function tab(active) {
+  // The old screen goes away at once; the ring shows while the new one loads
+  leaveScreen();
+  view().replaceChildren();
   const { permissions = [] } = session.get().user;
   const attendance = permissions.includes("attendance.read") ? { attendance: showAttendance } : {};
   const cash = permissions.includes("cash.read") || permissions.includes("cash.write") ? showCash : showDues;
@@ -213,55 +216,37 @@ function entry(name, title, hint, action) {
   return item;
 }
 
-function stat(name, value, label) {
-  return el("div", { className: "me-stat" }, icon(name), el("span", {}, value, el("small", { textContent: label })));
-}
-
-const section = (title, ...items) =>
-  el("section", { className: "me-section" }, el("h3", { textContent: title }), el("div", { className: "me-list" }, ...items));
+// Plain groups of rows, as in a messaging app's settings: no titles, no figures
+const section = (...items) => el("section", { className: "me-list" }, ...items);
 
 export function showMe() {
   tab("me");
   const { user } = session.get();
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
   const picture = el("div", { className: "me-picture" }, avatar(user.full_name));
-  const dues = el("strong", { textContent: "\u2026" });
   const logoutButton = el("button", { type: "button", className: "me-logout", textContent: t.logout });
   logoutButton.onclick = () => logout(logoutButton);
 
-  const hero = el("section", { className: "me-hero" },
-    picture,
-    el("div", {},
-      el("h2", { textContent: t.helloName.replace("{name}", user.full_name) }),
-      el("p", { textContent: t.motto }),
-      el("small", { textContent: `${roles} \u00B7 ${user.username}` })),
-    el("div", { className: "me-stats" },
-      stat("money", dues, t.statDues),
-      stat("heart", el("strong", { textContent: String(saved().length) }), t.statSaved)));
-
   show(el("div", { className: "me-page" },
-    hero,
-    el("section", { className: "me-section" }, el("h3", { textContent: t.quickAccess }),
-      el("div", { className: "me-quick" },
-        entry("money", t.myDues, t.hintDues, showDues),
-        entry("heart", t.mySongs, t.hintSaved, showOnlineSongs))),
-    section(t.sectionAccount,
+    el("section", { className: "me-hero" },
+      picture,
+      el("div", {}, el("h2", { textContent: user.full_name }), el("small", { textContent: roles }))),
+    section(
       entry("person", t.myProfile, t.hintProfile, showProfile),
+      entry("money", t.myDues, t.hintDues, showDues),
+      entry("heart", t.mySongs, t.hintSaved, showOnlineSongs),
       entry("gear", t.settings, t.hintSettings, showSettings)),
-    section(t.sectionChoir,
+    section(
       entry("people", t.choirDirectory, t.hintDirectory, showChoir),
       entry("book", t.choirHistory, t.hintHistory, showHistory)),
-    section(t.sectionSupport,
+    section(
       entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
       entry("info", t.about, t.hintAbout, showSettings)),
     el("div", { className: "me-exit" }, icon("exit"), logoutButton)));
   scrollTo(0, 0);
 
-  // Both may fail offline: the initials and the dash then stay.
-  api("me/dues").then(({ ok, data }) => {
-    dues.textContent = !ok ? "\u2014" : data.late_months ? `${data.late_months} ${t.months}` : t.upToDate;
-  });
-  api("me/profile").then(({ ok, data }) => {
+  // The photo may not arrive without a network: the initials then stay
+  api("me/profile", undefined, "GET", { quiet: true }).then(({ ok, data }) => {
     if (ok && data.photo) picture.replaceChildren(el("img", { src: data.photo, alt: "" }));
   });
 }

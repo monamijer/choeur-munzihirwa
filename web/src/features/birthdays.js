@@ -19,7 +19,7 @@ function daysUntil(iso) {
 // Birthdays of the coming week, hidden when there are none. Not stored: they concern minors.
 export function birthdays() {
   const box = el("section", { className: "home-birthdays", hidden: true });
-  api("choir").then(({ ok, data }) => {
+  api("choir", undefined, "GET", { quiet: true }).then(({ ok, data }) => {
     const soon = ok ? data.filter((member) => member.birth_date && daysUntil(member.birth_date) <= 7) : [];
     if (!soon.length) {
       return;

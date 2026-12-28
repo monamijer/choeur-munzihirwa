@@ -2,20 +2,26 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 28 December 2026. Pull requests up to #22 are merged. Tag `v1.0.0` exists but predates
+**Last updated:** 28 December 2026 (evening). Pull requests up to #26 are merged; the "feel" pass below is open. Tag `v1.0.0` exists but predates
 the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
 | Area | State |
 |---|---|
 | Home | Split hero with drawn lancets, liturgy, next activity, song of the day, announcements (local archive), dues |
-| Songs | Banner, season filters, search, card grid; YouTube links added by the choir |
-| Attendance | Banner, rehearsal cards, two-column roll call, presence list without Excel download |
+| Songs | Banner, season filters, search; full-width video cards as on YouTube (picture, title, short description) |
+| Attendance | Roll call and presence list are tables: one line per person, date and column letters stay under the app bar |
 | Cash | Treasurer and member screens in the shared layout |
-| Me | Identity banner and cards; wide profile, directory and choir history (alb ceremonies, presidents) |
+| Me | A plain row (picture, name, role) and grouped list rows, as in a messaging app; no figures, no titles |
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
+0. **Bulk alb ceremony (owner request, not built yet).** "Prise d'aube" is the ceremony that welcomes new choristers.
+   The Administrator or a new **President** role (`alb.write`) records one ceremony for many members at once:
+   a date and a checklist (search, select all) of members without an alb date, all or nothing, one `alb.set`
+   log entry per member plus `alb.ceremony`. Needs `President` in `accounts.services.ROLES`, `ROLE_PERMISSIONS`,
+   an endpoint `POST /api/v1/alb`, tests per role, and a screen reached from Choir history.
+   Members have UUID primary keys (send ids as strings). Block the whole ceremony if a member already has another date.
 1. Test on a real Android phone and an iPhone, against the real backend, including an offline roll call.
 
 Then, in any order:
@@ -27,6 +33,24 @@ Then, in any order:
 - Scores that are free of rights (batch F), with a licence check for each source.
 - A choir photo can replace the Home drawing as `web/public/home.jpg`, only with consent from
   everyone pictured (guardians for minors): the repository is public.
+
+## Feel of the app (owner request, 28 December evening)
+- **No connection messages.** The banner "no connection, the app stays usable" is gone. `web/src/core/api.js` now
+  keeps a copy of every successful GET (`copy:<user>:<path>`, cleared at sign-out) and uses it when the network is
+  slow (2.5 s) or missing, so every page already visited opens at once, the cash screen included.
+  A page never visited and without network shows a thin turning ring (`ui/loader.js`, after 300 ms), retries every 3 s
+  and when the phone comes back, and fills in by itself. A write while the phone says it is offline waits for the
+  network with the same ring (it is never sent twice).
+- **Rules for code:** call `tab(...)` first in a screen (it clears the view and marks the old screen as left, so a late
+  answer never repaints it). Background calls (badges, refreshes, the outbox) pass `{ quiet: true }`: no ring, no waiting.
+  Do not show "offline" texts; use `t.tryAgain` only for a failed write.
+- **Songs** are video cards. Pictures load from `i.ytimg.com` when the list opens (CSP `img-src` allows it; the
+  privacy text says so; owner to review). Offline or blocked, a dark panel with a play mark stays.
+- **Attendance** is a table (`.sheet`, `.list-table`). Column letters come from `markShort_*` (fr P R A E, en P L A E,
+  sw Y A H R: native speaker to review). The head is sticky at `top: calc(56px + safe area)`: change it if the app bar height changes.
+- **No zoom for now (owner decision).** Viewport `maximum-scale=1, user-scalable=no`, `touch-action: manipulation`,
+  and `ui/nozoom.js` (Ctrl+wheel, Ctrl +/-/0, iOS gestures). Browser menu zoom cannot be blocked. Blocking zoom hurts
+  readers with low vision (WCAG 1.4.4): revisit before a public release by deleting `nozoom.js`, the CSS note and the viewport limits.
 
 ## Requirements
 Item by item in `v2-requirements.md`.
@@ -50,9 +74,10 @@ Item by item in `v2-requirements.md`.
 4. Push every commit before merging (`gh pr merge` leaves later commits behind).
 
 ## Last verification
-`pytest` 78 passed, `npm test` 5 passed, build succeeded. Batch D was checked in headless Chromium
-(Pixel 7 size) against a local backend as Administrator, Secretary and member. Still no real phone,
-Safari or Firefox.
+`npm test` 5 passed, build succeeded. The feel pass was checked in headless Chromium (360 px) against a local
+backend with 25 members: tables, sticky date, a visited page offline, an unvisited page offline (ring, no text),
+return of the network, zoom blocked. Not checked: YouTube pictures (the host is blocked in the test sandbox),
+real phones, Safari, Firefox, dark theme of the new tables. `pytest` was not rerun: no backend change.
 
 ## Batch D, for the reviewer
 - Human review needed: migration `members/0005` (alb date, `Presidency`), the right `presidents.write` (Administrator only) and

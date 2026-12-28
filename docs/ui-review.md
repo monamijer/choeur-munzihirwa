@@ -165,3 +165,10 @@ sign out inside the screen.
 
 ## Choir history editor and Songs carousel
 Done: story and photo editor in Settings, reading section in Choir history, photo carousel in the Songs banner.
+
+## Feel pass (28 December evening)
+- Me: row with picture, name and role, then three groups of rows. Removed the wine card, the motto, the two figures and the quick access block.
+- Loading: ring only, no text. Checked with the network cut.
+- Songs: card = 16:9 picture, two-line title, part and season, two-line excerpt of the words. One column on phones, auto-fill grid from 40 rem.
+- Attendance: 44 px state columns, names wrap instead of being cut, avatars removed from tables to give names room. Sticky head under the app bar.
+- Still to check: dark theme of the tables, desktop width of the roll call (46 rem), real YouTube pictures.

@@ -32,7 +32,7 @@ export async function refreshSaved() {
   forgetStale();
   const ids = saved().filter((song) => !song.title).map(videoId).slice(0, 50);
   if (!ids.length) return false;
-  const response = await api(`library/videos?ids=${ids.join(",")}`);
+  const response = await api(`library/videos?ids=${ids.join(",")}`, undefined, "GET", { quiet: true });
   if (!response.ok) return false;
   const found = new Map(response.data.map((song) => [videoId(song), song]));
   // A video that was asked for and not returned has been removed from YouTube.

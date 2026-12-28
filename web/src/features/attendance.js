@@ -1,7 +1,7 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
-import { avatar, button, el, field, form, show, tab } from "./auth.js";
+import { button, el, field, form, show, tab } from "./auth.js";
 import { season } from "../ui/liturgy.js";
 
 const KEY = "attendance";
@@ -42,7 +42,7 @@ export async function sync() {
   const sent = load();
   if (unsent()) {
     const body = { rehearsals: Object.values(sent.newRehearsals), marks: Object.values(sent.pending) };
-    const response = await api("attendance/sync", body);
+    const response = await api("attendance/sync", body, "POST", { quiet: true });
     if (!response.ok) {
       return;
     }
@@ -60,7 +60,7 @@ export async function sync() {
     data.problems = response.data.conflicts.length + response.data.locked.length;
     save(data);
   }
-  const response = await api("attendance");
+  const response = await api("attendance", undefined, "GET", { quiet: true });
   if (response.ok) {
     save({ ...load(), ...response.data });
   }
@@ -140,7 +140,7 @@ function showSheet(rehearsal) {
   const keyOf = (member) => `${rehearsal.id}|${member.id}`;
   const summary = el("dl", { className: "summary-counts" });
   const state = el("p", { role: "status" });
-  const list = el("ul", { className: "roll" });
+  const body = el("tbody");
 
   function statusOf(data, member) {
     const saved = data.marks.find((mark) => mark.rehearsal === rehearsal.id && mark.member === member.id);
@@ -158,7 +158,7 @@ function showSheet(rehearsal) {
     );
     const problems = data.problems ? `, ${data.problems} ${t.refused}` : "";
     state.textContent = `${unsent() ? t.savedHere : t.sent}${problems}`;
-    for (const radio of list.querySelectorAll("input")) {
+    for (const radio of body.querySelectorAll("input")) {
       radio.checked = statusOf(data, { id: radio.dataset.member }) === radio.value;
     }
   }
@@ -178,67 +178,76 @@ function showSheet(rehearsal) {
     timer = setTimeout(sync, 1500);
   }
 
+  // One cell per state: the whole cell is the touch target
   function choice(member, status) {
-    const radio = el("input", { type: "radio", name: `mark-${member.id}`, value: status, disabled: !canWrite() });
+    const radio = el("input", {
+      type: "radio",
+      name: `mark-${member.id}`,
+      value: status,
+      disabled: !canWrite(),
+      ariaLabel: `${member.full_name}, ${t[`mark_${status}`]}`,
+    });
     radio.dataset.member = member.id;
     radio.onchange = () => mark([member], status);
-    return el("label", { className: status }, radio, el("span", { textContent: t[`mark_${status}`] }));
+    return el("td", {}, el("label", { className: `mark ${status}` }, radio, el("i", { ariaHidden: "true" })));
   }
 
   function render() {
     const query = search.value.toLowerCase();
     const members = load().members.filter((member) => member.full_name.toLowerCase().includes(query));
-    list.replaceChildren(
-      ...members.map((member) => {
-        const group = el(
-          "div",
-          { className: "segments", role: "radiogroup", ariaLabel: member.full_name },
-          ...STATUSES.map((status) => choice(member, status)),
-        );
-        return el(
-          "li",
+    body.replaceChildren(
+      ...members.map((member) =>
+        el(
+          "tr",
           {},
-          el("div", { className: "who" }, avatar(member.full_name), el("strong", { textContent: member.full_name })),
-          group,
-        );
-      }),
+          el("th", { scope: "row", textContent: member.full_name }),
+          ...STATUSES.map((status) => choice(member, status)),
+        ),
+      ),
     );
     refresh();
   }
 
   const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search, oninput: render });
-  const panel = el("div", { className: "panel", hidden: true }, search, list);
-  if (canWrite()) {
-    panel.prepend(
-      button(
-        t.allPresent,
-        () => {
-          const data = load();
-          mark(
-            data.members.filter((member) => !statusOf(data, member)),
-            "present",
-          );
-        },
-        "row",
-      ),
-    );
-  }
-  const reveal = button(`${t.showMembers} (${load().members.length})`, () => {
-    panel.hidden = false;
-    reveal.hidden = true;
-  });
-
-  show(
+  const columns = STATUSES.map((status) =>
+    el("abbr", { title: t[`mark_${status}`], textContent: t[`markShort_${status}`], className: `col ${status}` }),
+  );
+  const table = el(
+    "table",
+    { className: "sheet-table" },
+    el(
+      "thead",
+      { className: "sr" },
+      el("tr", {}, el("th", { textContent: t.full_name }), ...STATUSES.map((status) => el("th", { textContent: t[`mark_${status}`] }))),
+    ),
+    body,
+  );
+  // The date and the column letters stay under the app bar while the names scroll
+  const head = el(
+    "div",
+    { className: "sheet-head" },
     el("h2", { textContent: format(rehearsal, { weekday: "long", day: "numeric", month: "long" }) }),
     summary,
-    state,
-    reveal,
-    panel,
-    button(t.send, sync, "link"),
-    button(t.back, showAttendance, "link"),
+    el("div", { className: "sheet-columns", ariaHidden: "true" }, el("span"), ...columns),
+  );
+  const allPresent = canWrite()
+    ? [
+        button(
+          t.allPresent,
+          () => {
+            const data = load();
+            mark(data.members.filter((member) => !statusOf(data, member)), "present");
+          },
+          "row",
+        ),
+      ]
+    : [];
+
+  show(
+    el("div", { className: "sheet" }, head, state, ...allPresent, search, table, button(t.send, sync, "link"), button(t.back, showAttendance, "link")),
   );
   document.addEventListener("synced", function onSync() {
-    if (list.isConnected) {
+    if (body.isConnected) {
       refresh();
     } else {
       document.removeEventListener("synced", onSync);
