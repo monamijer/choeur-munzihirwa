@@ -67,3 +67,8 @@ Chromium with mocked data only: no real phone, Safari, Firefox or real backend.
 ## Settings and profile photo (version 1.1.0)
 The three-dot menu holds Settings (theme, language, backup, second factor, install, about, version).
 A new profile photo is previewed, then saved only after confirmation.
+
+## Approved channels
+Choristers only see online results from channels approved in the app by the choir master or an
+administrator ("Approve this channel" under a result). Nobody has to supply a list in advance.
+Human review needed: migration `songs/0003`.

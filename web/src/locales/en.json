@@ -325,5 +325,8 @@
   "version": "Version",
   "aboutText": "App of the Mgr Christophe Munzihirwa Choir, Holy Guardian Angels parish of Namianda, Diocese of Uvira.",
   "privacyText": "Your data serves the life of the choir. Online search and videos use YouTube, which applies its own privacy rules.",
-  "validatePhoto": "Confirm photo"
+  "validatePhoto": "Confirm photo",
+  "trustChannel": "Approve this channel",
+  "untrustChannel": "Withdraw channel approval",
+  "noApprovedResult": "No result on approved channels."
 }

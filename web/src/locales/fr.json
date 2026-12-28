@@ -325,5 +325,8 @@
   "version": "Version",
   "aboutText": "Application du Chœur Mgr Christophe Munzihirwa, paroisse des Saints Anges Gardiens de Namianda, diocèse d’Uvira.",
   "privacyText": "Vos données servent à la vie de la chorale. La recherche en ligne et les vidéos utilisent YouTube, qui applique ses propres règles de confidentialité.",
-  "validatePhoto": "Valider la photo"
+  "validatePhoto": "Valider la photo",
+  "trustChannel": "Approuver cette chaîne",
+  "untrustChannel": "Retirer la chaîne approuvée",
+  "noApprovedResult": "Aucun résultat sur les chaînes approuvées."
 }

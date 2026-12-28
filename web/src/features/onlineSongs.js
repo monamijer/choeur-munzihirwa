@@ -40,6 +40,20 @@ function card(song, changed) {
   );
   const actions = el("div", {}, watch, keep);
   if (session.get().user.permissions.includes("songs.write")) {
+    // Saved songs from before have no channel id, so there is nothing to approve.
+    if (song.channel_id) {
+      const trust = button(song.approved ? t.untrustChannel : t.trustChannel, async () => {
+        const body = { channel_id: song.channel_id, title: song.channel, approved: !song.approved };
+        const response = await api("library/channels", body);
+        if (response.ok) {
+          song.approved = body.approved;
+          changed();
+        } else {
+          trust.textContent = errorText(response);
+        }
+      }, "link");
+      actions.append(trust);
+    }
     const add = button(
       t.addToRepertoire,
       async () => {
@@ -101,7 +115,7 @@ export function showOnlineSongs() {
         const response = await api(`library/search?${query}`);
         results = response.ok ? response.data : [];
         if (response.ok) {
-          message.textContent = results.length ? "" : t.noResult;
+          message.textContent = results.length ? "" : t.noApprovedResult;
         } else {
           message.textContent = errorText(response);
         }

@@ -325,5 +325,8 @@
   "version": "Toleo",
   "aboutText": "Programu ya Kwaya ya Askofu Christophe Munzihirwa, parokia ya Malaika Walinzi ya Namianda, jimbo la Uvira.",
   "privacyText": "Taarifa zako zinatumika kwa ajili ya kwaya. Utafutaji mtandaoni na video hutumia YouTube, yenye kanuni zake za faragha.",
-  "validatePhoto": "Thibitisha picha"
+  "validatePhoto": "Thibitisha picha",
+  "trustChannel": "Idhinisha kituo hiki",
+  "untrustChannel": "Ondoa idhini ya kituo",
+  "noApprovedResult": "Hakuna matokeo kwenye vituo vilivyoidhinishwa."
 }
