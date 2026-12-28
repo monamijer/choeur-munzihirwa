@@ -1,3 +1,6 @@
+import { saved } from "./savedSongs.js";
+import { showOnlineSongs } from "./onlineSongs.js";
+import { showPrivacy } from "./privacy.js";
 import { api, session } from "../core/api.js";
 import { showSettings } from "./settings.js";
 import { birthdays } from "./birthdays.js";
@@ -143,6 +146,7 @@ function menuItems() {
 }
 
 function logout(item) {
+  // The same two-tap rule serves the menu and the profile screen.
   // Unsent attendance is only discarded after a second, explicit tap.
   if (unsent() && item.textContent !== t.confirmLogout) {
     item.textContent = t.confirmLogout;
@@ -183,19 +187,82 @@ export function showHome() {
 
 
 
+// Static markup only: the icons of the profile screen.
+const ICONS = {
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0",
+  money: "M3 6h18v12H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  heart: "M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z",
+  gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  people: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 11a3 3 0 0 0 0-6M17 13a5 5 0 0 1 4 6",
+  book: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+  shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7v.5",
+  exit: "M14 4H5v16h9M10 12h11M17 8l4 4-4 4",
+};
+
+function icon(name) {
+  const box = el("span", { className: "me-icon", ariaHidden: "true" });
+  box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`;
+  return box;
+}
+
+function entry(name, title, hint, action) {
+  const item = el("button", { type: "button", className: "me-entry", onclick: action });
+  item.append(icon(name), el("span", {}, el("strong", { textContent: title }), el("small", { textContent: hint })));
+  return item;
+}
+
+function stat(name, value, label) {
+  return el("div", { className: "me-stat" }, icon(name), el("span", {}, value, el("small", { textContent: label })));
+}
+
+const section = (title, ...items) =>
+  el("section", { className: "me-section" }, el("h3", { textContent: title }), el("div", { className: "me-list" }, ...items));
+
 export function showMe() {
   tab("me");
   const { user } = session.get();
   const roles = (user.roles ?? []).map((role) => t[`role_${role}`]).join(", ") || t.role_member;
-  const banner = el("header", { className: "page-banner me" }, avatar(user.full_name),
-    el("h2", { textContent: user.full_name }), el("p", { textContent: `${roles} \u00B7 ${user.username}` }));
-  const side = el("div", { className: "page-side" });
-  const links = el("div", { className: "group" },
-    button(t.myProfile, showProfile, "row"),
-    button(t.myDues, showDues, "row"),
-    button(t.choirDirectory, showChoir, "row"),
-    button(t.choirHistory, showHistory, "row"));
-  show(el("div", { className: "split-page" }, banner, side, links));
+  const picture = el("div", { className: "me-picture" }, avatar(user.full_name));
+  const dues = el("strong", { textContent: "\u2026" });
+  const logoutButton = el("button", { type: "button", className: "me-logout", textContent: t.logout });
+  logoutButton.onclick = () => logout(logoutButton);
+
+  const hero = el("section", { className: "me-hero" },
+    picture,
+    el("div", {},
+      el("h2", { textContent: t.helloName.replace("{name}", user.full_name) }),
+      el("p", { textContent: t.motto }),
+      el("small", { textContent: `${roles} \u00B7 ${user.username}` })),
+    el("div", { className: "me-stats" },
+      stat("money", dues, t.statDues),
+      stat("heart", el("strong", { textContent: String(saved().length) }), t.statSaved)));
+
+  show(el("div", { className: "me-page" },
+    hero,
+    el("section", { className: "me-section" }, el("h3", { textContent: t.quickAccess }),
+      el("div", { className: "me-quick" },
+        entry("money", t.myDues, t.hintDues, showDues),
+        entry("heart", t.mySongs, t.hintSaved, showOnlineSongs))),
+    section(t.sectionAccount,
+      entry("person", t.myProfile, t.hintProfile, showProfile),
+      entry("gear", t.settings, t.hintSettings, showSettings)),
+    section(t.sectionChoir,
+      entry("people", t.choirDirectory, t.hintDirectory, showChoir),
+      entry("book", t.choirHistory, t.hintHistory, showHistory)),
+    section(t.sectionSupport,
+      entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
+      entry("info", t.about, t.hintAbout, showSettings)),
+    el("div", { className: "me-exit" }, icon("exit"), logoutButton)));
+  scrollTo(0, 0);
+
+  // Both may fail offline: the initials and the dash then stay.
+  api("me/dues").then(({ ok, data }) => {
+    dues.textContent = !ok ? "\u2014" : data.late_months ? `${data.late_months} ${t.months}` : t.upToDate;
+  });
+  api("me/profile").then(({ ok, data }) => {
+    if (ok && data.photo) picture.replaceChildren(el("img", { src: data.photo, alt: "" }));
+  });
 }
 
 async function showPending() {

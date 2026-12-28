@@ -417,3 +417,31 @@ body.signed .back-link { display: none; }
   .log th, .log td { padding: 6px; font-size: .78rem; }
   .log time::before { margin-right: 5px; }
 }
+
+/* Profile: greeting card, quick access, grouped entries, sign out. */
+.me-page { display: grid; gap: 20px; width: min(100%, 44rem); margin-inline: auto; text-align: left; }
+.me-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 20px 16px 16px; border-radius: 28px; color: #F8EFE2; background: linear-gradient(135deg, #6B1A2A, #2A1014); border: 1px solid #C9A24A66; }
+.me-hero h2 { font-size: 1.5rem; overflow-wrap: anywhere; }
+.me-hero h2::after { display: none; }
+.me-hero p { margin: 4px 0; font: italic 1.1rem "EB Garamond", Georgia, serif; color: #E9CF8E; }
+.me-picture > * { display: grid; place-items: center; width: 84px; height: 84px; border: 2px solid #D4AF5A; border-radius: 50%; object-fit: cover; font-size: 1.7rem; }
+.me-stats, .me-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.me-stats { grid-column: 1 / -1; }
+.me-stat, .me-quick .me-entry { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.me-stat strong { display: block; font-size: 1.1rem; }
+.me-stat small, .me-entry small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
+.me-section h3 { margin: 0 0 8px; }
+.me-list { border-radius: 20px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.me-entry { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; text-align: left; background: none; color: var(--text); border-radius: 0; }
+.me-entry > span:nth-child(2) { flex: 1; min-width: 0; }
+.me-entry::after { content: "\203A"; color: var(--gold); font-size: 1.4rem; }
+.me-list .me-entry + .me-entry { border-top: 1px solid var(--line); }
+.me-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #C9A24A2E; color: var(--gold); }
+.me-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.me-exit { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 6px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.me-logout { flex: 1; max-width: 20rem; background: none; color: var(--text); }
+.me-hero small { color: #DCCFD6; }
+.me-hero .me-stat small { color: var(--muted); }
+.me-logout { flex: 0 1 auto; }
+.me-quick .me-entry { padding-inline: 10px; }
+@media (max-width: 30rem) { .me-quick { grid-template-columns: minmax(0, 1fr); } }
