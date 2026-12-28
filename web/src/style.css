@@ -445,3 +445,25 @@ body.signed .back-link { display: none; }
 .me-logout { flex: 0 1 auto; }
 .me-quick .me-entry { padding-inline: 10px; }
 @media (max-width: 30rem) { .me-quick { grid-template-columns: minmax(0, 1fr); } }
+
+/* Choir history and the Songs carousel. */
+.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 12px; }
+.story { text-align: left; }
+article.story { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow-wrap: anywhere; }
+.story img { display: block; width: 100%; max-height: 18rem; object-fit: cover; border-radius: 10px; }
+.story h3 { margin: 8px 0 0; }
+.story p { white-space: pre-line; }
+.story-actions { display: flex; gap: 16px; }
+form textarea { width: 100%; font: inherit; }
+form label.check { display: flex; flex-direction: row; gap: 10px; align-items: start; text-align: left; }
+form label.check input { flex: none; width: 24px; height: 24px; }
+.carousel { position: relative; margin: 16px 0 0; height: 180px; overflow: hidden; border-radius: 16px; border: 1px solid #C9A24A; cursor: pointer; }
+.carousel[hidden] { display: none; }
+.carousel img { width: 100%; height: 100%; object-fit: cover; }
+.carousel figcaption { position: absolute; inset: auto 0 0; padding: 24px 12px 8px; text-align: left; color: #FFF8EC; background: linear-gradient(transparent, #000C); font: 600 1rem "EB Garamond", Georgia, serif; }
+@media (min-width: 52rem) {
+  .page-banner:has(.carousel:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 32px; align-content: center; }
+  .page-banner .carousel { grid-area: 1 / 2 / span 2; margin: 0; height: 220px; }
+}
+form label.photo-button { position: relative; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--gold); border-radius: 24px; cursor: pointer; }
+form textarea { box-sizing: border-box; }

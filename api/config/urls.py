@@ -8,6 +8,7 @@ from attendance import views as attendance
 from backup import views as backup
 from cash import views as cash
 from members import views as members
+from members import history
 from reports import views as reports
 from songs import search
 from songs import views as songs
@@ -34,6 +35,8 @@ urlpatterns = [
     path("api/v1/presidents", members.presidents),
     path("api/v1/presidents/<int:term_id>/end", members.end_president),
     path("api/v1/alb", members.alb_history),
+    path("api/v1/history", history.entries),
+    path("api/v1/history/<int:item_id>", history.entry),
     path("api/v1/me/logins", accounts.my_logins),
     path("api/v1/backup", backup.backup),
     path("api/v1/reports/attendance", reports.attendance_summary),

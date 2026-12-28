@@ -63,3 +63,20 @@ class Presidency(models.Model):
         ordering = ["-started_on"]
         constraints = [models.CheckConstraint(
             condition=models.Q(ended_on__isnull=True) | models.Q(ended_on__gte=models.F("started_on")), name="presidency_dates_in_order")]
+
+
+class HistoryItem(models.Model):
+    """A story or a photo of the choir's history."""
+
+    id = models.BigAutoField(primary_key=True)
+    title = models.CharField(max_length=120)
+    body = models.TextField(blank=True)
+    happened_on = models.DateField(null=True, blank=True)
+    # A re-encoded JPEG without metadata, as a data URL: it travels with the encrypted backup.
+    photo = models.TextField(blank=True)
+    in_carousel = models.BooleanField(default=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [models.F("happened_on").desc(nulls_last=True), "-created_at"]
