@@ -77,7 +77,7 @@ Safari or Firefox.
   The owner must review its text, and a native speaker the Swahili.
 - Approved channels keep only their identifier. Human review needed: migration `songs/0004`.
 - Still open: "Add to repertoire" copies the YouTube title into the choir's library, where it stays.
-- The repository has no licence file yet: the owner has to choose one.
+- Licence: AGPL-3.0-only (owner decision), linked from Settings > About.
 
 ## Settings and profile photo (version 1.1.0)
 The three-dot menu holds Settings (theme, language, backup, second factor, install, about, version).

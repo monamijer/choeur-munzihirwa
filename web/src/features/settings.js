@@ -43,6 +43,7 @@ export function showSettings() {
       button(t.privacyTitle, () => showPrivacy(showSettings), "row"),
       youtubeLinks(),
       el("p", {}, el("a", { href: "https://github.com/monamijer", textContent: t.developedBy, target: "_blank", rel: "noopener noreferrer" })),
+      el("p", {}, el("a", { href: "https://github.com/monamijer/choeur-munzihirwa", textContent: t.sourceCode, target: "_blank", rel: "noopener noreferrer" })),
       el("small", { textContent: t.fontCredits }),
       el("small", { textContent: `${t.version} ${__APP_VERSION__}` }),
     ),
