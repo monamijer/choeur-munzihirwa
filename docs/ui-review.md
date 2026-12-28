@@ -172,3 +172,8 @@ Done: story and photo editor in Settings, reading section in Choir history, phot
 - Songs: card = 16:9 picture, two-line title, part and season, two-line excerpt of the words. One column on phones, auto-fill grid from 40 rem.
 - Attendance: 44 px state columns, names wrap instead of being cut, avatars removed from tables to give names room. Sticky head under the app bar.
 - Still to check: dark theme of the tables, desktop width of the roll call (46 rem), real YouTube pictures.
+
+## Cash dashboard (from the owner's reference picture)
+Done: banner (with a carousel photo when there is one), balance and the month's totals, actions, operations
+table with their status, late payers table, report shortcuts. The member screen uses the same language.
+No backend change: the month totals come from the existing cash report.

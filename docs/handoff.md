@@ -119,3 +119,7 @@ Human review needed: migration `songs/0003`.
 - Up to 8 ticked photos rotate beside the Songs title and are kept on the phone until sign-out.
 - Human review needed: migration `members/0006`, the new right and photos of minors.
 - Assumption to confirm: "names changeable in the app" means the titles of stories and photos.
+
+## Cash dashboard
+Both Cash screens were redesigned (frontend only). The reports panel offers month, year and all, the periods
+that exist. Human review needed: cash register screens. Not checked on a real phone.
