@@ -1,49 +1,107 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { downloadButton } from "./reports.js";
+import { carousel } from "./memory.js";
 import { showCashReport } from "./cashReport.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
 const money = (value) => `${value.toLocaleString(language)} FC`;
-const can = (permission) => session.get().user.permissions.includes(permission);
+const can = (...names) => names.some((name) => session.get().user.permissions.includes(name));
 const status = (s) => (s.late_months ? `${t.late} : ${s.late_months} ${t.months} · ${money(s.late_amount)}` : t.upToDate);
 const today = () => new Date().toLocaleDateString("sv");
 const problem = (response) => show(el("p", { className: "error", textContent: errorText(response) }));
 
-// The same banner as Songs and Attendance, with the figure that matters most.
-const banner = (title, figure) => el("header", { className: "page-banner bronze" },
-  el("h2", { textContent: title }), el("p", { textContent: figure }));
+const shortDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(language);
+
+// Wine banner; a choir photo of the carousel appears beside the title when the administrator added one.
+const banner = (title) => el("header", { className: "cash-banner" },
+  el("span", { className: "cash-note", textContent: "\u266B", ariaHidden: "true" }),
+  el("div", {}, el("h2", { textContent: title }), el("p", { textContent: t.cashMotto })),
+  carousel());
+
+const figure = (kind, mark, label, value) => el("div", { className: `cash-figure ${kind}` },
+  el("span", { className: "cash-mark", textContent: mark, ariaHidden: "true" }),
+  el("span", {}, el("small", { textContent: label }), el("strong", { textContent: value })));
+
+const panel = (title, ...content) => el("section", { className: "cash-panel" }, el("h3", { textContent: title }), ...content);
+
+function table(headings, rows, className = "") {
+  return el("table", { className: `cash-table ${className}` },
+    el("thead", {}, el("tr", {}, ...headings.map((textContent) => el("th", { scope: "col", textContent })))),
+    el("tbody", {}, ...rows));
+}
+
+const RECENT = 8;
+
+function entryRow(entry, index) {
+  const signed = entry.direction === "out" ? -entry.amount : entry.amount;
+  // A cancellation is a negative counter-entry; the line it cancels can no longer be cancelled.
+  const state = entry.amount < 0 ? "reversal" : entry.cancellable ? "valid" : "voided";
+  const category = t[`category_${entry.category}`];
+  return el("tr", { hidden: index >= RECENT },
+    el("td", { className: "date", textContent: shortDay(entry.occurred_on) }),
+    el("td", { className: "what" }, el("span", { textContent: entry.label || category })),
+    el("td", { className: "kind", textContent: category }),
+    el("td", { className: `amount ${signed < 0 ? "out" : "in"}`, textContent: `${signed < 0 ? "\u2212" : "+"}${money(Math.abs(signed))}` }),
+    el("td", { className: "state" }, el("span", { className: `badge-${state}`, textContent: t[`entry_${state}`] }),
+      ...(entry.cancellable && can("cash.write", "cash.approve") ? [button(t.cancel, () => cancel(entry), "link")] : [])));
+}
 
 export async function showCash() {
   tab("cash");
   const response = await api("cash");
   if (!response.ok) return problem(response);
   const { balance, entries, members, default: amount } = response.data;
-  const checks = await api("cash/requests");
+  // The list above is cut at 50 lines: the totals of the month come from the report.
+  const [checks, month] = await Promise.all([
+    api("cash/requests"),
+    api(`reports/cash?from=${today().slice(0, 8)}01&to=${today()}`),
+  ]);
   const late = members.filter((m) => m.late_months);
-  const rows = entries.map((entry) => el("li", {},
-    el("span", {}, el("strong", { textContent: `${entry.direction === "out" ? "−" : "+"} ${money(entry.amount)}` }),
-      el("small", { textContent: `${entry.label || t[`category_${entry.category}`]} · ${entry.occurred_on}` })),
-    ...(entry.cancellable ? [button(t.cancel, () => cancel(entry))] : [])));
-  const side = el("div", { className: "page-side" },
+  const total = (name) => (month.ok ? money(month.data[name]) : "\u2014");
+
+  const rows = entries.map(entryRow);
+  const more = button(t.showMore, () => {
+    for (const row of rows) row.hidden = false;
+    more.remove();
+  }, "link");
+  const waiting = checks.ok && checks.data.waiting
+    ? [panel(`${t.toCheck} (${checks.data.waiting})`,
+      el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow)))]
+    : [];
+
+  show(el("div", { className: "cash-page" },
+    banner(t.cash),
+    el("div", { className: "cash-figures" },
+      figure("balance", "\u25CE", t.balance, money(balance)),
+      figure("in", "\u2191", t.monthIncome, total("income")),
+      figure("out", "\u2193", t.monthSpent, total("spent"))),
     ...(can("cash.write")
-      ? [el("div", { className: "actions" },
-        button(t.receive, () => record(members)),
-        button(t.spend, () => record(members, entries), "secondary"))]
+      ? [el("div", { className: "cash-actions" },
+        button(`+ ${t.receive}`, () => record(members)),
+        button(`\u2212 ${t.spend}`, () => record(members, entries), "secondary"))]
       : []),
-    ...(can("cash.approve") ? [button(`${t.defaultDue} : ${money(amount)}`, () => changeDefault(amount), "row")] : []),
-    button(t.reports, () => showCashReport(), "row"));
-  const main = el("div", { className: "page-main" },
-    ...(checks.ok && checks.data.waiting ? [el("h3", { textContent: `${t.toCheck} (${checks.data.waiting})` }),
-      el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow))] : []),
-    ...(late.length
-      ? [el("h3", { textContent: `${t.latePayers} (${late.length})` }),
-        el("ul", {}, ...late.map((m) => el("li", {},
-          el("span", {}, el("strong", { textContent: m.full_name }), el("small", { textContent: status(m) })))))]
-      : []),
-    el("h3", { textContent: t.history }),
-    el("ul", {}, ...rows));
-  show(el("div", { className: "split-page" }, banner(t.cash, money(balance)), side, main));
+    el("div", { className: "cash-due" },
+      el("span", {}, el("small", { textContent: t.defaultDue }), el("strong", { textContent: money(amount) })),
+      ...(can("cash.approve") ? [button(t.manageDue, () => changeDefault(amount), "link")] : [])),
+    el("div", { className: "cash-main" },
+      ...waiting,
+      panel(t.history,
+        entries.length
+          ? table([t.colDate, t.colLabel, t.colCategory, t.colAmount, t.colState], rows, "entries")
+          : el("p", { textContent: t.noEntry }),
+        ...(entries.length > RECENT ? [more] : []),
+        button(t.seeAll, () => showCashReport("all"), "link")),
+      ...(late.length
+        ? [panel(`${t.latePayers} (${late.length})`, table([t.member, t.colMonths, t.colAmount], late.map((m) =>
+          el("tr", {},
+            el("td", { className: "what" }, el("span", { textContent: m.full_name })),
+            el("td", { textContent: String(m.late_months) }),
+            el("td", { className: "amount out", textContent: money(m.late_amount) })))))]
+        : [])),
+    el("aside", { className: "cash-reports" },
+      el("h3", { textContent: t.reports }),
+      ...["month", "year", "all"].map((period) => button(t[`period_${period}`], () => showCashReport(period), "row")))));
 }
 
 function checkRow(request) {
@@ -140,27 +198,39 @@ export async function showDues() {
   const s = response.data;
   const requests = await api("cash/requests");
   const mine = requests.ok ? requests.data.mine : [];
-  const side = el("div", { className: "page-side" },
-    button(t.declarePayment, showDeclare),
-    downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet));
-  const main = el("div", { className: "page-main" },
-    el("p", { textContent: `${s.year} : ${t.paid} ${money(s.year_paid)} · ${t.remaining} ${money(s.year_due - s.year_paid)}` }),
-    form(t.myMonthly, [field("amount", { type: "number", min: 100, value: s.monthly, required: true })], t.save, async (values) => {
-      const result = await api("me/dues", values);
-      if (!result.ok) return result;
-      showDues();
-    }),
-    el("p", { textContent: t.fromNextMonth }),
-    ...(mine.length ? [el("h3", { textContent: t.myRequests }), el("ul", {}, ...mine.map(requestRow))] : []));
-  show(el("div", { className: "split-page" }, banner(t.myDues, status(s)), side, main));
+  const remaining = Math.max(0, s.year_due - s.year_paid);
+  show(el("div", { className: "cash-page member" },
+    banner(t.myDues),
+    el("div", { className: "cash-figures" },
+      figure(s.late_months ? "out" : "balance", s.late_months ? "!" : "\u2713", t.statDues, status(s)),
+      figure("in", "\u2191", `${t.paid} ${s.year}`, money(s.year_paid)),
+      figure("out", "\u2193", t.remaining, money(remaining))),
+    el("progress", { max: s.year_due || 1, value: Math.min(s.year_paid, s.year_due), ariaLabel: `${t.paid} ${s.year}` }),
+    el("div", { className: "cash-actions" },
+      button(`+ ${t.declarePayment}`, showDeclare),
+      downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet)),
+    el("div", { className: "cash-main" },
+      panel(t.myRequests, mine.length
+        ? table([t.colDate, t.colLabel, t.colAmount, t.colState], mine.map(requestRow), "requests")
+        : el("p", { textContent: t.noRequest }))),
+    el("aside", { className: "cash-panel" },
+      form(t.myMonthly, [field("amount", { type: "number", min: 100, value: s.monthly, required: true })], t.save, async (values) => {
+        const result = await api("me/dues", values);
+        if (!result.ok) return result;
+        showDues();
+      }),
+      el("p", { textContent: t.fromNextMonth }))));
 }
 
 function requestRow(request) {
-  const detail = request.status === "rejected" && request.reject_reason ? ` · ${request.reject_reason}` : "";
+  const reason = request.status === "rejected" && request.reject_reason ? ` \u00B7 ${request.reject_reason}` : "";
   const cancelNow = button(t.cancel, async () => { if ((await api(`cash/requests/${request.id}/cancel`, {})).ok) showDues(); }, "link");
-  return el("li", {}, el("span", {}, el("strong", { textContent: money(request.amount) }),
-    el("small", { textContent: `${t[`status_${request.status}`]} · ${request.treasurer} · ${request.paid_on}${detail}` })),
-  ...(request.status === "pending" ? [cancelNow] : []));
+  return el("tr", {},
+    el("td", { className: "date", textContent: shortDay(request.paid_on) }),
+    el("td", { className: "what" }, el("span", { textContent: `${request.treasurer}${reason}` })),
+    el("td", { className: "amount", textContent: money(request.amount) }),
+    el("td", { className: "state" }, el("span", { className: `badge-${request.status}`, textContent: t[`status_${request.status}`] }),
+      ...(request.status === "pending" ? [cancelNow] : [])));
 }
 
 async function showDeclare() {
