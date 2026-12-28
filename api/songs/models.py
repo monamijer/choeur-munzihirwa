@@ -38,3 +38,10 @@ class Song(models.Model):
 
     class Meta:
         ordering = ["title"]
+
+
+class ApprovedChannel(models.Model):
+    """A YouTube channel the choir trusts: members only see results from these."""
+
+    channel_id = models.CharField(max_length=40, unique=True)
+    title = models.CharField(max_length=120)
