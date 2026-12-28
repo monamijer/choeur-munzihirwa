@@ -56,6 +56,7 @@ urlpatterns = [
     path("api/v1/library", songs.library),
     path("api/v1/library/search", search.search),
     path("api/v1/library/channels", search.channels),
+    path("api/v1/library/videos", search.videos),
     path("api/v1/songs", songs.create),
     path("api/v1/songs/<uuid:song_id>", songs.detail),
     path("api/v1/programme", songs.programme),

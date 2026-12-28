@@ -1,32 +1,36 @@
 import { api, session } from "../core/api.js";
 import t from "../core/i18n.js";
 import { player } from "./songList.js";
+import { refreshSaved, saved, toggle } from "./savedSongs.js";
 import { showPrivacy, youtubeLinks } from "./privacy.js";
 import { showSongs } from "./songs.js";
 import { button, el, errorText, show, tab } from "./auth.js";
 
-// Saved songs stay on this phone, one list per account. Videos themselves are never stored.
-function storageKey() {
-  return `savedSongs:${session.get().user.id}`;
-}
+// One agreement per account and per phone, asked before any YouTube feature.
+const consentKey = () => `youtubeConsent:${session.get().user.id}`;
 
-function saved() {
-  return JSON.parse(localStorage.getItem(storageKey())) ?? [];
-}
-
-function toggle(song) {
-  const list = saved();
-  const rest = list.filter((item) => item.video_url !== song.video_url);
-  localStorage.setItem(storageKey(), JSON.stringify(rest.length === list.length ? [song, ...list] : rest));
+function askConsent() {
+  show(
+    el("h2", { textContent: t.searchOnline }),
+    el("p", { textContent: t.youtubeConsent }),
+    youtubeLinks(),
+    button(t.privacyTitle, () => showPrivacy(showOnlineSongs), "link"),
+    button(t.accept, () => {
+      localStorage.setItem(consentKey(), new Date().toISOString());
+      showOnlineSongs();
+    }),
+    button(t.back, showSongs, "link"),
+  );
 }
 
 function card(song, changed) {
   const stage = el("div");
+  const title = song.title ?? t.savedVideo;
   const isSaved = saved().some((item) => item.video_url === song.video_url);
   const watch = button(
     t.watch,
     () => {
-      stage.replaceChildren(...player(song.video_url, song.title));
+      stage.replaceChildren(...player(song.video_url, title));
       watch.hidden = true;
     },
     "link",
@@ -40,7 +44,7 @@ function card(song, changed) {
     "link",
   );
   const actions = el("div", {}, watch, keep);
-  if (session.get().user.permissions.includes("songs.write")) {
+  if (song.title && session.get().user.permissions.includes("songs.write")) {
     // Saved songs from before have no channel id, so there is nothing to approve.
     if (song.channel_id) {
       const trust = button(song.approved ? t.untrustChannel : t.trustChannel, async () => {
@@ -70,8 +74,8 @@ function card(song, changed) {
   return el(
     "article",
     {},
-    el("strong", { textContent: song.title }),
-    el("small", { textContent: song.channel }),
+    el("strong", { textContent: title }),
+    el("small", { textContent: song.channel ?? "" }),
     stage,
     actions,
   );
@@ -79,6 +83,10 @@ function card(song, changed) {
 
 export function showOnlineSongs() {
   tab("songs");
+  if (!localStorage.getItem(consentKey())) {
+    askConsent();
+    return;
+  }
   let results = [];
   const found = el("div", { className: "summary" });
   const kept = el("div", { className: "summary" });
@@ -131,7 +139,6 @@ export function showOnlineSongs() {
   show(
     el("h2", { textContent: t.searchOnline }),
     search,
-    el("p", { className: "legal-links", textContent: t.youtubeConsent }),
     button(t.privacyTitle, () => showPrivacy(showOnlineSongs), "link"),
     youtubeLinks(),
     message,
@@ -141,4 +148,5 @@ export function showOnlineSongs() {
     button(t.back, showSongs, "link"),
   );
   render();
+  refreshSaved().then((changed) => changed && render());
 }

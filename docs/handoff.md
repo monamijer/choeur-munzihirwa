@@ -2,7 +2,7 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 28 December 2026. Pull requests up to #20 are merged; batch D (alb date and presidents) is open. Tag `v1.0.0` exists but predates
+**Last updated:** 28 December 2026. Pull requests up to #22 are merged. Tag `v1.0.0` exists but predates
 the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
@@ -70,10 +70,14 @@ Safari or Firefox.
 
 ## Online song search
 - Needs `YOUTUBE_API_KEY` in the server environment (YouTube Data API v3). About 100 searches a day
-  for the whole choir: answers are cached 30 days, 10 new searches per person per day.
-- "Saved songs" keeps titles and links on the phone. Videos cannot be played offline: YouTube's
-  terms forbid downloading them.
-- To do before release: a privacy notice mentioning YouTube, as its API terms require.
+  for the whole choir: answers are cached up to 30 days, 10 new searches per person per day.
+- "Saved songs" keeps links on the phone. YouTube titles and channel names are dropped after 29 days and
+  refreshed through `library/videos`. Videos are never stored.
+- An agreement screen precedes the online search; the privacy notice is in Settings > About.
+  The owner must review its text, and a native speaker the Swahili.
+- Approved channels keep only their identifier. Human review needed: migration `songs/0004`.
+- Still open: "Add to repertoire" copies the YouTube title into the choir's library, where it stays.
+- The repository has no licence file yet: the owner has to choose one.
 
 ## Settings and profile photo (version 1.1.0)
 The three-dot menu holds Settings (theme, language, backup, second factor, install, about, version).

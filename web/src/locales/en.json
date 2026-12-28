@@ -1,8 +1,12 @@
 {
+  "accept": "I agree",
+  "savedVideo": "Saved video",
+  "developedBy": "Developed by Monami Jérôme",
+  "fontCredits": "EB Garamond and Source Sans 3 fonts: SIL OFL 1.1 license.",
   "privacyTitle": "Privacy",
   "youtubeTerms": "YouTube Terms of Service",
   "googlePrivacy": "Google Privacy Policy",
-  "youtubeConsent": "By searching, you agree to the YouTube Terms of Service and to our privacy notice.",
+  "youtubeConsent": "By tapping “I agree”, you accept the YouTube Terms of Service and our privacy notice.",
   "privacy_data_title": "What the choir records",
   "privacy_data": "Your account and profile (name, contacts, date and place of birth, sex, parents or guardian, voice, bio, photo), your attendance, your contributions, your sign-ins and the log of actions taken in the app. This data serves the life of the choir. It is hosted by PythonAnywhere.",
   "privacy_audience_title": "Who sees it",
