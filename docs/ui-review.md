@@ -158,3 +158,7 @@ Done: a banner and two card lists (alb ceremonies, presidents) reached from Me. 
 ## Settings and sign-in history
 Done: the sign-in history moved from Me to Settings and is a compact table; the licence opens in its own
 screen; the developer credit is a small footer line.
+
+## Profile tab (second design)
+Done: greeting card with two real figures (contribution status, saved songs), quick access, grouped entries and
+sign out inside the screen.
