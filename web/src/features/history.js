@@ -1,5 +1,6 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
+import { story } from "./memory.js";
 import { button, el, errorText, field, form, show, showMe, tab } from "./auth.js";
 
 function longDate(iso) {
@@ -43,8 +44,8 @@ function term(item, canWrite) {
 // Everyone reads the history; only the administrator edits the list of presidents
 export async function showHistory() {
   tab("me");
-  const [alb, presidents] = await Promise.all([api("alb"), api("presidents")]);
-  const failed = [alb, presidents].find((response) => !response.ok);
+  const [alb, presidents, stories] = await Promise.all([api("alb"), api("presidents"), api("history")]);
+  const failed = [alb, presidents, stories].find((response) => !response.ok);
   if (failed) {
     show(el("p", { className: "error", textContent: errorText(failed) }), back());
     return;
@@ -58,6 +59,10 @@ export async function showHistory() {
       el(
         "div",
         { className: "page-main" },
+        el("h3", { textContent: t.ourStory }),
+        stories.data.length
+          ? el("div", { className: "stories" }, ...stories.data.map((item) => story(item)))
+          : el("p", { textContent: t.noStory }),
         el("h3", { textContent: t.albCeremonies }),
         alb.data.length
           ? el("ul", { className: "cards" }, ...alb.data.map(ceremony))

@@ -162,3 +162,6 @@ screen; the developer credit is a small footer line.
 ## Profile tab (second design)
 Done: greeting card with two real figures (contribution status, saved songs), quick access, grouped entries and
 sign out inside the screen.
+
+## Choir history editor and Songs carousel
+Done: story and photo editor in Settings, reading section in Choir history, photo carousel in the Songs banner.

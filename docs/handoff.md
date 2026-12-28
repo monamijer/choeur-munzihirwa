@@ -87,3 +87,10 @@ A new profile photo is previewed, then saved only after confirmation.
 Choristers only see online results from channels approved in the app by the choir master or an
 administrator ("Approve this channel" under a result). Nobody has to supply a list in advance.
 Human review needed: migration `songs/0003`.
+
+## Choir history and carousel
+- The administrator writes stories and adds photos in Settings (`history.write`); members read them in Choir history.
+- Photos are re-encoded on the phone and stripped again by the server; a consent tick is required.
+- Up to 8 ticked photos rotate beside the Songs title and are kept on the phone until sign-out.
+- Human review needed: migration `members/0006`, the new right and photos of minors.
+- Assumption to confirm: "names changeable in the app" means the titles of stories and photos.

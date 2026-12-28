@@ -5,6 +5,7 @@ import { backupLabel, showBackup } from "./backup.js";
 import { showPrivacy, youtubeLinks } from "./privacy.js";
 import { showLicense } from "./license.js";
 import { showLogins } from "./profile.js";
+import { showMemoryEditor } from "./memory.js";
 import { button, el, languagePicker, show, showTotpSetup, tab } from "./auth.js";
 
 function group(title, ...content) {
@@ -29,6 +30,7 @@ export function showSettings() {
   const { user } = session.get();
   const install = document.querySelector("#install");
   const account = [
+    user.permissions?.includes("history.write") && button(t.manageHistory, () => showMemoryEditor(showSettings), "row"),
     button(t.loginHistory, () => showLogins(showSettings), "row"),
     user.permissions?.includes("backup") && button(backupLabel(), () => showBackup(showSettings), "row"),
     user.totp_setup && button(t.protect, showTotpSetup, "row"),

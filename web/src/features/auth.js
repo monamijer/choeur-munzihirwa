@@ -153,6 +153,7 @@ function logout(item) {
     return true;
   }
   forget();
+  localStorage.removeItem("carousel"); // Photos of members do not stay after signing out.
   // Sign out locally even when offline; the server session then expires on its own.
   api("auth/logout", {}).finally(() => { session.clear(); showLogin(); });
 }
