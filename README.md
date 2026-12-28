@@ -46,3 +46,10 @@ Upload the `.backup` file with the Files tab (never commit it), then:
     DJANGO_DEBUG=1 python manage.py restore_backup ~/choeur-2027-01-01.backup --replace
 
 Press Reload, then delete the uploaded file.
+
+## License
+Copyright (C) 2026 Monami Jérôme.
+
+This program is free software under the GNU Affero General Public License, version 3 only
+(`AGPL-3.0-only`), without any warranty. See [LICENSE](LICENSE). The bundled fonts keep their own
+license (SIL OFL 1.1).

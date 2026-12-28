@@ -5,9 +5,11 @@ import t from "./core/i18n.js";
 import { watchForUpdates } from "./ui/update.js";
 import "./ui/theme.js";
 import { initHeader } from "./ui/header.js";
+import { forgetStale } from "./features/savedSongs.js";
 import "./style.css";
 
 initHeader();
+forgetStale();
 
 for (const element of document.querySelectorAll("[data-i18n]")) {
   element.textContent = t[element.dataset.i18n];
