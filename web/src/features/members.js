@@ -36,10 +36,10 @@ function showMember(user, member) {
   const status = el("select", { name: "status" }, ...["trainee", "active", "suspended", "former"].map((value) =>
     el("option", { value, textContent: t[`status_${value}`], selected: value === (member?.status ?? "active") })));
   const exempt = el("input", { type: "checkbox", name: "is_exempt", checked: member?.is_exempt ?? false });
-  const dates = ["birth_date", "joined_on", "consent_on"];
+  const dates = ["birth_date", "alb_date", "joined_on", "consent_on"];
   show(
     form(member ? member.full_name : t.addMember, [
-      input("full_name"), input("birth_date", "date"), input("phone", "tel"), input("email", "email"),
+      input("full_name"), input("birth_date", "date"), input("alb_date", "date"), input("phone", "tel"), input("email", "email"),
       input("joined_on", "date"), input("guardian_name"), input("guardian_phone", "tel"), input("consent_on", "date"),
       input("account"), el("label", {}, t.status, status), el("label", { className: "check" }, exempt, t.is_exempt),
     ], t.save, async (values) => {

@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.dateparse import parse_date
 from rest_framework import serializers
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import MultiPartParser
@@ -8,8 +9,9 @@ from rest_framework.response import Response
 from accounts.models import AuditLog, User
 
 from .importer import read_rows
+from . import services
 from .linking import ensure_member
-from .models import Member
+from .models import Member, Presidency
 from .profile import own_card, public_card, update_profile
 from .permissions import WRITE, MemberPermission, allowed
 
@@ -23,11 +25,18 @@ class MemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = Member
         exclude = ["user", "photo"]
+        # The voice is confirmed when an account is approved, and what is shown is the member's own choice
+        read_only_fields = ["voice_validated", "public_fields"]
 
     def validate(self, data):
         user = data.get("user")
         if user and Member.objects.filter(user=user).exclude(pk=getattr(self.instance, "pk", None)).exists():
             raise serializers.ValidationError({"account": "already_linked"})
+        born = data.get("birth_date", getattr(self.instance, "birth_date", None))
+        try:
+            services.check_alb_date(data.get("alb_date"), born)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.message_dict)
         return data
 
 
@@ -129,3 +138,47 @@ def choir(request):
     """The choir directory: names, birthdays, and only the fields each person made public."""
     members = Member.objects.exclude(status=Member.Status.FORMER).exclude(user=None)
     return Response([public_card(m) for m in members])
+
+
+def term_card(term):
+    return {"id": term.id, "name": term.name, "started_on": term.started_on, "ended_on": term.ended_on}
+
+
+@api_view(["GET", "POST"])
+def presidents(request):
+    """Everybody reads the list of presidents; only an administrator adds a term."""
+    if request.method == "POST":
+        if "presidents.write" not in allowed(request.user):
+            return Response({"code": "forbidden"}, status=403)
+        started_on = parse_date(str(request.data.get("started_on", "")))
+        ended_on = parse_date(str(request.data.get("ended_on") or "")) if request.data.get("ended_on") else None
+        try:
+            member = Member.objects.filter(pk=request.data["member"]).first() if request.data.get("member") else None
+        except (ValueError, DjangoValidationError):
+            return Response({"code": "not_found"}, status=404)
+        if started_on is None or (request.data.get("ended_on") and ended_on is None):
+            return Response({"code": "invalid_date"}, status=400)
+        try:
+            term = services.add_presidency(request.user, request.data.get("name", ""), started_on, ended_on, member)
+        except services.PresidencyError as error:
+            return Response({"code": error.code}, status=error.status)
+        return Response(term_card(term), status=201)
+    return Response([term_card(term) for term in Presidency.objects.all()])
+
+
+@api_view(["POST"])
+def end_president(request, term_id):
+    if "presidents.write" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    ended_on = parse_date(str(request.data.get("ended_on", "")))
+    if ended_on is None:
+        return Response({"code": "invalid_date"}, status=400)
+    try:
+        return Response(term_card(services.end_presidency(request.user, term_id, ended_on)))
+    except services.PresidencyError as error:
+        return Response({"code": error.code}, status=error.status)
+
+
+@api_view(["GET"])
+def alb_history(request):
+    return Response(services.alb_ceremonies())

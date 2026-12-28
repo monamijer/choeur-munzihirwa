@@ -31,7 +31,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 - [ ] Exportable PDF reports: cash and events. (cash done, events open)
 
 ## Batch D: alb taking (core of choir life)
-- [ ] Each profile shows the date the member took the alb, plus the history of alb takings and of presidents.
+- [x] Each profile shows the date the member took the alb, plus the history of alb takings and of presidents. (staff enter the date; "Histoire du chœur" in Me lists ceremonies and presidents; only the administrator edits presidents)
 
 ## Batch E: administration
 - [ ] Dashboard.

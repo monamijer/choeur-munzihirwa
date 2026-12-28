@@ -10,7 +10,7 @@ from .models import Member
 
 EDITABLE = ["birth_date", "birthplace", "sex", "father_name", "mother_name", "bio", "photo"]
 # Only these can be hidden or shown. The birth date is public for everybody, by rule.
-CHOOSABLE = ["birthplace", "sex", "father_name", "mother_name", "bio", "photo"]
+CHOOSABLE = ["birthplace", "sex", "father_name", "mother_name", "bio", "photo", "alb_date"]
 PHOTO_PREFIX, PHOTO_LIMIT = "data:image/jpeg;base64,", 80_000
 
 
@@ -66,7 +66,7 @@ def public_card(member):
 
 def own_card(member):
     card = {name: getattr(member, name) for name in EDITABLE}
-    card.update(id=str(member.id), full_name=member.full_name, public_fields=member.public_fields,
+    card.update(id=str(member.id), full_name=member.full_name, public_fields=member.public_fields, alb_date=member.alb_date,
                 voice=member.voice, voice_validated=member.voice_validated,
                 needs_sex=not member.sex)
     return card

@@ -2,7 +2,7 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 28 December 2026. Pull requests up to #18 are merged. Tag `v1.0.0` exists but predates
+**Last updated:** 28 December 2026. Pull requests up to #20 are merged; batch D (alb date and presidents) is open. Tag `v1.0.0` exists but predates
 the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
@@ -12,7 +12,7 @@ the redesign; the next release is `v1.1.0`, after birthdays, song search and a t
 | Songs | Banner, season filters, search, card grid; YouTube links added by the choir |
 | Attendance | Banner, rehearsal cards, two-column roll call, presence list without Excel download |
 | Cash | Treasurer and member screens in the shared layout |
-| Me | Identity banner and cards; wide profile, directory and login history |
+| Me | Identity banner and cards; wide profile, directory, login history and choir history (alb ceremonies, presidents) |
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
@@ -50,8 +50,19 @@ Item by item in `v2-requirements.md`.
 4. Push every commit before merging (`gh pr merge` leaves later commits behind).
 
 ## Last verification
-`pytest` 66 passed, `npm test` 5 passed, build succeeded. The interface was checked in headless
-Chromium with mocked data only: no real phone, Safari, Firefox or real backend.
+`pytest` 78 passed, `npm test` 5 passed, build succeeded. Batch D was checked in headless Chromium
+(Pixel 7 size) against a local backend as Administrator, Secretary and member. Still no real phone,
+Safari or Firefox.
+
+## Batch D, for the reviewer
+- Human review needed: migration `members/0005` (alb date, `Presidency`), the right `presidents.write` (Administrator only) and
+  the serializer change that makes `voice_validated` and `public_fields` read-only for staff.
+- The alb date is entered by staff with `members.write` (Administrator, Secretary); a member cannot set it
+  and only chooses who sees it. It must not precede the birth date or lie in the future.
+- Presidents: terms never overlap; a new open term closes the running one the day before. Terms are
+  never deleted. Every change is in the activity log (`presidency.added`, `presidency.closed`).
+- Reading of the requirement to confirm with the owner: one alb date per member, and a history grouped by
+  date (who is named depends on each member's choice). Swahili strings are mine and need a native speaker.
 
 ## Owner priorities (28 December 2026)
 1. Find liturgical songs quickly. 2. Take attendance and get reports at any time.
