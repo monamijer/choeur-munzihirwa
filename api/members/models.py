@@ -34,6 +34,7 @@ class Member(models.Model):
     photo = models.TextField(blank=True)
     voice = models.CharField(max_length=10, choices=VOICE_CHOICES, blank=True)
     voice_validated = models.BooleanField(default=False)
+    alb_date = models.DateField(null=True, blank=True)  # The day the member took the alb; set by staff.
     # Fields the member chose to show to the choir. The birth date is always shown.
     public_fields = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
@@ -47,3 +48,18 @@ class Member(models.Model):
             return False
         today, born = timezone.localdate(), self.birth_date
         return today.year - born.year - ((today.month, today.day) < (born.month, born.day)) < 18
+
+
+class Presidency(models.Model):
+    """One term of a president of the choir. Terms are never deleted: they are the choir's memory."""
+
+    name = models.CharField(max_length=80)
+    member = models.ForeignKey(Member, null=True, blank=True, on_delete=models.PROTECT, related_name="presidencies")
+    started_on = models.DateField()
+    ended_on = models.DateField(null=True, blank=True)  # Empty while the term is running.
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-started_on"]
+        constraints = [models.CheckConstraint(
+            condition=models.Q(ended_on__isnull=True) | models.Q(ended_on__gte=models.F("started_on")), name="presidency_dates_in_order")]

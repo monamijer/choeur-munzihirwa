@@ -7,6 +7,7 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - Code, identifiers, files, comments, commits: English. Interface texts: i18n keys.
 - Backend: Django 5.2 LTS, DRF, one app per domain. Business rules in `services.py`, permissions in `permissions.py`.
 - Frontend: ES modules, no framework; `textContent`, never `innerHTML` with data.
+- Rights come from `ROLE_PERMISSIONS` in `members/permissions.py`. Presidents are written only with `presidents.write` (Administrator); the alb date only with `members.write`; a member never sets either.
 - Money: integers in FC. Dates: UTC in database, displayed in `Africa/Lubumbashi`.
 - No secrets or real data in Git (public repository).
 - Commits: `feat:`, `fix:`, `test:`, `docs:`.

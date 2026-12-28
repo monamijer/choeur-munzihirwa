@@ -151,3 +151,6 @@ Problem: empty on a first visit until Home was opened again. Done: the section r
 
 ## Me sub-screens
 Done: directory and login history use a banner and a card grid; the profile shows the portrait beside the facts. The edit form keeps its single column.
+
+## Choir history
+Done: a banner and two card lists (alb ceremonies, presidents) reached from Me. The administrator alone sees "Add a term" and "End the term", both plain forms with one primary action. The profile shows the alb date read-only with its audience selector; the staff member form has the date field. Checked at phone size; desktop and dark theme not re-checked.
