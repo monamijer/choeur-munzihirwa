@@ -1,3 +1,6 @@
+import { forgetInbox, showHelp, showMessages, showNotifications } from "./inbox.js";
+import { showAbout } from "./about.js";
+import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
 import { api, leaveScreen, session } from "../core/api.js";
@@ -16,7 +19,6 @@ import { hero } from "../ui/hero.js";
 import { verseCard } from "../ui/verse.js";
 import { homeHero } from "../ui/hero.js";
 import { homeAnnouncements } from "./announcements.js";
-import { besidePhotos } from "./memory.js";
 import { setMenu } from "../ui/menu.js";
 import { rememberTab } from "../ui/nav.js";
 
@@ -166,11 +168,15 @@ function menuItems() {
   const { user } = session.get();
   const can = (permission) => user.permissions?.includes(permission);
   return [
-    can("members.read") && [t.members, () => showMembers(user)],
-    user.can_approve && [t.pendingAccounts, showPending],
-    user.can_approve && [t.rolesTitle, showAccounts],
-    [t.settings, showSettings],
-    [t.logout, logout],
+    [t.notifications, showNotifications, "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", "inbox"],
+    [t.messages, showMessages, "M3 6h18v12H3zM3 7l9 7 9-7", "inbox"],
+    can("members.read") && [t.members, () => showMembers(user), ICONS.people, "staff"],
+    user.can_approve && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
+    user.can_approve && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
+    [t.settings, showSettings, ICONS.gear, "app"],
+    [t.help, showHelp, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 2M12 17v.5", "app"],
+    [t.about, () => showAbout(showHome), ICONS.info, "app"],
+    [t.logout, logout, ICONS.exit, "exit"],
   ].filter(Boolean);
 }
 
@@ -182,6 +188,7 @@ function logout(item) {
     return true;
   }
   forget();
+  forgetInbox();
   localStorage.removeItem("carousel"); // Photos of members do not stay after signing out.
   // Sign out locally even when offline; the server session then expires on its own.
   api("auth/logout", {}).finally(() => { session.clear(); showLogin(); });
@@ -192,21 +199,42 @@ export function avatar(name) {
   return el("span", { className: "avatar", textContent: initials, ariaHidden: "true" });
 }
 
+// Static drawings only: the cross of the season and the gathered choir.
+function drawing(className, viewBox, markup) {
+  const box = el("span", { className, ariaHidden: "true" });
+  box.innerHTML = `<svg viewBox="${viewBox}">${markup}</svg>`;
+  return box;
+}
+
+const CROSS = '<path class="wood" d="M44 8h12v24h28v12H56v72H44V44H16V32h28z"/><path class="drape" d="M20 32c18 20 44 20 62 0l4 10C74 54 64 58 62 60c4 22 2 40-4 56-6-18-6-36-6-52-14 2-26-8-36-22z"/>';
+const PEOPLE = [12, 34, 56, 78, 100, 122, 144, 166].map((x, i) =>
+  `<circle cx="${x}" cy="${i % 2 ? 22 : 30}" r="8"/><path d="M${x - 13} 70c0-42 26-42 26 0z"/>`).join("");
+
 export function showHome() {
   tab("home");
   const current = season();
+  const open = (index) => document.querySelectorAll("#tabs button")[index]?.click();
   const page = el("div", { className: "home-page" },
-    besidePhotos(homeHero()),
-    birthdays(),
-    el("section", { className: "home-liturgy" },
-      el("p", { className: "home-liturgy-label", textContent: t.liturgy }),
-      el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
-      verseCard()),
+    homeHero(),
+    el("section", { className: `home-liturgy ${current}` },
+      drawing("home-cross", "0 0 100 120", CROSS),
+      el("div", {},
+        el("h3", { textContent: t.liturgy }),
+        el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
+        el("p", { textContent: t[`season_text_${current}`] }),
+        button(`${t.discover} \u203A`, () => open(1), "secondary"))),
     el("section", { className: "home-activity" },
       el("h3", { textContent: t.homeActivity }),
       summary()),
     songCard(),
     homeAnnouncements(),
+    el("section", { className: "home-choir" },
+      el("h3", { textContent: t.communityTitle }),
+      el("p", { textContent: t.communityMotto }),
+      drawing("home-people", "0 0 178 60", PEOPLE),
+      button(`${t.communityButton} \u203A`, showChoir)),
+    el("section", { className: "home-quote" }, verseCard()),
+    birthdays(),
     el("section", { className: "home-dues" },
       el("h3", { textContent: t.homeDues }),
       duesLine()),
@@ -228,30 +256,25 @@ const ICONS = {
   shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7v.5",
   exit: "M14 4H5v16h9M10 12h11M17 8l4 4-4 4",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
 
-function icon(name) {
+export function icon(name) {
   const box = el("span", { className: "me-icon", ariaHidden: "true" });
   box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`;
   return box;
 }
 
-function entry(name, title, hint, action) {
+export function entry(name, title, hint, action) {
   const item = el("button", { type: "button", className: "me-entry", onclick: action });
-  item.append(icon(name), el("span", {}, el("strong", { textContent: title }), el("small", { textContent: hint })));
+  item.append(icon(name), el("span", {}, el("strong", { textContent: title }), ...(hint ? [el("small", { textContent: hint })] : [])));
   return item;
 }
 
 // Plain groups of rows, as in a messaging app's settings: no titles, no figures
 const section = (title, ...items) => el("section", { className: "card" },
   ...(title ? [el("h3", { textContent: title })] : []), el("div", { className: "me-list" }, ...items));
-
-// "About" is the last group of Settings: open the screen there, not at the top.
-function showAbout() {
-  showSettings();
-  document.querySelector("#view .app-credits").previousElementSibling.scrollIntoView();
-}
 
 export function showMe() {
   tab("me");
@@ -282,7 +305,7 @@ export function showMe() {
       entry("book", t.choirHistory, t.hintHistory, showHistory)),
     section("",
       entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
-      entry("info", t.about, t.hintAbout, showAbout)),
+      entry("info", t.about, t.hintAbout, () => showAbout(showMe))),
     logoutButton));
   scrollTo(0, 0);
 
@@ -296,7 +319,7 @@ async function showPending() {
   const response = await api("accounts/pending");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const rows = response.data.map((account) => {
+  const cards = response.data.map((account) => {
     const voice = voiceSelect("voice", account.voice_requested, t.chooseVoice).querySelector("select");
     const approve = button(t.approve, async () => {
       approve.disabled = true;
@@ -306,23 +329,48 @@ async function showPending() {
       voice.disabled = result.ok;
     });
     const contact = account.phone || account.email || account.username;
-    return el("li", {}, avatar(account.full_name), el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact }), voice), approve);
+    return el("section", { className: "card request" },
+      el("div", { className: "member-row" }, avatar(account.full_name),
+        el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact }))),
+      voice, approve);
   });
-  show(
-    el("h2", { textContent: t.pendingAccounts }),
-    rows.length ? el("ul", {}, ...rows) : el("p", { textContent: t.nothingPending }),
-    back,
-  );
+  show(el("div", { className: "sub" },
+    pageHero("shield", t.pendingAccounts, t.pendingCount.replace("{n}", response.data.length)),
+    ...(cards.length ? cards : [el("p", { textContent: t.nothingPending })]),
+    back));
 }
 
 async function showAccounts() {
   const response = await api("accounts");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const rows = response.data.map((account) => el("li", {}, avatar(account.full_name),
-    el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: account.username })),
-    button(t.edit, () => showAccount(account))));
-  show(el("h2", { textContent: t.rolesTitle }), el("ul", {}, ...rows), back);
+  const roleName = (role) => t[`role_${role}`] ?? role;
+  const row = (account) => el("li", {}, el("button", { type: "button", className: "member-row edit", onclick: () => showAccount(account) },
+    avatar(account.full_name), el("strong", { textContent: account.full_name }),
+    el("span", { className: "tag wait", textContent: account.roles.map(roleName).join(", ") || t.role_member })));
+  const content = el("div");
+  const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search });
+  let byRole = false;
+  const render = () => {
+    const found = response.data.filter((a) => a.full_name.toLowerCase().includes(search.value.toLowerCase()));
+    const roles = [...new Set(found.flatMap((a) => a.roles))];
+    content.replaceChildren(...(byRole
+      ? roles.flatMap((role) => [el("h3", { textContent: roleName(role) }),
+        el("ul", { className: "people" }, ...found.filter((a) => a.roles.includes(role)).map(row))])
+      : [el("ul", { className: "people" }, ...found.map(row))]));
+  };
+  const tabs = [t.membersTab, t.rolesTab].map((name, index) => el("button", { type: "button", textContent: name, onclick: () => {
+    byRole = index === 1;
+    tabs.forEach((other, i) => other.setAttribute("aria-pressed", String(i === index)));
+    render();
+  } }));
+  tabs[0].setAttribute("aria-pressed", "true");
+  tabs[1].setAttribute("aria-pressed", "false");
+  search.oninput = render;
+  render();
+  show(el("div", { className: "sub" },
+    pageHero("people", t.rolesTitle, t.rolesMotto),
+    el("div", { className: "tabs-row" }, ...tabs), search, content, back));
 }
 
 function showAccount(account) {

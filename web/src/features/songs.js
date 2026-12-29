@@ -1,7 +1,6 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { player, SEASONS, songList } from "./songList.js";
-import { besidePhotos } from "./memory.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
@@ -20,22 +19,19 @@ export function songOfDay() {
 
 function fillSongCard(box) {
   const song = songOfDay();
-  box.replaceChildren();
-  box.append(el("h3", { textContent: t.homeSongOfDay }));
+  box.replaceChildren(el("h3", { textContent: t.homeSongOfDay }));
   if (!song) {
     box.append(el("p", { className: "home-song-empty", textContent: t.noSong }));
-    return box;
+    return;
   }
-  const glyph = el("span", { className: "song-glyph", ariaHidden: "true" });
-  glyph.textContent = song.video_url ? "\u25B6" : "\u266A";
   const detail = [t[`part_${song.mass_part}`], song.season && t[`season_${song.season}`]].filter(Boolean).join(" \u00B7 ");
+  const play = () => showSong(song, showHome);
   box.append(
-    el("div", { className: "song-lead" },
-      glyph,
-      el("div", { className: "song-info" },
-        el("strong", { textContent: song.title }),
-        el("small", { textContent: detail }))),
-    button(t.open, () => showSong(song, showHome), "row"),
+    el("strong", { textContent: song.title }),
+    el("small", { textContent: detail }),
+    el("div", { className: "song-actions" },
+      ...(song.video_url ? [el("button", { type: "button", className: "song-play", ariaLabel: t.listen, textContent: "\u25B6\uFE0E", onclick: play })] : []),
+      button(song.video_url ? t.listen : t.readWords, play, "secondary")),
   );
 }
 
@@ -68,14 +64,21 @@ export function summary() {
       );
     }
     const chosen = songs.filter((s) => next.songs.includes(s.id)).sort(byMass);
+    const at = new Date(next.starts_at);
+    const part = (options) => at.toLocaleDateString(language, options);
+    const details = document.querySelector("#tabs button:nth-child(3)");
     box.replaceChildren(
       el("div", { className: "upcoming" },
-        el("div", { className: "date-tile" },
-          el("b", { textContent: new Date(next.starts_at).getDate() }),
-          el("span", { textContent: new Date(next.starts_at).toLocaleDateString(language, { month: "short" }) })),
+        el("div", { className: "when-tile" },
+          el("small", { textContent: part({ weekday: "short" }) }),
+          el("b", { textContent: at.getDate() }),
+          el("small", { textContent: part({ month: "short" }) })),
         el("div", {},
-          el("strong", { textContent: new Date(next.starts_at).toLocaleDateString(language, { weekday: "long" }) }),
-          el("small", { textContent: [new Date(next.starts_at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" }), next.place].filter(Boolean).join(" \u00B7 ") }))),
+          el("strong", { textContent: at.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" }) }),
+          el("small", { textContent: next.place || "" }))),
+      // Only those who take the roll have a sheet to open.
+      ...(session.get().user.permissions.includes("attendance.read") && details
+        ? [button(`${t.seeDetail} \u203A`, () => details.click())] : []),
       ...(chosen.length
         ? chosen.map((song) => button(`${t[`part_${song.mass_part}`]} \u00B7 ${song.title}`, () => showSong(song, showHome), "row"))
         : [el("p", { textContent: t.noChosenSongs })]),
@@ -90,7 +93,7 @@ export function summary() {
 export function showSongs() {
   tab("songs");
   const { nodes: [chips, search, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
-  const banner = besidePhotos(pageHero("note", t.songs, t.songsMotto));
+  const banner = pageHero("note", t.songs, t.songsMotto);
   const filters = el("div", { className: "page-side" }, search, chips,
     button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));

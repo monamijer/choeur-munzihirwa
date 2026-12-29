@@ -191,3 +191,19 @@ wide screens, under it on phones). Without photos the banner keeps the full widt
 ## Navigation
 Back goes up one level, then Home, then out. Reload keeps the tab. Hash `#tab` is the only route; sub-screens are not addressable yet.
 >>>>>>> theirs
+
+## Photos in the windows
+Done: photos replace the drawing inside the banner, every 3 seconds, on all screens. Replaces the side-by-side version.
+
+## Secondary screens (owner mock-up)
+Done: Members, Accounts to validate, Members and roles (tabs Members and Roles), Settings and a new About
+screen. The mock-up's "Teams" tab has no data in the app and was left out.
+
+## Home (owner picture)
+Done: banner with the full choir name and the rotating photo, liturgical season with its cross, next rehearsal,
+song of the day, recent announcements, community card and the verse. Birthdays and dues stay below.
+The full name shows in the app bar from 80 rem; narrower screens keep "Chœur Munzihirwa".
+
+## Notifications, messages and menu (owner picture)
+Done: the bell opens a Notifications page (filters, read state, five per page), a separate Messages page, and a
+three-dot menu with icons. The picture's per-message detail text and system alerts beyond ours do not exist.

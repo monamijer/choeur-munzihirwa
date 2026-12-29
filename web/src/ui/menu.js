@@ -7,13 +7,19 @@ export function closeMenu() {
   document.querySelector("#more").setAttribute("aria-expanded", "false");
 }
 
-/** Items are [label, action]. An action returning true keeps the menu open (to confirm). */
+/** Items are [label, action, icon, group]. An action returning true keeps the menu open (to confirm). */
 export function setMenu(items) {
-  panel().replaceChildren(...items.map(([label, action]) => {
+  let previous = items[0]?.[3];
+  panel().replaceChildren(...items.map(([label, action, path, group]) => {
     const item = document.createElement("button");
     item.type = "button";
-    item.textContent = label;
-    item.onclick = () => { if (action(item) !== true) closeMenu(); };
+    item.className = group === previous ? "" : "starts";
+    item.classList.toggle("danger", group === "exit");
+    previous = group;
+    const text = Object.assign(document.createElement("span"), { textContent: label });
+    item.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`; // Static markup only.
+    item.append(text);
+    item.onclick = () => { if (action(text) !== true) closeMenu(); };
     return item;
   }));
   closeMenu();
