@@ -1,4 +1,11 @@
 {
+  "memberCount": "{n} members",
+  "pendingCount": "{n} requests waiting",
+  "rolesMotto": "Member management",
+  "settingsMotto": "Make the app yours",
+  "rolesTab": "Roles",
+  "membersTab": "Members",
+  "communityText": "A community of voices serving the liturgy, united in faith and music.",
   "meSaying": "“To sing is to pray twice”",
   "listen": "Listen",
   "readWords": "Read the words",

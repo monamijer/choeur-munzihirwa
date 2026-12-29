@@ -1,4 +1,11 @@
 {
+  "memberCount": "{n} membres",
+  "pendingCount": "{n} demandes en attente",
+  "rolesMotto": "Gestion des membres",
+  "settingsMotto": "Personnalisation de l’application",
+  "rolesTab": "Rôles",
+  "membersTab": "Membres",
+  "communityText": "Une communauté de voix au service de la liturgie, unie dans la foi et la musique.",
   "meSaying": "« Chanter, c’est prier deux fois »",
   "listen": "Écouter",
   "readWords": "Voir les paroles",

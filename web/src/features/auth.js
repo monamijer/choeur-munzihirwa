@@ -1,3 +1,5 @@
+import { showAbout } from "./about.js";
+import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
 import { api, leaveScreen, session } from "../core/api.js";
@@ -227,30 +229,25 @@ const ICONS = {
   shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7v.5",
   exit: "M14 4H5v16h9M10 12h11M17 8l4 4-4 4",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
 
-function icon(name) {
+export function icon(name) {
   const box = el("span", { className: "me-icon", ariaHidden: "true" });
   box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`;
   return box;
 }
 
-function entry(name, title, hint, action) {
+export function entry(name, title, hint, action) {
   const item = el("button", { type: "button", className: "me-entry", onclick: action });
-  item.append(icon(name), el("span", {}, el("strong", { textContent: title }), el("small", { textContent: hint })));
+  item.append(icon(name), el("span", {}, el("strong", { textContent: title }), ...(hint ? [el("small", { textContent: hint })] : [])));
   return item;
 }
 
 // Plain groups of rows, as in a messaging app's settings: no titles, no figures
 const section = (title, ...items) => el("section", { className: "card" },
   ...(title ? [el("h3", { textContent: title })] : []), el("div", { className: "me-list" }, ...items));
-
-// "About" is the last group of Settings: open the screen there, not at the top.
-function showAbout() {
-  showSettings();
-  document.querySelector("#view .app-credits").previousElementSibling.scrollIntoView();
-}
 
 export function showMe() {
   tab("me");
@@ -281,7 +278,7 @@ export function showMe() {
       entry("book", t.choirHistory, t.hintHistory, showHistory)),
     section("",
       entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
-      entry("info", t.about, t.hintAbout, showAbout)),
+      entry("info", t.about, t.hintAbout, () => showAbout(showMe))),
     logoutButton));
   scrollTo(0, 0);
 
@@ -295,7 +292,7 @@ async function showPending() {
   const response = await api("accounts/pending");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const rows = response.data.map((account) => {
+  const cards = response.data.map((account) => {
     const voice = voiceSelect("voice", account.voice_requested, t.chooseVoice).querySelector("select");
     const approve = button(t.approve, async () => {
       approve.disabled = true;
@@ -305,23 +302,48 @@ async function showPending() {
       voice.disabled = result.ok;
     });
     const contact = account.phone || account.email || account.username;
-    return el("li", {}, avatar(account.full_name), el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact }), voice), approve);
+    return el("section", { className: "card request" },
+      el("div", { className: "member-row" }, avatar(account.full_name),
+        el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: contact }))),
+      voice, approve);
   });
-  show(
-    el("h2", { textContent: t.pendingAccounts }),
-    rows.length ? el("ul", {}, ...rows) : el("p", { textContent: t.nothingPending }),
-    back,
-  );
+  show(el("div", { className: "sub" },
+    pageHero("shield", t.pendingAccounts, t.pendingCount.replace("{n}", response.data.length)),
+    ...(cards.length ? cards : [el("p", { textContent: t.nothingPending })]),
+    back));
 }
 
 async function showAccounts() {
   const response = await api("accounts");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const rows = response.data.map((account) => el("li", {}, avatar(account.full_name),
-    el("span", {}, el("strong", { textContent: account.full_name }), el("small", { textContent: account.username })),
-    button(t.edit, () => showAccount(account))));
-  show(el("h2", { textContent: t.rolesTitle }), el("ul", {}, ...rows), back);
+  const roleName = (role) => t[`role_${role}`] ?? role;
+  const row = (account) => el("li", {}, el("button", { type: "button", className: "member-row edit", onclick: () => showAccount(account) },
+    avatar(account.full_name), el("strong", { textContent: account.full_name }),
+    el("span", { className: "tag wait", textContent: account.roles.map(roleName).join(", ") || t.role_member })));
+  const content = el("div");
+  const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search });
+  let byRole = false;
+  const render = () => {
+    const found = response.data.filter((a) => a.full_name.toLowerCase().includes(search.value.toLowerCase()));
+    const roles = [...new Set(found.flatMap((a) => a.roles))];
+    content.replaceChildren(...(byRole
+      ? roles.flatMap((role) => [el("h3", { textContent: roleName(role) }),
+        el("ul", { className: "people" }, ...found.filter((a) => a.roles.includes(role)).map(row))])
+      : [el("ul", { className: "people" }, ...found.map(row))]));
+  };
+  const tabs = [t.membersTab, t.rolesTab].map((name, index) => el("button", { type: "button", textContent: name, onclick: () => {
+    byRole = index === 1;
+    tabs.forEach((other, i) => other.setAttribute("aria-pressed", String(i === index)));
+    render();
+  } }));
+  tabs[0].setAttribute("aria-pressed", "true");
+  tabs[1].setAttribute("aria-pressed", "false");
+  search.oninput = render;
+  render();
+  show(el("div", { className: "sub" },
+    pageHero("people", t.rolesTitle, t.rolesMotto),
+    el("div", { className: "tabs-row" }, ...tabs), search, content, back));
 }
 
 function showAccount(account) {
