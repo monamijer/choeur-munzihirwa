@@ -44,7 +44,7 @@
   "choosePhoto": "Choose a photo",
   "removePhoto": "Remove the photo",
   "photoConsent": "The people shown (or their parents) agree to this photo.",
-  "showInSongs": "Show in the Songs carousel",
+  "showInSongs": "Show in the carousel (Home, Songs, Attendance)",
   "error_consent_required": "Tick the consent box for this photo.",
   "error_invalid_title": "A title is required (120 characters at most).",
   "error_history_full": "The limit of 100 stories is reached.",

@@ -109,6 +109,9 @@ function showForm(item, done) {
   scrollTo(0, 0);
 }
 
+/** A banner and, next to it, the choir's photos. The banner takes the whole width when there are none. */
+export const besidePhotos = (banner) => el("div", { className: "hero-row" }, banner, carousel());
+
 /** Photos beside the Songs title: the saved copy first, then the current list. */
 export function carousel() {
   const box = el("figure", { className: "carousel", hidden: true });
