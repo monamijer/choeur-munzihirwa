@@ -1,5 +1,6 @@
 import { api } from "../core/api.js";
 import t from "../core/i18n.js";
+import { pageHero } from "../ui/pageHero.js";
 import { avatar, button, el, errorText, field, form, show, tab } from "./auth.js";
 import { downloadButton } from "./reports.js";
 
@@ -11,23 +12,23 @@ export async function showMembers(user) {
   tab("me");
   const response = await api("members");
   if (!response.ok) return problem(response);
-  const list = el("ul");
-  const count = el("p");
-  const render = (query) => {
-    const found = response.data.filter((m) => m.full_name.toLowerCase().includes(query.toLowerCase()));
-    count.textContent = `${found.length} ${t.members.toLowerCase()}`;
-    list.replaceChildren(...found.map((m) => el("li", {}, avatar(m.full_name),
-      el("span", {}, el("strong", { textContent: m.full_name }),
-        el("small", { textContent: m.needs_consent ? t.needsConsent : t[`status_${m.status}`] })),
-      ...(user.permissions.includes("cash.read") ? [downloadButton(`reports/members/${m.id}/sheet.pdf`, "fiche", t.sheetShort)] : []),
-      ...(canWrite(user) ? [button(t.edit, () => showMember(user, m))] : []))));
+  const list = el("ul", { className: "people" });
+  const row = (m) => {
+    const state = m.needs_consent ? t.needsConsent : t[`status_${m.status}`];
+    const body = [avatar(m.full_name), el("strong", { textContent: m.full_name }),
+      el("span", { className: `tag ${m.status === "active" && !m.needs_consent ? "ok" : "wait"}`, textContent: state })];
+    // The whole line opens the member for those who may change it; others may still take the sheet.
+    if (canWrite(user)) return el("li", {}, el("button", { type: "button", className: "member-row chevron", onclick: () => showMember(user, m) }, ...body));
+    return el("li", {}, el("div", { className: "member-row" }, ...body,
+      ...(user.permissions.includes("cash.read") ? [downloadButton(`reports/members/${m.id}/sheet.pdf`, "fiche", t.sheetShort)] : [])));
   };
+  const render = (query) => list.replaceChildren(...response.data
+    .filter((m) => m.full_name.toLowerCase().includes(query.toLowerCase())).map(row));
   const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search, oninput: () => render(search.value) });
-  show(
-    el("h2", { textContent: t.members }),
+  show(el("div", { className: "sub" },
+    pageHero("people", t.members, t.memberCount.replace("{n}", response.data.length)),
     ...(canWrite(user) ? [button(t.addMember, () => showMember(user)), button(t.importExcel, () => showImport(user))] : []),
-    search, count, list,
-  );
+    search, list));
   render("");
 }
 

@@ -2,6 +2,8 @@ import { sanctuary } from "./hero.js";
 import { slides } from "./slideshow.js";
 
 const ICONS = {
+  shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
+  gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
   coins: "M5 7c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zm0 0v10c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3 3 7 3s7-1.3 7-3",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8.5 15l2.5 2.5 4.5-4.5",
   people: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 20c0-7 12-7 12 0M5 12a2.5 2.5 0 1 0 0-5M2 18c0-3 2-4 4-4M19 12a2.5 2.5 0 1 1 0-5M22 18c0-3-2-4-4-4",

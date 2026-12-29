@@ -194,3 +194,7 @@ Back goes up one level, then Home, then out. Reload keeps the tab. Hash `#tab` i
 
 ## Photos in the windows
 Done: photos replace the drawing inside the banner, every 3 seconds, on all screens. Replaces the side-by-side version.
+
+## Secondary screens (owner mock-up)
+Done: Members, Accounts to validate, Members and roles (tabs Members and Roles), Settings and a new About
+screen. The mock-up's "Teams" tab has no data in the app and was left out.
