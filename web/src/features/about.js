@@ -5,7 +5,6 @@ import { button, el, entry, show, tab } from "./auth.js";
 import { showHistory } from "./history.js";
 import { showLicense } from "./license.js";
 import { showPrivacy, youtubeLinks } from "./privacy.js";
-import { showSettings } from "./settings.js";
 
 export function showAbout(goBack) {
   tab("me");
@@ -18,8 +17,7 @@ export function showAbout(goBack) {
     el("div", { className: "card me-list" },
       entry("book", t.choirHistory, "", showHistory),
       entry("shield", t.privacyTitle, "", () => showPrivacy(again)),
-      entry("info", t.licenseTitle, "", () => showLicense(again)),
-      entry("gear", t.application, "", showSettings)),
+      entry("info", t.licenseTitle, "", () => showLicense(again))),
     el("p", { textContent: t.privacyText }),
     youtubeLinks(),
     el("div", { className: "card brand" }, el("img", { src: "logo.svg", alt: "" }),

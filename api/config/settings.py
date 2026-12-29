@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "backup",
     "announcements",
     "notifications",
+    "administration",
 ]
 AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {

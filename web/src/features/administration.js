@@ -1,0 +1,203 @@
+import { api } from "../core/api.js";
+import t, { language } from "../core/i18n.js";
+import { button, el, errorText, show, showAccounts, showPending, tab } from "./auth.js";
+
+const ZONE = "Africa/Lubumbashi";
+
+// Action names are grouped by their first word, so one filter covers a whole area
+const ACTION_AREAS = ["account", "member", "cash", "attendance", "alb", "presidency", "history", "announcement", "backup", "report"];
+const SIGN_IN_FILTERS = ["", "refused", "ok", "logout"];
+
+function when(at) {
+  return new Date(at).toLocaleString(language, {
+    timeZone: ZONE, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function figure(label, value) {
+  return el("li", {}, el("strong", { textContent: String(value) }), el("small", { textContent: label }));
+}
+
+function money(amount) {
+  return `${amount.toLocaleString(language)} FC`;
+}
+
+function megabytes(bytes) {
+  return `${(bytes / 1048576).toFixed(1)} Mo`;
+}
+
+/** Entry screen of the administrator: figures first, then the journals. */
+export async function showAdministration() {
+  tab("me");
+  const response = await api("admin/dashboard");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }));
+  const { accounts, members, payments_waiting: waiting, balance } = response.data;
+  show(
+    el("h2", { textContent: t.administration }),
+    el(
+      "ul",
+      { className: "figures" },
+      figure(t.adminAccountsActive, accounts.active),
+      figure(t.adminAccountsPending, accounts.pending),
+      figure(t.adminAccountsSuspended, accounts.suspended),
+      figure(t.adminMembersActive, members.active),
+      figure(t.adminMembersMinors, members.minors),
+      figure(t.adminWithoutAlb, members.without_alb),
+      figure(t.adminPaymentsWaiting, waiting),
+      figure(t.balance, money(balance)),
+      figure(t.adminRefused24h, response.data.refused_sign_ins_24h),
+      figure(t.adminActions24h, response.data.actions_24h),
+    ),
+    el(
+      "section",
+      { className: "settings-group" },
+      button(t.activityJournal, () => showJournal(showAdministration), "row"),
+      button(t.signInJournal, () => showSignIns(showAdministration), "row"),
+      button(t.systemInfo, () => showSystem(showAdministration), "row"),
+      button(t.rolesTitle, showAccounts, "row"),
+      button(t.pendingAccounts, showPending, "row"),
+    ),
+  );
+  scrollTo(0, 0);
+}
+
+function filterSelect(values, label, current, onChange) {
+  const select = el(
+    "select",
+    { ariaLabel: label },
+    ...values.map((value) => el("option", { value, textContent: value ? filterLabel(value) : t.filterAll, selected: value === current })),
+  );
+  select.onchange = () => onChange(select.value);
+  return select;
+}
+
+function filterLabel(value) {
+  return t[`filter_${value}`] ?? value;
+}
+
+/** One journal page with a filter and a "load more" button; `rowOf` makes the table cells. */
+async function showLog({ title, path, param, filters, headings, rowOf, goBack }) {
+  tab("me");
+  let filter = "";
+  const body = el("tbody");
+  const more = button(t.loadMore, () => load(false), "row");
+  const status = el("p", { className: "error" });
+  let next = null;
+
+  async function load(fresh) {
+    const query = new URLSearchParams();
+    if (filter) query.set(param, filter);
+    if (!fresh && next) query.set("before", next);
+    const response = await api(`${path}?${query}`);
+    if (!response.ok) {
+      status.textContent = errorText(response);
+      return;
+    }
+    status.textContent = "";
+    if (fresh) body.replaceChildren();
+    for (const item of response.data.items) body.append(rowOf(item));
+    next = response.data.next;
+    more.hidden = next === null;
+    if (fresh && response.data.items.length === 0) status.textContent = t.noEntries;
+  }
+
+  const select = filterSelect(filters, title, filter, (value) => {
+    filter = value;
+    load(true);
+  });
+  show(
+    el(
+      "section",
+      { className: "log" },
+      el("h2", { textContent: title }),
+      select,
+      el(
+        "table",
+        {},
+        el("thead", {}, el("tr", {}, ...headings.map((heading) => el("th", { textContent: heading })))),
+        body,
+      ),
+      status,
+      more,
+    ),
+    button(t.back, goBack, "link"),
+  );
+  scrollTo(0, 0);
+  await load(true);
+}
+
+function showJournal(goBack) {
+  return showLog({
+    title: t.activityJournal,
+    path: "admin/activity",
+    param: "action",
+    filters: ["", ...ACTION_AREAS],
+    headings: [t.loginWhen, t.journalWho, t.journalAction],
+    goBack,
+    rowOf(entry) {
+      return el(
+        "tr",
+        {},
+        el("td", {}, el("time", { dateTime: entry.at, textContent: when(entry.at) })),
+        el("td", { textContent: entry.actor ?? "" }),
+        el("td", {}, el("span", { textContent: t[`action_${entry.action.replace(".", "_")}`] ?? entry.action }), el("small", { textContent: entry.target })),
+      );
+    },
+  });
+}
+
+function showSignIns(goBack) {
+  return showLog({
+    title: t.signInJournal,
+    path: "admin/sign-ins",
+    param: "result",
+    filters: SIGN_IN_FILTERS,
+    headings: [t.loginWhen, t.journalWho, t.loginResult],
+    goBack,
+    rowOf(entry) {
+      const refused = !["ok", "logout"].includes(entry.result);
+      return el(
+        "tr",
+        { className: refused ? "failed" : "" },
+        el("td", {}, el("time", { dateTime: entry.at, textContent: when(entry.at) })),
+        el("td", { textContent: entry.user }),
+        el("td", { textContent: t[`login_${entry.result}`] ?? entry.result }),
+      );
+    },
+  });
+}
+
+async function showSystem(goBack) {
+  tab("me");
+  const response = await api("admin/system");
+  const link = button(t.back, goBack, "link");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
+  const data = response.data;
+  const rows = [
+    [t.version, __APP_VERSION__],
+    [t.sysServerTime, when(data.server_time)],
+    [t.sysTimeZone, data.time_zone],
+    ...(data.database_bytes === null ? [] : [[t.sysDatabase, megabytes(data.database_bytes)]]),
+    [t.adminAccounts, data.counts.accounts],
+    [t.members, data.counts.members],
+    [t.sysRehearsals, data.counts.rehearsals],
+    [t.sysCashEntries, data.counts.cash_entries],
+    [t.activityJournal, data.counts.journal_entries],
+    [t.signInJournal, data.counts.sign_ins],
+    [t.sysOpenSessions, data.counts.open_sessions],
+  ];
+  show(
+    el(
+      "section",
+      { className: "log" },
+      el("h2", { textContent: t.systemInfo }),
+      el(
+        "table",
+        {},
+        el("tbody", {}, ...rows.map(([label, value]) => el("tr", {}, el("th", { textContent: label }), el("td", { textContent: String(value) })))),
+      ),
+    ),
+    link,
+  );
+  scrollTo(0, 0);
+}

@@ -3,6 +3,7 @@ from django.urls import path
 from django.views.decorators.http import require_GET
 
 from accounts import views as accounts
+from administration import views as administration
 from announcements import views as announcements
 from attendance import views as attendance
 from backup import views as backup
@@ -37,7 +38,14 @@ urlpatterns = [
     path("api/v1/choir", members.choir),
     path("api/v1/presidents", members.presidents),
     path("api/v1/presidents/<int:term_id>/end", members.end_president),
+    path("api/v1/presidents/<int:term_id>", members.president_detail),
+    path("api/v1/admin/dashboard", administration.dashboard),
+    path("api/v1/admin/activity", administration.activity),
+    path("api/v1/admin/sign-ins", administration.sign_ins),
+    path("api/v1/admin/system", administration.system),
     path("api/v1/alb", members.alb_history),
+    path("api/v1/alb/<str:day>", members.alb_day),
+    path("api/v1/alb/<str:day>/members/<uuid:member_id>", members.alb_member),
     path("api/v1/history", history.entries),
     path("api/v1/history/<int:item_id>", history.entry),
     path("api/v1/me/logins", accounts.my_logins),

@@ -2,10 +2,7 @@ import { session } from "../core/api.js";
 import t from "../core/i18n.js";
 import { setTheme, themeChoice } from "../ui/theme.js";
 import { backupLabel, showBackup } from "./backup.js";
-import { showPrivacy } from "./privacy.js";
-import { showAbout } from "./about.js";
 import { pageHero } from "../ui/pageHero.js";
-import { showLicense } from "./license.js";
 import { showLogins } from "./profile.js";
 import { showMemoryEditor } from "./memory.js";
 import { el, entry, languagePicker, show, showTotpSetup, tab } from "./auth.js";
@@ -38,9 +35,6 @@ export function showSettings() {
     user.permissions?.includes("backup") && row("shield", backupLabel(), () => showBackup(showSettings)),
     user.totp_setup && row("shield", t.protect, showTotpSetup),
     !install.hidden && row("exit", t.install, () => install.click()),
-    row("shield", t.privacyTitle, () => showPrivacy(showSettings)),
-    row("info", t.licenseTitle, () => showLicense(showSettings)),
-    row("info", t.about, () => showAbout(showSettings)),
   ].filter(Boolean);
   show(el("div", { className: "sub" },
     pageHero("gear", t.settings, t.settingsMotto),
