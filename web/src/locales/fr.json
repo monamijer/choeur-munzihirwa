@@ -1,5 +1,9 @@
 {
-  "cashMotto": "Ensemble pour servir la liturgie",
+  "choirSaying": "Chanter ensemble, c’est servir Dieu",
+  "changeAmount": "Modifier",
+  "monthlyAmount": "Montant mensuel",
+  "sinceLastMonth": "par rapport au mois dernier",
+  "cashMotto": "Ensemble pour servir notre chœur",
   "balance": "Solde disponible",
   "monthIncome": "Recettes du mois",
   "monthSpent": "Dépenses du mois",

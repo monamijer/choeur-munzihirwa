@@ -48,7 +48,7 @@ export function hero() {
 const GREETING_KEYS = ["homeWelcomeMorning", "homeWelcomeAfternoon", "homeWelcomeEvening"];
 
 /** Three lancets, the rose window and altar candles. Drawn in code, so it works offline. */
-function sanctuary() {
+export function sanctuary() {
   const svg = shape("svg", { viewBox: "0 0 400 420", class: "home-art", "aria-hidden": "true", preserveAspectRatio: "xMidYMax meet" });
   const lancets = [
     ["M34 372V190C34 140 62 112 82 98C102 112 130 140 130 190V372Z", "blue"],

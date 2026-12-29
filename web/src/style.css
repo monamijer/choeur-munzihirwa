@@ -516,12 +516,6 @@ main:has(.sheet), main:has(.list-table) { max-width: 46rem; }
 .cash-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: left; }
 .cash-page > * { min-width: 0; }
 body.signed main:has(.cash-page) { padding-top: 0; }
-.cash-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 -16px; padding: 24px 20px; color: #F8EFE2; background: linear-gradient(90deg, #2A0C14 25%, #5A182699), url("./ui/nave.svg") right top / 140px 240px repeat-x, #3A1220; border-bottom: 2px solid #C9A24A; }
-.cash-banner h2 { font-size: clamp(2.2rem, 9vw, 3.6rem); font-style: italic; color: #F3D98F; }
-.cash-banner h2::after { display: none; }
-.cash-banner p { margin: 4px 0 0; }
-.cash-note { font-size: 3.2rem; line-height: 1; color: #D9B25C; }
-.cash-banner .carousel { flex: 1 1 100%; margin: 0; height: 150px; }
 .cash-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cash-figure { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .cash-figure:first-child { grid-column: 1 / -1; color: #FFF8EC; background: linear-gradient(135deg, #6B1A2A, #3A1220); border-color: #C9A24A66; }
@@ -570,9 +564,6 @@ body.signed main:has(.cash-page) { padding-top: 0; }
   body:has(.cash-page) #appbar { padding-inline: max(24px, calc((100% - 76rem) / 2)); }
   body:has(.cash-page) :is(#menu, #notices) { right: max(24px, calc((100% - 76rem) / 2)); }
   .cash-page { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-  .cash-banner, .cash-figures, .cash-page progress { grid-column: 1 / -1; }
-  .cash-banner { flex-wrap: nowrap; margin: 16px 0 0; padding: 24px 40px; min-height: 180px; border: 1px solid #C9A24A66; border-radius: 16px; }
-  .cash-banner .carousel { flex: 0 1 26rem; margin-left: auto; height: 170px; }
   .cash-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cash-figure:first-child { grid-column: auto; }
   .cash-actions { grid-column: span 5; }
@@ -595,3 +586,76 @@ body.signed main:has(.cash-page) { padding-top: 0; }
 .cash-figure small::first-letter, .cash-figure strong::first-letter { text-transform: uppercase; }
 .cash-table .amount.in { color: color-mix(in srgb, var(--ok) 65%, var(--text)); }
 .cash-table .amount.out { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+
+/* The shared banner, with a soft wave into the page. */
+.hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 -16px; padding: 24px 20px 34px; overflow: hidden; color: #FFF3DF; text-align: left; background: radial-gradient(120% 140% at 80% 20%, #B9762E 0%, #5A2320 45%, #2A0C14 100%); }
+.hero::after { content: ""; position: absolute; inset: auto -10% -22px; height: 36px; border-radius: 50%; background: var(--bg); border-top: 2px solid #C9A24A; }
+.hero > div:not(.hero-art) { position: relative; z-index: 1; flex: 1; min-width: 0; }
+.hero h2 { margin: 0; font: italic 700 clamp(2.1rem, 8.5vw, 3.4rem)/1.05 "EB Garamond", Georgia, serif; }
+.hero h2::after { display: none; }
+.hero p { margin: 4px 0 0; max-width: 16rem; font: italic 1.05rem/1.25 "EB Garamond", Georgia, serif; }
+.hero-icon { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 64px; height: 64px; color: #F0C45A; }
+.hero-icon svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hero-art { position: absolute; top: 0; right: -12px; bottom: 8px; width: 150px; opacity: .55; }
+.hero-art svg { width: 100%; height: 100%; }
+.hero-art .glass { stroke: #F0C45A; stroke-width: 3; } .hero-art .wine { fill: #7A1F33; } .hero-art .blue { fill: #223E7C; } .hero-art .amber { fill: #D99F3A; }
+.hero-art .lead, .hero-art .sill, .hero-art .ring { fill: none; stroke: #F0C45A; }
+.hero-art .home-rose path, .hero-art .home-rose circle { stroke: #F3D98F; }
+.hero-art .wax { fill: #EBD6AC; } .hero-art .flame { fill: #FFD37A; } .hero-art .halo { fill: #F4B443; opacity: .2; }
+.hero .carousel { position: relative; z-index: 1; flex: 1 1 100%; margin: 0; height: 140px; }
+.hero:has(.carousel:not([hidden])) .hero-art { display: none; }
+body.signed main:has(.hero) { padding-top: 0; }
+
+/* Cash, following the phone mock-ups: balance, two actions, the month, then the lists. */
+.cash-figure strong { font-family: "EB Garamond", Georgia, serif !important; font-size: 1.4rem; }
+.cash-figure:first-child strong { font-size: 2.4rem; }
+.cash-figure em { display: block; font: 700 .85rem "Source Sans 3", system-ui, sans-serif; }
+.cash-figure em.up { color: color-mix(in srgb, var(--ok) 65%, var(--text)); } .cash-figure em.down { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+.cash-figure .since { display: block; font-size: .82rem; }
+.cash-figure .since em { display: inline; color: #9FE0B0; } .cash-figure .since em.down { color: #FFB4B4; }
+.cash-actions button.spend { background: #B86E0C; color: #FFF8EC; }
+.cash-due { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 14px; width: 100%; min-height: 64px; color: var(--text); text-align: left; }
+.cash-due:disabled { opacity: 1; cursor: default; }
+.cash-due:not(:disabled)::after { content: "\203A"; margin-left: auto; font-size: 1.6rem; color: var(--gold); }
+.cash-due strong { display: block; font: 700 1.1rem "EB Garamond", Georgia, serif; }
+.cash-due b { display: block; font: 700 2rem "EB Garamond", Georgia, serif; }
+.cash-due .cash-mark { background: #6B1A2A; }
+.cash-due.big { padding: 18px 16px; }
+.cash-status { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); }
+.cash-status small { display: block; }
+.cash-status strong { display: block; font: 700 1.5rem "EB Garamond", Georgia, serif; }
+.cash-status strong::first-letter { text-transform: uppercase; }
+.cash-status.ok { background: color-mix(in srgb, var(--ok) 16%, var(--surface)); } .cash-status.ok .cash-mark { background: var(--ok); }
+.cash-status.late { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); } .cash-status.late .cash-mark { background: var(--danger); }
+.cash-table.entries tbody tr { cursor: pointer; }
+.cash-table .what button { min-height: 32px; padding: 0; color: inherit; text-decoration: none; text-align: left; font: inherit; }
+.cash-reports button.row { min-height: 52px; }
+.cash-saying { margin: 0 -16px; padding: 24px 28px; text-align: center; color: #F3D98F; background: #5A1020; font: italic 600 1.25rem "EB Garamond", Georgia, serif; }
+.entry-amount { font: 700 2.2rem "EB Garamond", Georgia, serif; }
+@media (max-width: 40rem) {
+  .cash-table.entries tr:not([hidden]) { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "date what amount go"; padding: 4px 0; }
+  .cash-table.entries .date { grid-area: date; } .cash-table.entries .what { grid-area: what; font-weight: 400; } .cash-table.entries .amount { grid-area: amount; }
+  .cash-table.entries tr::after { content: "\203A"; grid-area: go; color: var(--gold); font-size: 1.3rem; }
+  .cash-table.entries .state { display: none; }
+  .cash-table.entries tr.voided .what button { text-decoration: line-through; }
+}
+@media (min-width: 52rem) {
+  .cash-page > .hero { margin: 16px 0 0; padding: 36px 40px 46px; border-radius: 16px; flex-wrap: nowrap; }
+  .hero .carousel { flex: 0 1 24rem; height: 160px; }
+  .hero-art { right: 24px; width: 220px; opacity: .85; }
+  .cash-page .cash-due { grid-column: span 7; }
+  .cash-page.member :is(.cash-due, .cash-status) { grid-column: span 6; }
+  .cash-page.member .cash-actions { grid-column: 1 / -1; max-width: 32rem; }
+  .cash-page.member .cash-main, .cash-saying { grid-column: 1 / -1; }
+  .cash-saying { margin: 0; border-radius: 16px; }
+}
+/* Wide screens: the five tabs move into the app bar. */
+@media (min-width: 62rem) {
+  body.signed #tabs { inset: 0 auto auto 50%; transform: translateX(-50%); height: 56px; padding: 0; background: none; border: 0; z-index: 4; }
+  body.signed #tabs button { width: 6.2rem; min-height: 56px; color: #F1DFD3; }
+  body.signed #tabs [aria-current] { color: #F3D98F; box-shadow: inset 0 -3px #F0C45A; }
+  body.signed main { padding-bottom: 32px; }
+}
+@media (min-width: 52rem) {
+  .cash-page > .hero, .cash-figures { grid-column: 1 / -1; }
+}
