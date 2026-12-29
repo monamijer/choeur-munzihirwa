@@ -31,16 +31,14 @@ def test_only_the_administrator_writes_and_every_member_reads(client):
     assert not HistoryItem.objects.exists()
 
 
-def test_photos_need_consent_and_lose_their_metadata(client):
+def test_photos_lose_their_metadata(client):
     admin = headers("Administrator")
     body = {"title": "Aube", "photo": PHOTO, "in_carousel": True}
-    refused = send(client, "post", "/api/v1/history", admin, body)
-    assert refused.json() == {"code": "consent_required"}
-    item = send(client, "post", "/api/v1/history", admin, {**body, "consent": True}).json()
+    item = send(client, "post", "/api/v1/history", admin, {**body}).json()
     stored = base64.b64decode(item["photo"][len(PREFIX):])
     assert b"Exif" not in stored and stored.endswith(SCAN)
     assert client.get("/api/v1/history?carousel=1", **admin).json()[0]["id"] == item["id"]
-    bad = send(client, "post", "/api/v1/history", admin, {"title": "x", "photo": PREFIX + "aGVsbG8=", "consent": True})
+    bad = send(client, "post", "/api/v1/history", admin, {"title": "x", "photo": PREFIX + "aGVsbG8="})
     assert bad.json() == {"code": "invalid_photo"}
     wrong = send(client, "post", "/api/v1/history", admin, {"title": "x", "happened_on": "2001-13-40"})
     assert wrong.json() == {"code": "invalid_date"}

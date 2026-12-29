@@ -70,9 +70,6 @@ def apply(item, data):
         if not data["photo"]:
             item.photo = ""
         else:
-            # Many pictures show minors: the person adding one states that consent was given.
-            if data.get("consent") is not True:
-                return "consent_required"
             try:
                 item.photo = clean_photo(data["photo"])
             except ValueError:

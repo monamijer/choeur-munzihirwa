@@ -1,4 +1,5 @@
 import { sanctuary } from "./hero.js";
+import { slides } from "./slideshow.js";
 
 const ICONS = {
   coins: "M5 7c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zm0 0v10c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3 3 7 3s7-1.3 7-3",
@@ -20,7 +21,7 @@ export function pageHero(icon, title, motto, ...extra) {
   text.append(heading, line);
   const art = document.createElement("div");
   art.className = "hero-art";
-  art.append(sanctuary());
+  art.append(slides(sanctuary()));
   box.append(mark, text, art, ...extra);
   return box;
 }

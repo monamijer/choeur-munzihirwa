@@ -1,7 +1,6 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { player, SEASONS, songList } from "./songList.js";
-import { besidePhotos } from "./memory.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
@@ -90,7 +89,7 @@ export function summary() {
 export function showSongs() {
   tab("songs");
   const { nodes: [chips, search, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
-  const banner = besidePhotos(pageHero("note", t.songs, t.songsMotto));
+  const banner = pageHero("note", t.songs, t.songsMotto);
   const filters = el("div", { className: "page-side" }, search, chips,
     button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));

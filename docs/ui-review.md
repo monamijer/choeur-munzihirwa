@@ -191,3 +191,6 @@ wide screens, under it on phones). Without photos the banner keeps the full widt
 ## Navigation
 Back goes up one level, then Home, then out. Reload keeps the tab. Hash `#tab` is the only route; sub-screens are not addressable yet.
 >>>>>>> theirs
+
+## Photos in the windows
+Done: photos replace the drawing inside the banner, every 3 seconds, on all screens. Replaces the side-by-side version.

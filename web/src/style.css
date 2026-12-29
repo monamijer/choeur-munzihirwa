@@ -444,13 +444,7 @@ article.story { padding: 12px; background: var(--surface); border: 1px solid var
 form textarea { width: 100%; font: inherit; }
 form label.check { display: flex; flex-direction: row; gap: 10px; align-items: start; text-align: left; }
 form label.check input { flex: none; width: 24px; height: 24px; }
-.carousel { position: relative; margin: 16px 0 0; height: 180px; overflow: hidden; border-radius: 16px; border: 1px solid #C9A24A; cursor: pointer; }
-.carousel[hidden] { display: none; }
-.carousel img { width: 100%; height: 100%; object-fit: cover; }
-.carousel figcaption { position: absolute; inset: auto 0 0; padding: 24px 12px 8px; text-align: left; color: #FFF8EC; background: linear-gradient(transparent, #000C); font: 600 1rem "EB Garamond", Georgia, serif; }
 @media (min-width: 52rem) {
-  .page-banner:has(.carousel:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 32px; align-content: center; }
-  .page-banner .carousel { grid-area: 1 / 2 / span 2; margin: 0; height: 220px; }
 }
 form label.photo-button { position: relative; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--gold); border-radius: 24px; cursor: pointer; }
 form textarea { box-sizing: border-box; }
@@ -602,8 +596,6 @@ body.signed main:has(.cash-page) { padding-top: 0; }
 .hero-art .lead, .hero-art .sill, .hero-art .ring { fill: none; stroke: #F0C45A; }
 .hero-art .home-rose path, .hero-art .home-rose circle { stroke: #F3D98F; }
 .hero-art .wax { fill: #EBD6AC; } .hero-art .flame { fill: #FFD37A; } .hero-art .halo { fill: #F4B443; opacity: .2; }
-.hero .carousel { position: relative; z-index: 1; flex: 1 1 100%; margin: 0; height: 140px; }
-.hero:has(.carousel:not([hidden])) .hero-art { display: none; }
 body.signed main:has(.hero) { padding-top: 0; }
 
 /* Cash, following the phone mock-ups: balance, two actions, the month, then the lists. */
@@ -641,7 +633,6 @@ body.signed main:has(.hero) { padding-top: 0; }
 }
 @media (min-width: 52rem) {
   .cash-page > .hero { margin: 16px 0 0; padding: 36px 40px 46px; border-radius: 16px; flex-wrap: nowrap; }
-  .hero .carousel { flex: 0 1 24rem; height: 160px; }
   .hero-art { right: 24px; width: 220px; opacity: .85; }
   .cash-page .cash-due { grid-column: span 7; }
   .cash-page.member :is(.cash-due, .cash-status) { grid-column: span 6; }
@@ -709,23 +700,14 @@ body.signed main:has(.hero) { padding-top: 0; }
   .screen > .me-logout { justify-self: center; max-width: 22rem; }
 }
 
-/* Photos stand beside the drawn banner, never inside it: below it on phones. */
-.hero-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
-.hero-row > * { min-width: 0; }
-.hero-row .carousel { margin: 0; height: auto; aspect-ratio: 4 / 3; }
-.hero-row .carousel img { object-position: center 30%; }
-.split-page > .hero-row, .screen > .hero-row, .home-page > .hero-row { grid-column: 1 / -1; }
-@media (min-width: 52rem) {
-  .hero-row:has(.carousel:not([hidden])) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
-  .hero-row .carousel { aspect-ratio: auto; height: 100%; min-height: 240px; border-radius: 16px; }
-  .hero-row .carousel img { position: absolute; inset: 0; }
-  .hero-row > .hero { margin: 16px 0 0; border-radius: 16px; }
-  .hero-row > .carousel { margin-top: 16px; min-height: 280px; }
-  .hero-row > .home-hero { grid-column: auto; margin: 24px 0 0; }
-  .hero-row > .home-hero + .carousel { margin-top: 24px; }
-  /* Beside photos, the home banner is too narrow for two columns of its own. */
-  .hero-row:has(.carousel:not([hidden])) .home-hero { grid-template-columns: minmax(0, 1fr); text-align: center; }
-  .hero-row:has(.carousel:not([hidden])) .home-hero-art { grid-area: auto; grid-row: 1; height: 200px; padding: 16px 0 0; }
-  .hero-row:has(.carousel:not([hidden])) .home-hero-copy { grid-area: auto; justify-items: center; padding: 12px 24px 28px; }
-  .hero-row:has(.carousel:not([hidden])) .home-motto span { display: inline-block; }
-}
+
+/* The banner's windows and the choir photos share the same place. */
+.slides { width: 100%; height: 100%; }
+.slides > * { display: block; width: 100%; height: 100%; }
+.slides > img { object-fit: cover; object-position: center 30%; }
+.slides > img[hidden] { display: none; }
+.hero { min-height: 172px; padding-right: 45%; }
+.hero-art { top: 10px; right: 10px; bottom: 16px; width: 41%; border-radius: 12px; overflow: hidden; opacity: 1; }
+.hero.me { padding-right: 20px; }
+@media (max-width: 40rem) { .hero:not(.me) .hero-icon { display: none; } .hero h2 { font-size: 2rem; overflow-wrap: anywhere; } }
+@media (min-width: 52rem) { .hero { min-height: 220px; } .hero-art { top: 12px; right: 12px; bottom: 20px; width: 26rem; max-width: 45%; } }
