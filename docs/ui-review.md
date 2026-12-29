@@ -182,3 +182,7 @@ No backend change: the month totals come from the existing cash report.
 A shared banner (icon, title, motto, drawn windows or a carousel photo) on Cash, Attendance, Presence list,
 Songs and Me; tabs in the app bar from 62 rem. Phone layouts follow the mock-ups. Not reproduced, for lack of
 data: confirmation of a rehearsal, activity and period filters, song categories. The roll call sheet is unchanged.
+
+## Carousel placement
+Done: on Home, Songs, Attendance and Presence list the carousel is a sibling of the drawn banner (beside it on
+wide screens, under it on phones). Without photos the banner keeps the full width. Home design still to come.

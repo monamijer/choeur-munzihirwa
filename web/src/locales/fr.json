@@ -44,7 +44,7 @@
   "choosePhoto": "Choisir une photo",
   "removePhoto": "Retirer la photo",
   "photoConsent": "Les personnes visibles (ou leurs parents) acceptent cette photo.",
-  "showInSongs": "Montrer dans le carrousel de Chants",
+  "showInSongs": "Montrer dans le carrousel (Accueil, Chants, Présences)",
   "error_consent_required": "Cochez l’accord pour cette photo.",
   "error_invalid_title": "Le titre est obligatoire (120 caractères au plus).",
   "error_history_full": "La limite de 100 récits est atteinte.",

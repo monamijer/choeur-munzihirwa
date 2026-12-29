@@ -1,4 +1,5 @@
 import { pageHero } from "../ui/pageHero.js";
+import { besidePhotos } from "./memory.js";
 import { api, download } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
@@ -57,7 +58,7 @@ export async function showPresenceList() {
     }
   };
   show(el("div", { className: "screen" },
-    pageHero("people", t.presenceList, t.presenceMotto),
+    besidePhotos(pageHero("people", t.presenceList, t.presenceMotto)),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
     el("div", { className: "counts" }, sum("present"), sum("absent"), sum("late")),
     search,

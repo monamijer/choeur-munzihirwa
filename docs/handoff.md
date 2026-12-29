@@ -128,3 +128,7 @@ that exist. Human review needed: cash register screens. Not checked on a real ph
 Frontend only. The mock-ups show the choir's photo in every banner: the app draws windows instead, and shows
 the administrator's carousel photos on Cash and Songs. Monthly trends compare with the previous cash report.
 Not checked on a real phone.
+
+## Choir photos
+Never commit photos: the repository is public and they show minors. The administrator adds them in the app
+(Settings > Write the choir history) with the consent tick. Home redesign: waiting for the owner's picture.
