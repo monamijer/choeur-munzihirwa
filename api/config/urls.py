@@ -8,6 +8,7 @@ from attendance import views as attendance
 from backup import views as backup
 from cash import views as cash
 from members import views as members
+from notifications import views as notifications
 from members import history
 from reports import views as reports
 from songs import search
@@ -27,6 +28,8 @@ urlpatterns = [
     path("api/v1/me", accounts.me),
     path("api/v1/attendance", attendance.bundle),
     path("api/v1/attendance/sync", attendance.sync),
+    path("api/v1/notifications", notifications.mine),
+    path("api/v1/notifications/read", notifications.mark_read),
     path("api/v1/announcements", announcements.publish),
     path("api/v1/announcements/<uuid:announcement_id>", announcements.remove),
     path("api/v1/me/member", members.my_member),

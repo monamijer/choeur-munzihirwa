@@ -1,3 +1,4 @@
+import { showMessages } from "./inbox.js";
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, showHome } from "./auth.js";
@@ -16,14 +17,18 @@ async function share(body, trigger) {
   }
 }
 
-function publish() {
+export function publish() {
   show(
     form(t.newAnnouncement, [
       el("label", {}, t.message, el("textarea", { name: "body", rows: 6, maxLength: 1000, required: true })),
+      el("label", {}, t.audience, el("select", { name: "audience" },
+        el("option", { value: "", textContent: t.wholeChoir }),
+        ...["soprano", "alto", "tenor", "bass"].map((voice) => el("option", { value: voice, textContent: t[`voice_${voice}`] })))),
     ], t.publish, async (values) => {
       const response = await api("announcements", values);
       if (!response.ok) return response;
-      showHome();
+      await refresh();
+      showMessages();
     }),
     button(t.back, showHome, "link"),
   );
@@ -98,13 +103,7 @@ function fillAnnouncements(box) {
   // Two on the screen; "see all" shows the others in place.
   const cards = active.map((item, index) => Object.assign(card(item, false), { hidden: index >= 2 }));
   box.append(...cards);
-  if (cards.length > 2) {
-    const all = button(`${t.seeAll} \u203A`, () => {
-      for (const item of cards) item.hidden = false;
-      all.remove();
-    }, "link");
-    box.append(all);
-  }
+  box.append(button(`${t.seeAll} \u203A`, () => showMessages(), "link"));
   if (hidden.length) {
     const details = el("details", { className: "archived-list" });
     details.append(el("summary", { textContent: `${t.archived} (${hidden.length})` }));

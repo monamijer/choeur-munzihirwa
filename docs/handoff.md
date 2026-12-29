@@ -154,3 +154,15 @@ The app no longer asks for a consent tick (owner decision); guardians' consent r
 ## Name and parish
 "Chœur Mgr Christophe Munzihirwa" wherever it fits without harming the layout (owner rule: looks first).
 Parish: "Paroisse Saints Anges Gardiens de Namianda".
+
+## Notifications and messages
+- **Notifications** (`api/notifications`): one row per person and event, no sentence stored. Events: new
+  rehearsal, absent or late mark, declared/approved/rejected payment, approved account, message, new song.
+  Read state is kept per person and queued on the phone when offline. No push notifications.
+- **Messages** are the announcements, now with an audience (whole choir or one voice). Publishing needs
+  `announcements.write`. No private chat.
+- **Retention** (1 GB server): alerts 60 days and 50 per person; messages 180 days and 50 in all. Text only.
+- Both are pruned when a new one is created, not by a scheduled job.
+- Human review needed: migrations `notifications/0001` and `announcements/0002`, and who receives what.
+- Alerts are not in the encrypted backup (they expire anyway).
+- Gap: there is no way to reset a forgotten PIN.

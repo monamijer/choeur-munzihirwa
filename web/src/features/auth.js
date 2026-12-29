@@ -1,3 +1,4 @@
+import { forgetInbox, showHelp, showMessages, showNotifications } from "./inbox.js";
 import { showAbout } from "./about.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
@@ -167,11 +168,15 @@ function menuItems() {
   const { user } = session.get();
   const can = (permission) => user.permissions?.includes(permission);
   return [
-    can("members.read") && [t.members, () => showMembers(user)],
-    user.can_approve && [t.pendingAccounts, showPending],
-    user.can_approve && [t.rolesTitle, showAccounts],
-    [t.settings, showSettings],
-    [t.logout, logout],
+    [t.notifications, showNotifications, "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", "inbox"],
+    [t.messages, showMessages, "M3 6h18v12H3zM3 7l9 7 9-7", "inbox"],
+    can("members.read") && [t.members, () => showMembers(user), ICONS.people, "staff"],
+    user.can_approve && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
+    user.can_approve && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
+    [t.settings, showSettings, ICONS.gear, "app"],
+    [t.help, showHelp, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 2M12 17v.5", "app"],
+    [t.about, () => showAbout(showHome), ICONS.info, "app"],
+    [t.logout, logout, ICONS.exit, "exit"],
   ].filter(Boolean);
 }
 
@@ -183,6 +188,7 @@ function logout(item) {
     return true;
   }
   forget();
+  forgetInbox();
   localStorage.removeItem("carousel"); // Photos of members do not stay after signing out.
   // Sign out locally even when offline; the server session then expires on its own.
   api("auth/logout", {}).finally(() => { session.clear(); showLogin(); });

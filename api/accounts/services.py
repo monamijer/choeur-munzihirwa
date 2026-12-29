@@ -110,6 +110,9 @@ def approve(user, actor, voice):
     member.voice, member.voice_validated = voice, True
     member.save(update_fields=["voice", "voice_validated"])
     AuditLog.objects.create(actor=actor, action="account.approved", target=str(user.id))
+    from notifications import services as alerts  # Imported here: notifications reads accounts.
+
+    alerts.emit([user], "account_approved", user.pk)
 
 
 ADMIN_ROLE = "Administrator"

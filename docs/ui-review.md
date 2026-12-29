@@ -203,3 +203,7 @@ screen. The mock-up's "Teams" tab has no data in the app and was left out.
 Done: banner with the full choir name and the rotating photo, liturgical season with its cross, next rehearsal,
 song of the day, recent announcements, community card and the verse. Birthdays and dues stay below.
 The full name shows in the app bar from 80 rem; narrower screens keep "Chœur Munzihirwa".
+
+## Notifications, messages and menu (owner picture)
+Done: the bell opens a Notifications page (filters, read state, five per page), a separate Messages page, and a
+three-dot menu with icons. The picture's per-message detail text and system alerts beyond ours do not exist.

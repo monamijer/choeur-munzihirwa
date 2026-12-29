@@ -9,6 +9,7 @@ from announcements.views import latest
 from attendance.models import Rehearsal
 from members.permissions import allowed
 
+from notifications import services as alerts
 from .models import Song
 from .youtube import normalize
 
@@ -49,7 +50,7 @@ def library(request):
     """Songs and upcoming rehearsals: what every signed-in member keeps offline."""
     upcoming = Rehearsal.objects.filter(ends_at__gte=timezone.now()).order_by("starts_at").prefetch_related("songs")[:5]
     return Response({
-        "announcements": latest(),
+        "announcements": latest(request.user),
         "songs": SongSerializer(Song.objects.all(), many=True).data,
         "rehearsals": [
             {"id": str(r.id), "starts_at": r.starts_at, "place": r.place, "songs": [str(s.id) for s in r.songs.all()]}
@@ -63,7 +64,9 @@ def library(request):
 def create(request):
     data = SongSerializer(data=request.data)
     data.is_valid(raise_exception=True)
-    audit(request, "song.created", data.save().pk)
+    song = data.save()
+    audit(request, "song.created", song.pk)
+    alerts.emit([user for user in alerts.everyone() if user != request.user], "song", song.pk, song.title)
     return Response(data.data, status=201)
 
 

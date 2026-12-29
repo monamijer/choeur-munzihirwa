@@ -11,6 +11,7 @@ from accounts.models import AuditLog
 from members.models import Member
 from members.permissions import allowed
 
+from notifications import services as alerts
 from .models import Attendance, Rehearsal
 
 
@@ -64,6 +65,9 @@ def sync(request):
         _, is_new = Rehearsal.objects.get_or_create(id=item["id"], defaults=item)
         if is_new:
             AuditLog.objects.create(actor=request.user, action="rehearsal.created", target=str(item["id"]))
+            # A rehearsal entered long after the fact is not news.
+            if item["starts_at"] > timezone.now() - timedelta(days=1):
+                alerts.emit(alerts.everyone(), "rehearsal", item["id"], item["starts_at"].isoformat())
     marks = MarkSerializer(data=request.data.get("marks", []), many=True)
     marks.is_valid(raise_exception=True)
     conflicts, locked, now = [], [], timezone.now()
@@ -86,5 +90,7 @@ def sync(request):
             rehearsal=rehearsal, member=member,
             defaults={"status": mark["status"], "captured_at": mark["captured_at"], "received_late": late},
         )
+        if mark["status"] in ("absent", "late"):
+            alerts.emit([member.user], "attendance", rehearsal.id, mark["status"])
         AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
     return Response({"conflicts": conflicts, "locked": locked})

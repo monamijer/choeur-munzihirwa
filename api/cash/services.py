@@ -8,6 +8,7 @@ from django.utils import timezone
 from accounts.models import AuditLog, User
 from members.permissions import allowed
 
+from notifications import services as alerts
 from .models import CashEntry, DueSetting, PaymentRequest, Pledge
 
 FIRST_MONTH = date(2027, 1, 1)
@@ -106,6 +107,7 @@ def create_request(user, member, request_id, treasurer_id, amount, paid_on, note
     request = PaymentRequest.objects.create(
         pk=request_id, member=member, treasurer=treasurer, amount=amount, paid_on=paid_on, note=note)
     _log(user, "cash.request_created", request)
+    alerts.emit([treasurer], "payment_declared", request.pk, amount)
     return request, True
 
 
@@ -131,6 +133,7 @@ def approve_request(user, request_id):
     request.status, request.decided_at, request.decided_by = PaymentRequest.Status.APPROVED, timezone.now(), user
     request.save()
     _log(user, "cash.request_approved", request)
+    alerts.emit([request.member.user], "payment_approved", request.pk, request.amount)
     return request
 
 
@@ -148,6 +151,7 @@ def reject_request(user, request_id, reason):
     request.decided_at, request.decided_by = timezone.now(), user
     request.save()
     _log(user, "cash.request_rejected", request)
+    alerts.emit([request.member.user], "payment_rejected", request.pk, request.amount)
     return request
 
 
