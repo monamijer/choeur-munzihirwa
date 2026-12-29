@@ -44,6 +44,10 @@ function songRow(song, open) {
       el("strong", { textContent: song.title }),
       el("small", { textContent: detail }),
       ...(song.lyrics ? [el("span", { className: "blurb", textContent: song.lyrics.replace(/\s+/g, " ") })] : []),
+      // Signs of what the card opens; the whole card stays the single button.
+      el("span", { className: "pills" },
+        ...(song.lyrics ? [el("span", { textContent: t.readWords })] : []),
+        ...(song.video_url ? [el("span", { textContent: `\u25B6\uFE0E ${t.listen}` })] : [])),
     ),
   );
 }

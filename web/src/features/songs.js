@@ -1,8 +1,8 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { player, SEASONS, songList } from "./songList.js";
-import { season } from "../ui/liturgy.js";
 import { carousel } from "./memory.js";
+import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
@@ -90,10 +90,7 @@ export function summary() {
 export function showSongs() {
   tab("songs");
   const { nodes: [chips, search, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
-  const banner = el("header", { className: "page-banner" },
-    el("h2", { textContent: t.songs }),
-    el("p", { textContent: `${t.season} \u00B7 ${t[`season_${season()}`]}` }),
-    carousel());
+  const banner = pageHero("note", t.songs, t.songsMotto, carousel());
   const filters = el("div", { className: "page-side" }, search, chips,
     button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));

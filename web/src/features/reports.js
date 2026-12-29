@@ -1,3 +1,4 @@
+import { pageHero } from "../ui/pageHero.js";
 import { api, download } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
@@ -45,9 +46,21 @@ export async function showPresenceList() {
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const { rehearsals, members } = response.data;
   const STATES = ["present", "late", "absent", "excused"];
-  show(
-    el("h2", { textContent: t.presenceList }),
+  const sum = (state) => el("div", { className: `count ${state}` },
+    el("strong", { textContent: String(members.reduce((total, m) => total + m[state], 0)) }),
+    el("small", { textContent: t[`mark_${state}`] }));
+  const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search });
+  search.oninput = () => {
+    const query = search.value.toLocaleLowerCase();
+    for (const row of document.querySelectorAll(".list-table tbody tr")) {
+      row.hidden = !row.firstChild.textContent.toLocaleLowerCase().includes(query);
+    }
+  };
+  show(el("div", { className: "screen" },
+    pageHero("people", t.presenceList, t.presenceMotto),
     el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
+    el("div", { className: "counts" }, sum("present"), sum("absent"), sum("late")),
+    search,
     el(
       "table",
       { className: "list-table" },
@@ -79,5 +92,5 @@ export async function showPresenceList() {
       ),
     ),
     back,
-  );
+  ));
 }

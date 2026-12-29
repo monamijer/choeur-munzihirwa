@@ -177,3 +177,8 @@ Done: story and photo editor in Settings, reading section in Choir history, phot
 Done: banner (with a carousel photo when there is one), balance and the month's totals, actions, operations
 table with their status, late payers table, report shortcuts. The member screen uses the same language.
 No backend change: the month totals come from the existing cash report.
+
+## Mock-up pass (owner pictures)
+A shared banner (icon, title, motto, drawn windows or a carousel photo) on Cash, Attendance, Presence list,
+Songs and Me; tabs in the app bar from 62 rem. Phone layouts follow the mock-ups. Not reproduced, for lack of
+data: confirmation of a rehearsal, activity and period filters, song categories. The roll call sheet is unchanged.

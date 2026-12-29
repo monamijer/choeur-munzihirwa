@@ -2,6 +2,7 @@ import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { downloadButton } from "./reports.js";
 import { carousel } from "./memory.js";
+import { pageHero } from "../ui/pageHero.js";
 import { showCashReport } from "./cashReport.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
@@ -13,11 +14,21 @@ const problem = (response) => show(el("p", { className: "error", textContent: er
 
 const shortDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(language);
 
-// Wine banner; a choir photo of the carousel appears beside the title when the administrator added one.
-const banner = (title) => el("header", { className: "cash-banner" },
-  el("span", { className: "cash-note", textContent: "\u266B", ariaHidden: "true" }),
-  el("div", {}, el("h2", { textContent: title }), el("p", { textContent: t.cashMotto })),
-  carousel());
+const banner = () => pageHero("coins", t.cash, t.cashMotto, carousel());
+
+// "+12 %" against the month before; nothing when there is no earlier figure to compare with.
+function trend(now, before) {
+  if (!(before > 0)) return null;
+  const change = Math.round(((now - before) / before) * 100);
+  return el("em", { className: change < 0 ? "down" : "up", textContent: `${change < 0 ? "" : "+"}${change} %` });
+}
+
+function previousMonth() {
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString("sv");
+  const to = new Date(now.getFullYear(), now.getMonth(), 0).toLocaleDateString("sv");
+  return `reports/cash?from=${from}&to=${to}`;
+}
 
 const figure = (kind, mark, label, value) => el("div", { className: `cash-figure ${kind}` },
   el("span", { className: "cash-mark", textContent: mark, ariaHidden: "true" }),
@@ -31,20 +42,33 @@ function table(headings, rows, className = "") {
     el("tbody", {}, ...rows));
 }
 
-const RECENT = 8;
+const RECENT = 5;
 
 function entryRow(entry, index) {
   const signed = entry.direction === "out" ? -entry.amount : entry.amount;
   // A cancellation is a negative counter-entry; the line it cancels can no longer be cancelled.
   const state = entry.amount < 0 ? "reversal" : entry.cancellable ? "valid" : "voided";
   const category = t[`category_${entry.category}`];
-  return el("tr", { hidden: index >= RECENT },
+  const amount = `${signed < 0 ? "\u2212" : "+"}${money(Math.abs(signed))}`;
+  const open = () => showEntry(entry, amount, state);
+  // The label is a button for the keyboard; the whole line opens the entry on touch.
+  return el("tr", { hidden: index >= RECENT, className: state, onclick: open },
     el("td", { className: "date", textContent: shortDay(entry.occurred_on) }),
-    el("td", { className: "what" }, el("span", { textContent: entry.label || category })),
+    el("td", { className: "what" }, button(entry.label || category, open, "link")),
     el("td", { className: "kind", textContent: category }),
-    el("td", { className: `amount ${signed < 0 ? "out" : "in"}`, textContent: `${signed < 0 ? "\u2212" : "+"}${money(Math.abs(signed))}` }),
-    el("td", { className: "state" }, el("span", { className: `badge-${state}`, textContent: t[`entry_${state}`] }),
-      ...(entry.cancellable && can("cash.write", "cash.approve") ? [button(t.cancel, () => cancel(entry), "link")] : [])));
+    el("td", { className: `amount ${signed < 0 ? "out" : "in"}`, textContent: amount }),
+    el("td", { className: "state" }, el("span", { className: `badge-${state}`, textContent: t[`entry_${state}`] })));
+}
+
+function showEntry(entry, amount, state) {
+  tab("cash");
+  show(
+    el("h2", { textContent: entry.label || t[`category_${entry.category}`] }),
+    el("p", { className: "entry-amount", textContent: amount }),
+    el("p", { textContent: `${shortDay(entry.occurred_on)} \u00B7 ${t[`category_${entry.category}`]} \u00B7 ${t[`entry_${state}`]}` }),
+    ...(entry.cancellable && can("cash.write", "cash.approve") ? [button(t.cancel, () => cancel(entry), "secondary")] : []),
+    button(t.back, showCash, "link"),
+  );
 }
 
 export async function showCash() {
@@ -53,9 +77,10 @@ export async function showCash() {
   if (!response.ok) return problem(response);
   const { balance, entries, members, default: amount } = response.data;
   // The list above is cut at 50 lines: the totals of the month come from the report.
-  const [checks, month] = await Promise.all([
+  const [checks, month, last] = await Promise.all([
     api("cash/requests"),
     api(`reports/cash?from=${today().slice(0, 8)}01&to=${today()}`),
+    api(previousMonth()),
   ]);
   const late = members.filter((m) => m.late_months);
   const total = (name) => (month.ok ? money(month.data[name]) : "\u2014");
@@ -70,20 +95,30 @@ export async function showCash() {
       el("ul", {}, ...checks.data.to_check.filter((r) => r.status === "pending").map(checkRow)))]
     : [];
 
+  const monthly = (kind, mark, label, name) => {
+    const card = figure(kind, mark, label, total(name));
+    const change = month.ok && last.ok ? trend(month.data[name], last.data[name]) : null;
+    if (change) card.lastChild.append(change);
+    return card;
+  };
+  const balanceCard = figure("balance", "\u2197", t.balance, money(balance));
+  const change = month.ok ? trend(balance, month.data.opening) : null;
+  if (change) balanceCard.lastChild.append(el("span", { className: "since" }, change, ` ${t.sinceLastMonth}`));
+  const due = el("button", { type: "button", className: "cash-due", disabled: !can("cash.approve"), onclick: () => changeDefault(amount) },
+    el("span", { className: "cash-mark", textContent: "\u{1F465}\uFE0E", ariaHidden: "true" }),
+    el("span", {}, el("strong", { textContent: t.defaultDue }), el("small", { textContent: money(amount) })));
+
   show(el("div", { className: "cash-page" },
-    banner(t.cash),
-    el("div", { className: "cash-figures" },
-      figure("balance", "\u25CE", t.balance, money(balance)),
-      figure("in", "\u2191", t.monthIncome, total("income")),
-      figure("out", "\u2193", t.monthSpent, total("spent"))),
+    banner(),
+    el("div", { className: "cash-figures" }, balanceCard,
+      monthly("in", "\u2191", t.monthIncome, "income"),
+      monthly("out", "\u2193", t.monthSpent, "spent")),
     ...(can("cash.write")
       ? [el("div", { className: "cash-actions" },
-        button(`+ ${t.receive}`, () => record(members)),
-        button(`\u2212 ${t.spend}`, () => record(members, entries), "secondary"))]
+        button(`\u2913  ${t.receive}`, () => record(members)),
+        button(`\u2912  ${t.spend}`, () => record(members, entries), "spend"))]
       : []),
-    el("div", { className: "cash-due" },
-      el("span", {}, el("small", { textContent: t.defaultDue }), el("strong", { textContent: money(amount) })),
-      ...(can("cash.approve") ? [button(t.manageDue, () => changeDefault(amount), "link")] : [])),
+    due,
     el("div", { className: "cash-main" },
       ...waiting,
       panel(t.history,
@@ -199,27 +234,38 @@ export async function showDues() {
   const requests = await api("cash/requests");
   const mine = requests.ok ? requests.data.mine : [];
   const remaining = Math.max(0, s.year_due - s.year_paid);
+  const late = Boolean(s.late_months);
   show(el("div", { className: "cash-page member" },
-    banner(t.myDues),
-    el("div", { className: "cash-figures" },
-      figure(s.late_months ? "out" : "balance", s.late_months ? "!" : "\u2713", t.statDues, status(s)),
-      figure("in", "\u2191", `${t.paid} ${s.year}`, money(s.year_paid)),
-      figure("out", "\u2193", t.remaining, money(remaining))),
-    el("progress", { max: s.year_due || 1, value: Math.min(s.year_paid, s.year_due), ariaLabel: `${t.paid} ${s.year}` }),
+    banner(),
+    el("button", { type: "button", className: "cash-due big", onclick: () => changeMonthly(s.monthly) },
+      el("span", { className: "cash-mark", textContent: "\u{1F465}\uFE0E", ariaHidden: "true" }),
+      el("span", {}, el("strong", { textContent: t.myDues }), el("b", { textContent: money(s.monthly) }),
+        el("small", { textContent: `${t.monthlyAmount} \u00B7 ${t.changeAmount}` }))),
+    el("div", { className: `cash-status ${late ? "late" : "ok"}` },
+      el("span", { className: "cash-mark", textContent: late ? "!" : "\u2713", ariaHidden: "true" }),
+      el("span", {}, el("small", { textContent: t.colState }), el("strong", { textContent: status(s) }),
+        el("small", { textContent: `${s.year} : ${t.paid} ${money(s.year_paid)} \u00B7 ${t.remaining} ${money(remaining)}` }))),
     el("div", { className: "cash-actions" },
-      button(`+ ${t.declarePayment}`, showDeclare),
+      button(t.declarePayment, showDeclare),
       downloadButton("me/dues/sheet.pdf", "ma-fiche", t.pdfMySheet)),
     el("div", { className: "cash-main" },
       panel(t.myRequests, mine.length
         ? table([t.colDate, t.colLabel, t.colAmount, t.colState], mine.map(requestRow), "requests")
         : el("p", { textContent: t.noRequest }))),
-    el("aside", { className: "cash-panel" },
-      form(t.myMonthly, [field("amount", { type: "number", min: 100, value: s.monthly, required: true })], t.save, async (values) => {
-        const result = await api("me/dues", values);
-        if (!result.ok) return result;
-        showDues();
-      }),
-      el("p", { textContent: t.fromNextMonth }))));
+    el("p", { className: "cash-saying", textContent: t.choirSaying })));
+}
+
+function changeMonthly(current) {
+  tab("cash");
+  show(
+    form(t.myMonthly, [field("amount", { type: "number", min: 100, value: current, required: true })], t.save, async (values) => {
+      const result = await api("me/dues", values);
+      if (!result.ok) return result;
+      showDues();
+    }),
+    el("p", { textContent: t.fromNextMonth }),
+    button(t.back, showDues, "link"),
+  );
 }
 
 function requestRow(request) {
