@@ -1,7 +1,6 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { downloadButton } from "./reports.js";
-import { carousel } from "./memory.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showCashReport } from "./cashReport.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
@@ -14,7 +13,7 @@ const problem = (response) => show(el("p", { className: "error", textContent: er
 
 const shortDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(language);
 
-const banner = () => pageHero("coins", t.cash, t.cashMotto, carousel());
+const banner = () => pageHero("coins", t.cash, t.cashMotto);
 
 // "+12 %" against the month before; nothing when there is no earlier figure to compare with.
 function trend(now, before) {

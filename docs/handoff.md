@@ -147,5 +147,6 @@ the administrator's carousel photos on Cash and Songs. Monthly trends compare wi
 Not checked on a real phone.
 
 ## Choir photos
-Never commit photos: the repository is public and they show minors. The administrator adds them in the app
-(Settings > Write the choir history) with the consent tick. Home redesign: waiting for the owner's picture.
+The drawing in each banner and the photos take turns in the same place. Photos come from
+`web/src/assets/photos/` (owner decision: shipped with the app, therefore public) and from the history editor.
+The app no longer asks for a consent tick (owner decision); guardians' consent remains the owner's duty.

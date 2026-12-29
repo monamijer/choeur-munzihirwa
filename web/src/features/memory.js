@@ -1,9 +1,8 @@
-// The choir's written memory: read in "Choir history", edited from Settings, shown as a carousel in Songs.
-import { api, session } from "../core/api.js";
+// The choir's written memory: read in "Choir history", edited from Settings, its photos also pass in the banners.
+import { api } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { button, el, errorText, field, form, show, tab } from "./auth.js";
 
-const CACHE = "carousel";
 const MAX_LENGTH = 220000; // Same limit as the server.
 
 const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(language, { dateStyle: "long" });
@@ -65,7 +64,6 @@ function showForm(item, done) {
   let changed = false;
   const preview = el("div", { className: "story" });
   const message = el("p", { className: "error", role: "alert" });
-  const consent = el("input", { type: "checkbox", name: "consent" });
   const carousel = el("input", { type: "checkbox", name: "in_carousel", checked: item?.in_carousel ?? false });
   const picker = el("input", { type: "file", accept: "image/*", className: "sr-only" });
   const drawPreview = () => preview.replaceChildren(
@@ -95,11 +93,10 @@ function showForm(item, done) {
       el("label", { className: "photo-button" }, t.choosePhoto, picker),
       message,
       preview,
-      el("label", { className: "check" }, consent, el("span", { textContent: t.photoConsent })),
       el("label", { className: "check" }, carousel, el("span", { textContent: t.showInSongs })),
     ], t.save, async (values) => {
       const data = { title: values.title, body: values.body, happened_on: values.happened_on || null, in_carousel: carousel.checked };
-      if (changed) Object.assign(data, { photo, consent: consent.checked });
+      if (changed) data.photo = photo;
       const result = await api(item ? `history/${item.id}` : "history", data, item ? "PATCH" : "POST");
       if (!result.ok) return result;
       done();
@@ -107,49 +104,4 @@ function showForm(item, done) {
     button(t.back, done, "link"),
   );
   scrollTo(0, 0);
-}
-
-/** A banner and, next to it, the choir's photos. The banner takes the whole width when there are none. */
-export const besidePhotos = (banner) => el("div", { className: "hero-row" }, banner, carousel());
-
-/** Photos beside the Songs title: the saved copy first, then the current list. */
-export function carousel() {
-  const box = el("figure", { className: "carousel", hidden: true });
-  let items = JSON.parse(localStorage.getItem(CACHE)) ?? [];
-  let index = 0;
-  const image = el("img", { alt: "" });
-  const caption = el("figcaption");
-  box.append(image, caption);
-
-  function draw() {
-    box.hidden = !items.length;
-    if (box.hidden) return;
-    const item = items[index % items.length];
-    image.src = item.photo;
-    image.alt = item.title;
-    caption.textContent = item.title;
-  }
-
-  const next = () => {
-    index += 1;
-    draw();
-  };
-  box.onclick = next;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const timer = setInterval(() => (box.isConnected ? next() : clearInterval(timer)), 5000);
-  }
-  draw();
-  if (session.get()) {
-    api("history?carousel=1", undefined, "GET", { quiet: true }).then((response) => {
-      if (!response.ok) return;
-      items = response.data.map(({ title, photo }) => ({ title, photo }));
-      try {
-        localStorage.setItem(CACHE, JSON.stringify(items));
-      } catch {
-        // A full phone only loses the offline copy.
-      }
-      draw();
-    });
-  }
-  return box;
 }

@@ -16,7 +16,6 @@ import { hero } from "../ui/hero.js";
 import { verseCard } from "../ui/verse.js";
 import { homeHero } from "../ui/hero.js";
 import { homeAnnouncements } from "./announcements.js";
-import { besidePhotos } from "./memory.js";
 import { setMenu } from "../ui/menu.js";
 import { rememberTab } from "../ui/nav.js";
 
@@ -196,7 +195,7 @@ export function showHome() {
   tab("home");
   const current = season();
   const page = el("div", { className: "home-page" },
-    besidePhotos(homeHero()),
+    homeHero(),
     birthdays(),
     el("section", { className: "home-liturgy" },
       el("p", { className: "home-liturgy-label", textContent: t.liturgy }),

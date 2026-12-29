@@ -3,7 +3,6 @@ import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
 import { button, el, field, form, show, tab } from "./auth.js";
 import { pageHero } from "../ui/pageHero.js";
-import { besidePhotos } from "./memory.js";
 
 const KEY = "attendance";
 const STATUSES = ["present", "late", "absent", "excused"];
@@ -108,7 +107,7 @@ export function showAttendance() {
   const featured = coming[0] ?? rehearsals[0];
   const others = rehearsals.filter((r) => r !== featured);
   show(el("div", { className: "screen" },
-    besidePhotos(pageHero("calendar", t.tab_attendance, t.attendanceMotto)),
+    pageHero("calendar", t.tab_attendance, t.attendanceMotto),
     featured ? featuredCard(featured, coming.length > 0) : el("p", { textContent: t.noRehearsal }),
     el("div", { className: "screen-actions" },
       ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),

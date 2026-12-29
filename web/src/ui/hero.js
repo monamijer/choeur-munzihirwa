@@ -1,3 +1,4 @@
+import { slides } from "./slideshow.js";
 import t from "../core/i18n.js";
 import { themeToggle } from "./theme.js";
 
@@ -83,12 +84,7 @@ export function homeHero() {
   const box = node("section", "home-hero");
 
   const art = node("div", "home-hero-art");
-  // A choir photograph placed at public/home.jpg replaces the drawing.
-  const photo = new Image();
-  photo.alt = "";
-  photo.onload = () => art.replaceChildren(photo);
-  photo.src = "home.jpg";
-  art.append(sanctuary());
+  art.append(slides(sanctuary()));
 
   const motto = node("p", "home-motto");
   motto.lang = "la";
