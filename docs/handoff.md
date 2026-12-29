@@ -53,6 +53,8 @@ Then, in any order:
 - Routes under `api/v1/admin/`: `dashboard`, `activity` (filter `action`, cursor `before`, 50 per page), `sign-ins` (filter `result`, `refused` groups every refusal), `system`.
 - `system` returns only what an administrator can act on: database size, server time, time zone and counts (the screen adds the app version). By owner decision it shows no language, framework or dependency version and no setting that holds a secret.
 - Screen: `web/src/features/administration.js`, opened from the three-dots menu. Journals are tables with a filter and a "Show more" button.
+- Menu rule: the Administrator sees "Administration" instead of "Pending accounts" and "Members and roles" (both are inside it); other approvers keep those two entries.
+- Settings holds appearance, language and application rows only. Privacy, licence, choir history and the YouTube notices live in About, and About has no link back to Settings.
 - Action names are labelled by `action_<name>` keys in the three locale files; an unknown action shows its raw name.
 - Human review needed: right `admin.read`, the four routes. Swahili labels are mine and need a native reader.
 - Open question: where the activity journal is kept long term and for how long, because it names minors. The server time zone is UTC, as the database; screens show Africa/Lubumbashi.

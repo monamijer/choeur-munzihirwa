@@ -173,8 +173,9 @@ function menuItems() {
     [t.messages, showMessages, "M3 6h18v12H3zM3 7l9 7 9-7", "inbox"],
     can("members.read") && [t.members, () => showMembers(user), ICONS.people, "staff"],
     can("admin.read") && [t.administration, showAdministration, ICONS.shield, "staff"],
-    user.can_approve && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
-    user.can_approve && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
+    // The Administration screen already holds these two for the administrator
+    user.can_approve && !can("admin.read") && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
+    user.can_approve && !can("admin.read") && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
     [t.settings, showSettings, ICONS.gear, "app"],
     [t.help, showHelp, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 2M12 17v.5", "app"],
     [t.about, () => showAbout(showHome), ICONS.info, "app"],
