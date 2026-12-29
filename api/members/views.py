@@ -166,6 +166,27 @@ def presidents(request):
     return Response([term_card(term) for term in Presidency.objects.all()])
 
 
+@api_view(["PATCH"])
+def president_detail(request, term_id):
+    """Correct a term (name, start, end). The administrator only; every change is logged."""
+    if "presidents.write" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    changes = {}
+    if "name" in request.data:
+        changes["name"] = str(request.data["name"])
+    for key in ("started_on", "ended_on"):
+        if key in request.data:
+            raw = request.data[key]
+            value = parse_date(str(raw)) if raw else None
+            if (raw and value is None) or (key == "started_on" and value is None):
+                return Response({"code": "invalid_date"}, status=400)
+            changes[key] = value
+    try:
+        return Response(term_card(services.change_presidency(request.user, term_id, **changes)))
+    except services.PresidencyError as error:
+        return Response({"code": error.code}, status=error.status)
+
+
 @api_view(["POST"])
 def end_president(request, term_id):
     if "presidents.write" not in allowed(request.user):
@@ -179,6 +200,62 @@ def end_president(request, term_id):
         return Response({"code": error.code}, status=error.status)
 
 
-@api_view(["GET"])
+def _ceremony_failure(error):
+    return Response({"code": error.code, "names": error.names}, status=error.status)
+
+
+@api_view(["GET", "POST"])
 def alb_history(request):
-    return Response(services.alb_ceremonies())
+    """Everybody reads the ceremonies; the administrator and the president record a whole ceremony at once."""
+    if request.method == "GET":
+        return Response(services.alb_ceremonies())
+    if "alb.write" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    alb_date = parse_date(str(request.data.get("date", "")))
+    ids = request.data.get("members")
+    if alb_date is None:
+        return Response({"code": "invalid_date"}, status=400)
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        return Response({"code": "no_members"}, status=400)
+    try:
+        saved = services.record_ceremony(request.user, alb_date, ids)
+    except services.CeremonyError as error:
+        return _ceremony_failure(error)
+    return Response({"saved": saved}, status=201)
+
+
+@api_view(["GET", "PATCH"])
+def alb_day(request, day):
+    """One ceremony: staff with alb.write read its members and may move it to another date."""
+    if "alb.write" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    alb_date = parse_date(day)
+    if alb_date is None:
+        return Response({"code": "invalid_date"}, status=400)
+    if request.method == "GET":
+        members = services.ceremony_members(alb_date)
+        if not members:
+            return Response({"code": "not_found"}, status=404)
+        return Response({"date": alb_date, "members": members})
+    new_date = parse_date(str(request.data.get("date", "")))
+    if new_date is None:
+        return Response({"code": "invalid_date"}, status=400)
+    try:
+        moved = services.move_ceremony(request.user, alb_date, new_date)
+    except services.CeremonyError as error:
+        return _ceremony_failure(error)
+    return Response({"date": new_date, "count": moved})
+
+
+@api_view(["DELETE"])
+def alb_member(request, day, member_id):
+    if "alb.write" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    alb_date = parse_date(day)
+    if alb_date is None:
+        return Response({"code": "invalid_date"}, status=400)
+    try:
+        services.remove_from_ceremony(request.user, alb_date, member_id)
+    except services.CeremonyError as error:
+        return _ceremony_failure(error)
+    return Response(status=204)

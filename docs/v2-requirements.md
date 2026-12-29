@@ -34,8 +34,8 @@ Ticked means built and merged or pending review, not tested on real phones.
 - [x] Each profile shows the date the member took the alb, plus the history of alb takings and of presidents. (staff enter the date; "Histoire du chœur" in Me lists ceremonies and presidents; only the administrator edits presidents)
 
 ## Batch E: administration
-- [ ] Dashboard.
-- [ ] Settings: user accounts, login journal, activity journal (who did what and when), system information. (accounts and roles done; journals and system information open)
+- [x] Dashboard (Administrator only: accounts, members, minors, payments waiting, balance, refused sign-ins and actions in the last 24 hours).
+- [x] Settings: user accounts, login journal, activity journal (who did what and when), system information. (Administration screen in the three-dots menu)
 - [ ] Choir management, members, archive, trash, backup, about us, privacy policy. (members and backup done; archive, trash, about and privacy open)
 
 ## Batch F: home and songs
@@ -52,8 +52,8 @@ Ticked means built and merged or pending review, not tested on real phones.
 - [x] Presence list and roll call as tables, one line per person, date fixed while scrolling.
 - [x] No pinch or keyboard zoom for now.
 - [x] Phone back button stays in the app; reload keeps the open tab.
-- [ ] Bulk alb ceremony by the Administrator or the President role (see handoff, next task 0).
-- [ ] Choir history editable: president terms and ceremonies, with a log of every change (see handoff, next task -1).
+- [x] Bulk alb ceremony by the Administrator or the President role.
+- [x] Choir history editable: president terms and ceremonies, with a log of every change.
 
 ## Later (note for future contributors)
 - Writing directly inside the app.

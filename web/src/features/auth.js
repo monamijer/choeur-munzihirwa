@@ -5,6 +5,7 @@ import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
 import { api, leaveScreen, session } from "../core/api.js";
 import { showSettings } from "./settings.js";
+import { showAdministration } from "./administration.js";
 import { birthdays } from "./birthdays.js";
 import t, { LANGUAGES, language, setLanguage } from "../core/i18n.js";
 import { duesLine, showCash, showDues } from "./cash.js";
@@ -171,6 +172,7 @@ function menuItems() {
     [t.notifications, showNotifications, "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", "inbox"],
     [t.messages, showMessages, "M3 6h18v12H3zM3 7l9 7 9-7", "inbox"],
     can("members.read") && [t.members, () => showMembers(user), ICONS.people, "staff"],
+    can("admin.read") && [t.administration, showAdministration, ICONS.shield, "staff"],
     user.can_approve && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
     user.can_approve && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
     [t.settings, showSettings, ICONS.gear, "app"],
@@ -315,7 +317,7 @@ export function showMe() {
   });
 }
 
-async function showPending() {
+export async function showPending() {
   const response = await api("accounts/pending");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
@@ -340,7 +342,7 @@ async function showPending() {
     back));
 }
 
-async function showAccounts() {
+export async function showAccounts() {
   const response = await api("accounts");
   const back = button(t.back, showMe, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
