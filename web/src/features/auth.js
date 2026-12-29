@@ -18,6 +18,7 @@ import { homeHero } from "../ui/hero.js";
 import { homeAnnouncements } from "./announcements.js";
 import { besidePhotos } from "./memory.js";
 import { setMenu } from "../ui/menu.js";
+import { rememberTab } from "../ui/nav.js";
 
 const view = () => document.querySelector("#view");
 
@@ -128,11 +129,36 @@ export function tab(active) {
   // The old screen goes away at once; the ring shows while the new one loads
   leaveScreen();
   view().replaceChildren();
+  setTab(active, tabScreens());
+  rememberTab(active);
+  setMenu(menuItems());
+}
+
+function tabScreens() {
   const { permissions = [] } = session.get().user;
   const attendance = permissions.includes("attendance.read") ? { attendance: showAttendance } : {};
   const cash = permissions.includes("cash.read") || permissions.includes("cash.write") ? showCash : showDues;
-  setTab(active, { home: showHome, songs: showSongs, ...attendance, cash, me: showMe });
-  setMenu(menuItems());
+  return { home: showHome, songs: showSongs, ...attendance, cash, me: showMe };
+}
+
+/** Opens a tab by name; an unknown name, or one this role does not have, opens Home. */
+export function openTab(name) {
+  (tabScreens()[name] ?? showHome)();
+}
+
+/** The phone's back button: one level up, then to Home, then out of the app. */
+export function goUp() {
+  const back = [...view().querySelectorAll("button.link")].find((button) => button.textContent === t.back);
+  if (back) {
+    back.click();
+    return true;
+  }
+  const open = document.body.dataset.tab;
+  if (open && open !== "home") {
+    showHome();
+    return true;
+  }
+  return false;
 }
 
 // Administration lives behind the three dots; the tabs keep the daily tasks.

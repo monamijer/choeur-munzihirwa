@@ -2,7 +2,7 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 28 December 2026 (evening). Pull requests up to #26 are merged; the "feel" pass below is open. Tag `v1.0.0` exists but predates
+**Last updated:** 29 December 2026. Pull requests up to #30 are merged; the navigation fix below is open. Tag `v1.0.0` exists but predates
 the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
@@ -16,6 +16,14 @@ the redesign; the next release is `v1.1.0`, after birthdays, song search and a t
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
+-1. **Editable choir history (owner request).** Choir history must be correctable, not only appendable. Plan, as good
+   practice for records that matter: only the Administrator edits presidents (`presidents.write`) and only the
+   Administrator or President edits ceremonies (`alb.write`); every change is validated again (no overlap, no future
+   date, not before birth) and written to the activity log with the old and the new value (`presidency.changed`,
+   `alb.moved`, `alb.removed`); a confirmation before saving; a term is corrected or closed, never deleted.
+   - President term: `PATCH /api/v1/presidents/<id>` (name, start, end), form pre-filled, same checks as adding.
+   - Ceremony: open it to see its members; change its date (moves everyone) or remove one member (clears that alb date).
+   - Stories and photos: already editable in Settings (check that the Choir history screen links there for people who may edit).
 0. **Bulk alb ceremony (owner request, not built yet).** "Prise d'aube" is the ceremony that welcomes new choristers.
    The Administrator or a new **President** role (`alb.write`) records one ceremony for many members at once:
    a date and a checklist (search, select all) of members without an alb date, all or nothing, one `alb.set`
@@ -51,6 +59,15 @@ Then, in any order:
 - **No zoom for now (owner decision).** Viewport `maximum-scale=1, user-scalable=no`, `touch-action: manipulation`,
   and `ui/nozoom.js` (Ctrl+wheel, Ctrl +/-/0, iOS gestures). Browser menu zoom cannot be blocked. Blocking zoom hurts
   readers with low vision (WCAG 1.4.4): revisit before a public release by deleting `nozoom.js`, the CSS note and the viewport limits.
+
+## Navigation (owner request, 28 December night)
+- The phone's back button goes up one level inside the app: sub-screen, then Home, then it leaves. `ui/nav.js` keeps two
+  history entries (a guard and the app) and `goUp()` in `auth.js` presses the screen's own "Back" link.
+  Every sub-screen therefore needs `button(t.back, parent, "link")` (it already did, for the app bar chevron).
+- A reload returns to the tab that was open (`#songs`, `#me`, ...), not to Home. A sub-screen reopens as its tab:
+  screens hold their parent as a function, so they cannot be rebuilt from the address alone.
+- Checked in headless Chromium only (Back from a song, from Choir history, from Home; reload on Songs and in Choir history).
+  Not yet checked: Android Chrome, the installed app, iPhone Safari (no back button there, only the swipe).
 
 ## Requirements
 Item by item in `v2-requirements.md`.
