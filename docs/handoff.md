@@ -123,3 +123,8 @@ Human review needed: migration `songs/0003`.
 ## Cash dashboard
 Both Cash screens were redesigned (frontend only). The reports panel offers month, year and all, the periods
 that exist. Human review needed: cash register screens. Not checked on a real phone.
+
+## Mock-up pass
+Frontend only. The mock-ups show the choir's photo in every banner: the app draws windows instead, and shows
+the administrator's carousel photos on Cash and Songs. Monthly trends compare with the previous cash report.
+Not checked on a real phone.

@@ -201,6 +201,7 @@ const ICONS = {
   shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7v.5",
   exit: "M14 4H5v16h9M10 12h11M17 8l4 4-4 4",
+  camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
 
 function icon(name) {
@@ -216,7 +217,8 @@ function entry(name, title, hint, action) {
 }
 
 // Plain groups of rows, as in a messaging app's settings: no titles, no figures
-const section = (...items) => el("section", { className: "me-list" }, ...items);
+const section = (title, ...items) => el("section", { className: "card" },
+  ...(title ? [el("h3", { textContent: title })] : []), el("div", { className: "me-list" }, ...items));
 
 // "About" is the last group of Settings: open the screen there, not at the top.
 function showAbout() {
@@ -234,19 +236,24 @@ export function showMe() {
   const logoutButton = el("button", { type: "button", className: "me-logout", onclick: () => logout(logoutLabel) },
     icon("exit"), logoutLabel);
 
-  show(el("div", { className: "me-page" },
-    el("section", { className: "me-hero" },
-      picture,
-      el("div", {}, el("h2", { textContent: user.full_name }), el("small", { textContent: roles }))),
-    section(
+  const camera = el("button", { type: "button", className: "me-camera", ariaLabel: t.changePhoto, onclick: showProfile });
+  camera.append(icon("camera"));
+  const hero = el("header", { className: "hero me" },
+    el("div", { className: "me-photo" }, picture, camera),
+    el("div", {}, el("h2", { textContent: user.full_name }), el("strong", { textContent: roles }),
+      el("p", { textContent: t.meSaying })));
+
+  show(el("div", { className: "screen me-page" },
+    hero,
+    section(t.sectionAccount,
       entry("person", t.myProfile, t.hintProfile, showProfile),
       entry("money", t.myDues, t.hintDues, showDues),
       entry("heart", t.mySongs, t.hintSaved, showOnlineSongs),
       entry("gear", t.settings, t.hintSettings, showSettings)),
-    section(
+    section(t.sectionChoir,
       entry("people", t.choirDirectory, t.hintDirectory, showChoir),
       entry("book", t.choirHistory, t.hintHistory, showHistory)),
-    section(
+    section("",
       entry("shield", t.privacyTitle, t.hintPrivacy, () => showPrivacy(showMe)),
       entry("info", t.about, t.hintAbout, showAbout)),
     logoutButton));
