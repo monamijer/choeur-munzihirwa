@@ -207,3 +207,9 @@ The full name shows in the app bar from 80 rem; narrower screens keep "Chœur Mu
 ## Notifications, messages and menu (owner picture)
 Done: the bell opens a Notifications page (filters, read state, five per page), a separate Messages page, and a
 three-dot menu with icons. The picture's per-message detail text and system alerts beyond ours do not exist.
+
+## Ceremonies and terms
+Done: "Record an alb ceremony" (date, search, select all, count), a ceremony screen (change date, remove with a two-tap confirmation) and a prefilled form to correct a term. Controls appear only for the roles that hold the right. Checked at phone size; desktop and dark theme not re-checked.
+
+## Administration
+Figures in a grid (two columns on a phone, five from 45 rem), then plain list rows to the journals. Journals reuse the log table, with a filter and a "Show more" button. Checked at phone size; desktop and dark theme not re-checked.

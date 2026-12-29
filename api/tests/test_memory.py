@@ -11,7 +11,7 @@ from tests.test_members import headers
 
 pytestmark = pytest.mark.django_db
 PIN = "482915"
-ROLES = ["Administrator", "Secretary", "Choir master", "Discipline officer", "Treasurer"]
+ROLES = ["Administrator", "President", "Secretary", "Choir master", "Discipline officer", "Treasurer"]
 
 
 def send(client, auth, method, path, body=None):

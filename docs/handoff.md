@@ -2,7 +2,7 @@
 
 Read this first. Every pull request that changes behaviour updates it.
 
-**Last updated:** 29 December 2026. Pull requests up to #30 are merged; the navigation fix below is open. Tag `v1.0.0` exists but predates
+**Last updated:** 29 December 2026. Pull requests up to #30 are merged; the ceremony work and the administration screens below are open. Tag `v1.0.0` exists but predates
 the redesign; the next release is `v1.1.0`, after birthdays, song search and a test on real phones.
 
 ## Done in the interface
@@ -13,23 +13,11 @@ the redesign; the next release is `v1.1.0`, after birthdays, song search and a t
 | Attendance | Roll call and presence list are tables: one line per person, date and column letters stay under the app bar |
 | Cash | Treasurer and member screens in the shared layout |
 | Me | A plain row (picture, name, role) and grouped list rows, as in a messaging app; no figures, no titles |
+| Administration | Administrator only, in the three-dots menu: figures, activity journal, sign-in journal, system information, shortcuts to accounts and pending accounts |
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
--1. **Editable choir history (owner request).** Choir history must be correctable, not only appendable. Plan, as good
-   practice for records that matter: only the Administrator edits presidents (`presidents.write`) and only the
-   Administrator or President edits ceremonies (`alb.write`); every change is validated again (no overlap, no future
-   date, not before birth) and written to the activity log with the old and the new value (`presidency.changed`,
-   `alb.moved`, `alb.removed`); a confirmation before saving; a term is corrected or closed, never deleted.
-   - President term: `PATCH /api/v1/presidents/<id>` (name, start, end), form pre-filled, same checks as adding.
-   - Ceremony: open it to see its members; change its date (moves everyone) or remove one member (clears that alb date).
-   - Stories and photos: already editable in Settings (check that the Choir history screen links there for people who may edit).
-0. **Bulk alb ceremony (owner request, not built yet).** "Prise d'aube" is the ceremony that welcomes new choristers.
-   The Administrator or a new **President** role (`alb.write`) records one ceremony for many members at once:
-   a date and a checklist (search, select all) of members without an alb date, all or nothing, one `alb.set`
-   log entry per member plus `alb.ceremony`. Needs `President` in `accounts.services.ROLES`, `ROLE_PERMISSIONS`,
-   an endpoint `POST /api/v1/alb`, tests per role, and a screen reached from Choir history.
-   Members have UUID primary keys (send ids as strings). Block the whole ceremony if a member already has another date.
+0. Test the alb ceremony and Administration screens on a real phone with a few real-looking names (fictitious data only).
 1. Test on a real Android phone and an iPhone, against the real backend, including an offline roll call.
 
 Then, in any order:
@@ -60,6 +48,16 @@ Then, in any order:
   and `ui/nozoom.js` (Ctrl+wheel, Ctrl +/-/0, iOS gestures). Browser menu zoom cannot be blocked. Blocking zoom hurts
   readers with low vision (WCAG 1.4.4): revisit before a public release by deleting `nozoom.js`, the CSS note and the viewport limits.
 
+## Administration (batch E, first part)
+- New Django app `administration` with no model and no migration. Right `admin.read`, held by the Administrator only.
+- Routes under `api/v1/admin/`: `dashboard`, `activity` (filter `action`, cursor `before`, 50 per page), `sign-ins` (filter `result`, `refused` groups every refusal), `system`.
+- `system` returns versions, database engine and size, server time and counts. It never returns a setting that holds a secret.
+- Screen: `web/src/features/administration.js`, opened from the three-dots menu. Journals are tables with a filter and a "Show more" button.
+- Action names are labelled by `action_<name>` keys in the three locale files; an unknown action shows its raw name.
+- Human review needed: right `admin.read`, the four routes. Swahili labels are mine and need a native reader.
+- Open question: where the activity journal is kept long term and for how long, because it names minors. The server time zone is UTC, as the database; screens show Africa/Lubumbashi.
+- Not done in batch E: archive and trash (they need new fields and migrations) and real-time payment alerts.
+
 ## Navigation (owner request, 28 December night)
 - The phone's back button goes up one level inside the app: sub-screen, then Home, then it leaves. `ui/nav.js` keeps two
   history entries (a guard and the app) and `goUp()` in `auth.js` presses the screen's own "Back" link.
@@ -68,6 +66,20 @@ Then, in any order:
   screens hold their parent as a function, so they cannot be rebuilt from the address alone.
 - Checked in headless Chromium only (Back from a song, from Choir history, from Home; reload on Songs and in Choir history).
   Not yet checked: Android Chrome, the installed app, iPhone Safari (no back button there, only the swipe).
+
+## Alb ceremonies and president terms (owner request)
+- New role **President** (`alb.write`, plus read and attendance read). The Administrator also has `alb.write`.
+- Record a ceremony (Choir history, button "Record an alb ceremony"): one date, a searchable checklist of members who have
+  no alb date, "select all". All or nothing; a member who already has another date, a date before a birth date or in
+  the future refuses the whole ceremony and the screen names the members concerned. `POST /api/v1/alb`.
+- Correct a ceremony (Administrator and President): open it, move its date (`PATCH /api/v1/alb/<day>`, moves everyone) or remove
+  one member (`DELETE /api/v1/alb/<day>/members/<id>`, a first tap arms the button, a second confirms). Staff see every
+  member of a ceremony; other people see only those who chose to show their alb date.
+- Correct a president term (Administrator only): `PATCH /api/v1/presidents/<id>`, same checks as adding. Terms are corrected
+  or closed, never deleted.
+- Log: `alb.set` (one per member), `alb.ceremony`, `alb.moved` (old>new:count), `alb.removed`, `presidency.changed`
+  (one row per changed field, old>new, cut at 80 characters). Human review needed: rights `alb.write`, the role list, these endpoints.
+- Members have UUID primary keys: ids travel as strings. Swahili strings are mine and need a native speaker.
 
 ## Requirements
 Item by item in `v2-requirements.md`.

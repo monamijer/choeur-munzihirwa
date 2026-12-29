@@ -855,3 +855,15 @@ body:has(.home-page) #status:empty { display: none; }
   .sub.inbox > .filters { grid-column: 1; }
   .sub.inbox > .filters ~ .alerts { grid-column: 2; }
 }
+
+/* Administration: figures in two columns on phones, five on wide screens */
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.figures li { display: grid; gap: 2px; padding: 12px; background: var(--surface); border: 1px solid var(--line); }
+.figures strong { font-size: 1.35rem; }
+.figures small { color: var(--muted); }
+.log select { width: 100%; margin-bottom: 10px; }
+.log tbody small { display: block; color: var(--muted); }
+.log thead th { position: sticky; top: 0; background: var(--surface); }
+@media (min-width: 720px) {
+  .figures { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
