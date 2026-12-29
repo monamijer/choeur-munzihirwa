@@ -193,21 +193,42 @@ export function avatar(name) {
   return el("span", { className: "avatar", textContent: initials, ariaHidden: "true" });
 }
 
+// Static drawings only: the cross of the season and the gathered choir.
+function drawing(className, viewBox, markup) {
+  const box = el("span", { className, ariaHidden: "true" });
+  box.innerHTML = `<svg viewBox="${viewBox}">${markup}</svg>`;
+  return box;
+}
+
+const CROSS = '<path class="wood" d="M44 8h12v24h28v12H56v72H44V44H16V32h28z"/><path class="drape" d="M20 32c18 20 44 20 62 0l4 10C74 54 64 58 62 60c4 22 2 40-4 56-6-18-6-36-6-52-14 2-26-8-36-22z"/>';
+const PEOPLE = [12, 34, 56, 78, 100, 122, 144, 166].map((x, i) =>
+  `<circle cx="${x}" cy="${i % 2 ? 22 : 30}" r="8"/><path d="M${x - 13} 70c0-42 26-42 26 0z"/>`).join("");
+
 export function showHome() {
   tab("home");
   const current = season();
+  const open = (index) => document.querySelectorAll("#tabs button")[index]?.click();
   const page = el("div", { className: "home-page" },
     homeHero(),
-    birthdays(),
-    el("section", { className: "home-liturgy" },
-      el("p", { className: "home-liturgy-label", textContent: t.liturgy }),
-      el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
-      verseCard()),
+    el("section", { className: `home-liturgy ${current}` },
+      drawing("home-cross", "0 0 100 120", CROSS),
+      el("div", {},
+        el("h3", { textContent: t.liturgy }),
+        el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
+        el("p", { textContent: t[`season_text_${current}`] }),
+        button(`${t.discover} \u203A`, () => open(1), "secondary"))),
     el("section", { className: "home-activity" },
       el("h3", { textContent: t.homeActivity }),
       summary()),
     songCard(),
     homeAnnouncements(),
+    el("section", { className: "home-choir" },
+      el("h3", { textContent: t.communityTitle }),
+      el("p", { textContent: t.communityMotto }),
+      drawing("home-people", "0 0 178 60", PEOPLE),
+      button(`${t.communityButton} \u203A`, showChoir)),
+    el("section", { className: "home-quote" }, verseCard()),
+    birthdays(),
     el("section", { className: "home-dues" },
       el("h3", { textContent: t.homeDues }),
       duesLine()),

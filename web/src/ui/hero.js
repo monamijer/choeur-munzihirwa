@@ -46,7 +46,6 @@ export function hero() {
   return box;
 }
 
-const GREETING_KEYS = ["homeWelcomeMorning", "homeWelcomeAfternoon", "homeWelcomeEvening"];
 
 /** Three lancets, the rose window and altar candles. Drawn in code, so it works offline. */
 export function sanctuary() {
@@ -78,29 +77,19 @@ export function sanctuary() {
 
 const node = (tag, className, textContent = "") => Object.assign(document.createElement(tag), { className, textContent });
 
+const CLEF = "M13 21c-3 1-5-2-3-3m4 4c1 0 2-1 2-3L12 6c-.4-3 2-5 3-4s0 5-2 7-6 4-6 8 5 6 8 4 2-6-2-6-4 4-2 5";
+
 export function homeHero() {
-  const hour = new Date().getHours();
-  const slot = hour < 12 ? 0 : hour < 18 ? 1 : 2;
   const box = node("section", "home-hero");
-
-  const art = node("div", "home-hero-art");
-  art.append(slides(sanctuary()));
-
+  const copy = node("div", "home-hero-copy");
+  const clef = shape("svg", { viewBox: "0 0 24 24", class: "home-clef", "aria-hidden": "true" });
+  clef.append(shape("path", { d: CLEF }));
   const motto = node("p", "home-motto");
   motto.lang = "la";
-  motto.append(node("span", "", "Unum cor,"), " ", node("span", "", "una vox."));
-  const cta = node("button", "home-cta", t.homeExploreSongs);
-  cta.type = "button";
-  cta.onclick = () => document.querySelector("#tabs button:nth-child(2)")?.click();
-
-  const copy = node("div", "home-hero-copy");
-  copy.append(
-    node("p", "home-hello", t[GREETING_KEYS[slot]]),
-    motto,
-    node("p", "home-meaning", t.motto),
-    node("p", "home-lead", t.homeWelcomeLead),
-    cta,
-  );
+  motto.append(node("span", "", "Unum Cor,"), " ", node("span", "", "Una Vox"));
+  copy.append(clef, node("p", "home-name", "Chœur Mgr Christophe Munzihirwa"), motto, node("p", "home-meaning", t.homeMotto));
+  const art = node("div", "home-hero-art");
+  art.append(slides(sanctuary()));
   box.append(copy, art);
   return box;
 }

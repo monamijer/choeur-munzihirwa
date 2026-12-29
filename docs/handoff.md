@@ -150,3 +150,7 @@ Not checked on a real phone.
 The drawing in each banner and the photos take turns in the same place. Photos come from
 `web/src/assets/photos/` (owner decision: shipped with the app, therefore public) and from the history editor.
 The app no longer asks for a consent tick (owner decision); guardians' consent remains the owner's duty.
+
+## Name and parish
+"Chœur Mgr Christophe Munzihirwa" wherever it fits without harming the layout (owner rule: looks first).
+Parish: "Paroisse Saints Anges Gardiens de Namianda".

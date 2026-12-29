@@ -95,7 +95,16 @@ function fillAnnouncements(box) {
     box.append(el("p", { textContent: t.noAnnouncement }));
     return;
   }
-  active.forEach((item) => box.append(card(item, false)));
+  // Two on the screen; "see all" shows the others in place.
+  const cards = active.map((item, index) => Object.assign(card(item, false), { hidden: index >= 2 }));
+  box.append(...cards);
+  if (cards.length > 2) {
+    const all = button(`${t.seeAll} \u203A`, () => {
+      for (const item of cards) item.hidden = false;
+      all.remove();
+    }, "link");
+    box.append(all);
+  }
   if (hidden.length) {
     const details = el("details", { className: "archived-list" });
     details.append(el("summary", { textContent: `${t.archived} (${hidden.length})` }));

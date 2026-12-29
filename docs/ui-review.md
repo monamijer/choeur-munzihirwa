@@ -198,3 +198,8 @@ Done: photos replace the drawing inside the banner, every 3 seconds, on all scre
 ## Secondary screens (owner mock-up)
 Done: Members, Accounts to validate, Members and roles (tabs Members and Roles), Settings and a new About
 screen. The mock-up's "Teams" tab has no data in the app and was left out.
+
+## Home (owner picture)
+Done: banner with the full choir name and the rotating photo, liturgical season with its cross, next rehearsal,
+song of the day, recent announcements, community card and the verse. Birthdays and dues stay below.
+The full name shows in the app bar from 80 rem; narrower screens keep "Chœur Munzihirwa".

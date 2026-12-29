@@ -9,7 +9,7 @@ export function showLicense(goBack) {
   const fullText = el("pre", { className: "license-text", lang: "en", textContent: "\u2026" });
   show(
     el("h2", { textContent: t.licenseTitle }),
-    el("p", { textContent: t.licenseSummary }),
+    el("p", { className: "license-summary", textContent: t.licenseSummary }),
     el("p", {}, el("a", { href: SOURCE, textContent: t.sourceCode, target: "_blank", rel: "noopener noreferrer" })),
     el("small", { textContent: t.fontCredits }),
     fullText,

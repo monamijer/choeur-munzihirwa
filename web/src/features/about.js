@@ -12,7 +12,7 @@ export function showAbout(goBack) {
   const again = () => showAbout(goBack);
   show(el("div", { className: "sub about" },
     pageHero("note", t.about, t.motto),
-    el("h3", { textContent: "Chœur Munzihirwa" }),
+    el("h3", { textContent: "Chœur Mgr Christophe Munzihirwa" }),
     el("p", { textContent: t.communityText }),
     el("p", { textContent: t.aboutText }),
     el("div", { className: "card me-list" },
@@ -23,7 +23,7 @@ export function showAbout(goBack) {
     el("p", { textContent: t.privacyText }),
     youtubeLinks(),
     el("div", { className: "card brand" }, el("img", { src: "logo.svg", alt: "" }),
-      el("strong", { textContent: "Chœur Munzihirwa" }), el("em", { textContent: "Unum cor, una vox" })),
+      el("strong", { textContent: "Chœur Mgr Christophe Munzihirwa" }), el("em", { textContent: "Unum cor, una vox" })),
     el("footer", { className: "app-credits" },
       el("span", { textContent: `${t.version} ${__APP_VERSION__} \u00B7 ` }),
       el("a", { href: "https://github.com/monamijer", textContent: t.developedBy, target: "_blank", rel: "noopener noreferrer" })),
