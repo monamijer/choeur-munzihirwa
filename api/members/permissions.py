@@ -6,7 +6,7 @@ ROLL, TAKE = "attendance.read", "attendance.write"
 SONGS = "songs.write"
 CASH_READ, CASH_WRITE, CASH_APPROVE = "cash.read", "cash.write", "cash.approve"
 ROLE_PERMISSIONS = {
-    "Administrator": {READ, WRITE, ROLL, TAKE, SONGS, CASH_READ, CASH_APPROVE, "backup", "announcements.write", "presidents.write", "history.write"},
+    "Administrator": {READ, WRITE, ROLL, TAKE, SONGS, CASH_READ, CASH_APPROVE, "backup", "announcements.write", "presidents.write", "history.write", "feedback.read"},
     "Secretary": {READ, WRITE, ROLL, "announcements.write"},
     "Choir master": {READ, ROLL, SONGS},
     "Discipline officer": {READ, ROLL, TAKE},

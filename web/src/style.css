@@ -855,3 +855,8 @@ body:has(.home-page) #status:empty { display: none; }
   .sub.inbox > .filters { grid-column: 1; }
   .sub.inbox > .filters ~ .alerts { grid-column: 2; }
 }
+
+/* Help: the suggestion box. */
+.feedback { display: grid; gap: 8px; }
+.feedback h3, .feedback p { margin: 0; }
+.feedback textarea { box-sizing: border-box; width: 100%; font: inherit; }
