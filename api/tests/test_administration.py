@@ -71,4 +71,4 @@ def test_system_information_has_no_secret(client):
     data = send(client, headers("Administrator"), "get", "admin/system").json()
     assert data["counts"]["accounts"] >= 1
     assert "SECRET" not in str(data).upper()
-    assert set(data) >= {"python", "django", "database", "server_time", "time_zone", "counts"}
+    assert set(data) == {"database_bytes", "server_time", "time_zone", "counts"}

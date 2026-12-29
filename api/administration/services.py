@@ -1,9 +1,6 @@
 """Figures and journals for the administrator. Read only: nothing here changes data."""
-import platform
-import sys
 from datetime import timedelta
 
-import django
 from django.conf import settings
 from django.db import connection
 from django.db.models import Sum
@@ -73,21 +70,17 @@ def sign_ins(before=None, result="", limit=PAGE):
 
 
 def system():
-    engine = connection.vendor
     size = None
-    if engine == "sqlite" and connection.settings_dict["NAME"] != ":memory:":
+    if connection.vendor == "sqlite" and connection.settings_dict["NAME"] != ":memory:":
         try:
             size = connection.settings_dict["NAME"].stat().st_size
         except (AttributeError, OSError):
             size = None
+    # Only what the administrator can act on: no language, framework or version numbers
     return {
-        "python": sys.version.split()[0],
-        "django": django.get_version(),
-        "system": platform.system(),
-        "database": {"engine": engine, "bytes": size},
+        "database_bytes": size,
         "server_time": timezone.now(),
         "time_zone": settings.TIME_ZONE,
-        "debug": settings.DEBUG,
         "counts": {
             "accounts": User.objects.count(),
             "members": Member.objects.count(),

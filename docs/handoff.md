@@ -51,7 +51,7 @@ Then, in any order:
 ## Administration (batch E, first part)
 - New Django app `administration` with no model and no migration. Right `admin.read`, held by the Administrator only.
 - Routes under `api/v1/admin/`: `dashboard`, `activity` (filter `action`, cursor `before`, 50 per page), `sign-ins` (filter `result`, `refused` groups every refusal), `system`.
-- `system` returns versions, database engine and size, server time and counts. It never returns a setting that holds a secret.
+- `system` returns only what an administrator can act on: database size, server time, time zone and counts (the screen adds the app version). By owner decision it shows no language, framework or dependency version and no setting that holds a secret.
 - Screen: `web/src/features/administration.js`, opened from the three-dots menu. Journals are tables with a filter and a "Show more" button.
 - Action names are labelled by `action_<name>` keys in the three locale files; an unknown action shows its raw name.
 - Human review needed: right `admin.read`, the four routes. Swahili labels are mine and need a native reader.

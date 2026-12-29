@@ -174,12 +174,10 @@ async function showSystem(goBack) {
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
   const data = response.data;
   const rows = [
+    [t.version, __APP_VERSION__],
     [t.sysServerTime, when(data.server_time)],
     [t.sysTimeZone, data.time_zone],
-    [t.sysDatabase, [data.database.engine, data.database.bytes === null ? "" : megabytes(data.database.bytes)].filter(Boolean).join(" · ")],
-    ["Python", data.python],
-    ["Django", data.django],
-    [t.sysDebug, data.debug ? t.yes : t.no],
+    ...(data.database_bytes === null ? [] : [[t.sysDatabase, megabytes(data.database_bytes)]]),
     [t.adminAccounts, data.counts.accounts],
     [t.members, data.counts.members],
     [t.sysRehearsals, data.counts.rehearsals],
