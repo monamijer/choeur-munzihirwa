@@ -14,7 +14,7 @@ import { showSongs, summary, songCard } from "./songs.js";
 import { showMembers } from "./members.js";
 import { showHistory } from "./history.js";
 import { showChoir, showProfile, voiceSelect } from "./profile.js";
-import { season } from "../ui/liturgy.js";
+import { colour, readingsUrl, season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
 import { verseCard } from "../ui/verse.js";
@@ -225,6 +225,11 @@ export function showHome() {
         el("h3", { textContent: t.liturgy }),
         el("p", { className: "home-liturgy-season", textContent: t[`season_${current}`] }),
         el("p", { textContent: t[`season_text_${current}`] }),
+        el("p", { className: "home-colour" },
+          el("span", { className: `colour-dot ${colour()}`, ariaHidden: "true" }),
+          `${t.colourOfDay} : ${t[`colour_${colour()}`]}`),
+        el("a", { className: "home-readings", href: readingsUrl(), target: "_blank", rel: "noopener noreferrer", textContent: `${t.readingsToday} \u203A` }),
+        el("small", { className: "home-source", textContent: t.readingsSource }),
         button(`${t.discover} \u203A`, () => open(1), "secondary"))),
     el("section", { className: "home-activity" },
       el("h3", { textContent: t.homeActivity }),

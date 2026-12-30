@@ -45,3 +45,4 @@ docs/         handoff.md, v2-requirements.md, ui-review.md, intent.md, spec.md
 ## Release
 - Work and test locally. Deploy only when releasing `v1.0.0` (manual workflow).
 - Local database: `DJANGO_DEBUG=1 python manage.py migrate` after each pull that adds a migration.
+- Texts of the Mass (readings, psalms, prayers) are never copied into the repository or the app: link to the publisher. Only public-domain texts, with their source named in `docs/handoff.md`, may be stored.

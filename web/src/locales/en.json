@@ -590,5 +590,13 @@
   "trashEmpty": "The trash is empty.",
   "kind_announcement": "Announcement",
   "kind_song": "Song",
-  "erasedOn": "erased on"
+  "erasedOn": "erased on",
+  "colourOfDay": "Colour of the day",
+  "colour_white": "white",
+  "colour_green": "green",
+  "colour_violet": "violet",
+  "colour_red": "red",
+  "colour_rose": "rose",
+  "readingsToday": "Psalm and readings of the day",
+  "readingsSource": "Texts from AELF, in French, opened on its website."
 }

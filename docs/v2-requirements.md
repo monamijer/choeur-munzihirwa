@@ -39,7 +39,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 - [x] Choir management, members, archive, trash, backup, about us, privacy policy. (archive of former members and a 30-day trash for announcements and songs inside Administration)
 
 ## Batch F: home and songs
-- [ ] Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first. (season and a fixed rotation of verses done; daily psalm, readings, color and Bible open)
+- [ ] Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first. (done: season, liturgical colour computed offline, link to the AELF readings of the day, by owner decision since the AELF texts are all rights reserved; open: the Bible, public-domain translations only)
 - [ ] Songs tab filled by a dependency that collects videos from Christian platforms and YouTube, and downloads scores that are free of rights. Licence check is mandatory. (links added by hand, by owner decision; scores open)
 
 ## Batch G: delivery

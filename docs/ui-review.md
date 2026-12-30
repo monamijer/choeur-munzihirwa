@@ -216,3 +216,6 @@ Figures in a grid (two columns on a phone, five from 45 rem), then plain list ro
 
 ## Archive and trash
 Two plain list rows inside Administration. Each item has one "Restore" button and, in the trash, the day it will be erased. An empty list says so in one sentence. Checked at phone size; desktop and dark theme not re-checked.
+
+## Liturgy block on Home
+Under the season: a coloured dot with the colour of the day, then one link to the day's readings. Dots are drawn, not images, so they follow both themes. Checked at phone size in French; English and Swahili strings are shown but not looked at on screen.

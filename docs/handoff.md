@@ -25,7 +25,8 @@ Then, in any order:
 - The bell also lists announcements archived on Home.
 - The Excel downloads of the cash reports are still there; the owner only asked to remove the presence one.
 - Birthdays in the header notifications (they show on Home).
-- The verse on Home rotates through four fixed verses. It is not the psalm of the day.
+- The verse on Home rotates through four fixed verses. The psalm of the day opens on the AELF site (see "Liturgy on Home").
+- The Bible (batch F, second part): see "Liturgy on Home" for the licence rule.
 - Scores that are free of rights (batch F), with a licence check for each source.
 - A choir photo can replace the Home drawing as `web/public/home.jpg`, only with consent from
   everyone pictured (guardians for minors): the repository is public.
@@ -47,6 +48,13 @@ Then, in any order:
 - **No zoom for now (owner decision).** Viewport `maximum-scale=1, user-scalable=no`, `touch-action: manipulation`,
   and `ui/nozoom.js` (Ctrl+wheel, Ctrl +/-/0, iOS gestures). Browser menu zoom cannot be blocked. Blocking zoom hurts
   readers with low vision (WCAG 1.4.4): revisit before a public release by deleting `nozoom.js`, the CSS note and the viewport limits.
+
+## Liturgy on Home (batch F, first part)
+- Owner decision (30 December): the app does not copy the texts of the Mass.
+- Colour of the day is computed on the phone in `web/src/ui/liturgy.js` (`colour()`): seasons, Holy Week, Pentecost, Trinity, Corpus Christi, Sacred Heart, Christ the King and the main fixed feasts. Memorials of saints are not included, so a weekday can differ; the AELF page is the reference.
+- Psalm and readings: one link, `readingsUrl()`, to `aelf.org/<date>/afrique/messe`, opened in a new tab. Texts stay on the AELF site.
+- Why: the AELF texts are published "© AELF, all rights reserved", and the terms of its API could not be read. The repository is public. To show the texts inside the app, get written permission from AELF first.
+- Bible (not done): only translations in the public domain, one source checked per language before any data is added. Candidates, unchecked as data sources: Crampon 1923 (French), World English Bible (English). Swahili has no verified free source yet. Plan the data per book, loaded on demand and kept offline.
 
 ## Administration (batch E, first part)
 - New Django app `administration` with no model and no migration. Right `admin.read`, held by the Administrator only.

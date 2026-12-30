@@ -867,3 +867,14 @@ body:has(.home-page) #status:empty { display: none; }
 @media (min-width: 720px) {
   .figures { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* Liturgical colour of the day on Home */
+.home-colour { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+.colour-dot { width: 0.85em; height: 0.85em; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.colour-dot.white { background: #fff; }
+.colour-dot.green { background: #2f6b3a; }
+.colour-dot.violet { background: #5b3a8a; }
+.colour-dot.red { background: #a32424; }
+.colour-dot.rose { background: #e39ab0; }
+.home-readings { display: inline-block; margin-top: 6px; font-weight: 600; }
+.home-source { display: block; color: var(--muted); margin-bottom: 8px; }
