@@ -13,7 +13,7 @@ the redesign; the next release is `v1.1.0`, after birthdays, song search and a t
 | Attendance | Roll call and presence list are tables: one line per person, date and column letters stay under the app bar |
 | Cash | Treasurer and member screens in the shared layout |
 | Me | A plain row (picture, name, role) and grouped list rows, as in a messaging app; no figures, no titles |
-| Administration | Administrator only, in the three-dots menu: figures, activity journal, sign-in journal, system information, shortcuts to accounts and pending accounts |
+| Administration | Administrator only, in the three-dots menu: figures, activity journal, sign-in journal, system information, archive of former members, trash, shortcuts to accounts and pending accounts |
 | App bar | Back chevron on sub-screens, bell listing the latest announcements with an unread badge |
 
 ## Next task
@@ -58,7 +58,10 @@ Then, in any order:
 - Action names are labelled by `action_<name>` keys in the three locale files; an unknown action shows its raw name.
 - Human review needed: right `admin.read`, the four routes. Swahili labels are mine and need a native reader.
 - Open question: where the activity journal is kept long term and for how long, because it names minors. The server time zone is UTC, as the database; screens show Africa/Lubumbashi.
-- Not done in batch E: archive and trash (they need new fields and migrations) and real-time payment alerts.
+- Trash (batch E, second part): deleting an announcement or a song sets `deleted_at` instead of erasing the row (migrations `announcements.0003`, `songs.0005`, nullable, no data change). Code that lists them must use the `live` manager; `objects` still returns every row. The Administrator reads `GET admin/trash` (`admin.read`) and restores with `POST admin/trash/<announcement|song>/<id>/restore` (`trash.write`). Items are erased for good after 30 days, when the trash is opened; the count goes to the journal as `trash.purged`, and a restore as `trash.restored`.
+- Archive: no new field. A former member is a member with status `former`; the Archive screen lists them and "Restore" sets the status back to `active` through the existing member update (logged as `member.updated`).
+- Human review needed: the two migrations, the right `trash.write`, the purge after 30 days.
+- Not done in batch E: real-time payment alerts. Members, payments and rehearsals are never deleted, by design, so they have no trash.
 
 ## Navigation (owner request, 28 December night)
 - The phone's back button goes up one level inside the app: sub-screen, then Home, then it leaves. `ui/nav.js` keeps two

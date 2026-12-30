@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
-import { button, el, errorText, show, showAccounts, showPending, tab } from "./auth.js";
+import { avatar, button, el, errorText, show, showAccounts, showPending, tab } from "./auth.js";
 
 const ZONE = "Africa/Lubumbashi";
 
@@ -54,6 +54,8 @@ export async function showAdministration() {
       button(t.activityJournal, () => showJournal(showAdministration), "row"),
       button(t.signInJournal, () => showSignIns(showAdministration), "row"),
       button(t.systemInfo, () => showSystem(showAdministration), "row"),
+      button(t.archiveTitle, () => showArchive(showAdministration), "row"),
+      button(t.trashTitle, () => showTrash(showAdministration), "row"),
       button(t.rolesTitle, showAccounts, "row"),
       button(t.pendingAccounts, showPending, "row"),
     ),
@@ -197,6 +199,75 @@ async function showSystem(goBack) {
         el("tbody", {}, ...rows.map(([label, value]) => el("tr", {}, el("th", { textContent: label }), el("td", { textContent: String(value) })))),
       ),
     ),
+    link,
+  );
+  scrollTo(0, 0);
+}
+
+function dayOf(at) {
+  return new Date(at).toLocaleDateString(language, { timeZone: ZONE, day: "numeric", month: "long" });
+}
+
+/** Former choristers: kept for the choir's memory, and brought back with one tap. */
+async function showArchive(goBack) {
+  tab("me");
+  const link = button(t.back, goBack, "link");
+  const response = await api("members");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
+  const former = response.data.filter((member) => member.status === "former");
+  const list = el("ul", { className: "people" });
+
+  async function bringBack(member, item) {
+    const result = await api(`members/${member.id}`, { status: "active" }, "PATCH");
+    if (!result.ok) return;
+    item.remove();
+    if (!list.children.length) list.replaceWith(el("p", { textContent: t.archiveEmpty }));
+  }
+
+  for (const member of former) {
+    const item = el("li", {});
+    item.append(
+      el("div", { className: "member-row" }, avatar(member.full_name), el("strong", { textContent: member.full_name }),
+        button(t.restore, () => bringBack(member, item))),
+    );
+    list.append(item);
+  }
+  show(
+    el("section", { className: "sub" }, el("h2", { textContent: t.archiveTitle }), el("p", { textContent: t.archiveHint }),
+      former.length ? list : el("p", { textContent: t.archiveEmpty })),
+    link,
+  );
+  scrollTo(0, 0);
+}
+
+/** Deleted announcements and songs wait here for 30 days before they are erased. */
+async function showTrash(goBack) {
+  tab("me");
+  const link = button(t.back, goBack, "link");
+  const response = await api("admin/trash");
+  if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
+  const list = el("ul", { className: "people" });
+
+  async function bringBack(entry, item) {
+    const result = await api(`admin/trash/${entry.kind}/${entry.id}/restore`, {});
+    if (!result.ok) return;
+    item.remove();
+    if (!list.children.length) list.replaceWith(el("p", { textContent: t.trashEmpty }));
+  }
+
+  for (const entry of response.data) {
+    const item = el("li", {});
+    item.append(
+      el("div", { className: "member-row" },
+        el("span", {}, el("strong", { textContent: entry.label }),
+          el("small", { textContent: `${t[`kind_${entry.kind}`]} \u00B7 ${t.erasedOn} ${dayOf(entry.purge_on)}` })),
+        button(t.restore, () => bringBack(entry, item))),
+    );
+    list.append(item);
+  }
+  show(
+    el("section", { className: "sub" }, el("h2", { textContent: t.trashTitle }), el("p", { textContent: t.trashHint }),
+      response.data.length ? list : el("p", { textContent: t.trashEmpty })),
     link,
   );
   scrollTo(0, 0);

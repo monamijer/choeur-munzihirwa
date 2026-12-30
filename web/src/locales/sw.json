@@ -581,5 +581,14 @@
   "action_alb_set": "Tarehe ya sherehe ya alb",
   "action_alb_ceremony": "Sherehe ya alb",
   "action_alb_moved": "Sherehe imehamishwa",
-  "action_alb_removed": "Ameondolewa kwenye sherehe"
+  "action_alb_removed": "Ameondolewa kwenye sherehe",
+  "archiveTitle": "Waimbaji wa zamani",
+  "archiveHint": "Waimbaji wa zamani wanabaki kwenye kumbukumbu ya kwaya. Kumrudisha mwimbaji kunamweka tena kati ya wanachama hai.",
+  "archiveEmpty": "Hakuna waimbaji wa zamani.",
+  "trashTitle": "Takataka",
+  "trashHint": "Matangazo na nyimbo zilizofutwa hukaa hapa siku 30, kisha hufutwa kabisa.",
+  "trashEmpty": "Takataka ni tupu.",
+  "kind_announcement": "Tangazo",
+  "kind_song": "Wimbo",
+  "erasedOn": "itafutwa tarehe"
 }

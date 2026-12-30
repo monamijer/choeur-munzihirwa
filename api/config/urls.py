@@ -43,6 +43,8 @@ urlpatterns = [
     path("api/v1/admin/activity", administration.activity),
     path("api/v1/admin/sign-ins", administration.sign_ins),
     path("api/v1/admin/system", administration.system),
+    path("api/v1/admin/trash", administration.trash),
+    path("api/v1/admin/trash/<str:kind>/<uuid:item_id>/restore", administration.trash_restore),
     path("api/v1/alb", members.alb_history),
     path("api/v1/alb/<str:day>", members.alb_day),
     path("api/v1/alb/<str:day>/members/<uuid:member_id>", members.alb_member),
