@@ -2,6 +2,8 @@ import uuid
 
 from django.db import models
 
+from announcements.models import LiveManager
+
 
 class Song(models.Model):
     class Season(models.TextChoices):
@@ -35,6 +37,10 @@ class Song(models.Model):
     key = models.CharField(max_length=20, blank=True)
     video_url = models.CharField(max_length=60, blank=True)
     rehearsals = models.ManyToManyField("attendance.Rehearsal", blank=True, related_name="songs")
+    deleted_at = models.DateTimeField(null=True, blank=True)  # Set when moved to the trash
+
+    objects = models.Manager()
+    live = LiveManager()
 
     class Meta:
         ordering = ["title"]

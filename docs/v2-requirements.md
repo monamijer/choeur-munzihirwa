@@ -36,7 +36,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 ## Batch E: administration
 - [x] Dashboard (Administrator only: accounts, members, minors, payments waiting, balance, refused sign-ins and actions in the last 24 hours).
 - [x] Settings: user accounts, login journal, activity journal (who did what and when), system information. (Administration screen in the three-dots menu)
-- [ ] Choir management, members, archive, trash, backup, about us, privacy policy. (members and backup done; archive, trash, about and privacy open)
+- [x] Choir management, members, archive, trash, backup, about us, privacy policy. (archive of former members and a 30-day trash for announcements and songs inside Administration)
 
 ## Batch F: home and songs
 - [ ] Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first. (season and a fixed rotation of verses done; daily psalm, readings, color and Bible open)

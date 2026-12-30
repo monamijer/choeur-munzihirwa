@@ -8,7 +8,7 @@ from tests.test_members import headers
 from tests.test_memory import ROLES, account, send
 
 pytestmark = pytest.mark.django_db
-ROUTES = ("admin/dashboard", "admin/activity", "admin/sign-ins", "admin/system")
+ROUTES = ("admin/dashboard", "admin/activity", "admin/sign-ins", "admin/system", "admin/trash")
 
 
 def test_only_the_administrator_reads_the_administration_screens(client):

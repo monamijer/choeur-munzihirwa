@@ -581,5 +581,14 @@
   "action_alb_set": "Date de prise d'aube",
   "action_alb_ceremony": "Cérémonie de prise d'aube",
   "action_alb_moved": "Cérémonie déplacée",
-  "action_alb_removed": "Retiré d'une cérémonie"
+  "action_alb_removed": "Retiré d'une cérémonie",
+  "archiveTitle": "Archive des anciens",
+  "archiveHint": "Les anciens choristes restent dans la mémoire du chœur. Restaurer un choriste le remet parmi les membres actifs.",
+  "archiveEmpty": "Aucun ancien choriste.",
+  "trashTitle": "Corbeille",
+  "trashHint": "Les annonces et les chants supprimés restent ici 30 jours, puis sont effacés pour de bon.",
+  "trashEmpty": "La corbeille est vide.",
+  "kind_announcement": "Annonce",
+  "kind_song": "Chant",
+  "erasedOn": "effacé le"
 }

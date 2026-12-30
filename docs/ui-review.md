@@ -213,3 +213,6 @@ Done: "Record an alb ceremony" (date, search, select all, count), a ceremony scr
 
 ## Administration
 Figures in a grid (two columns on a phone, five from 45 rem), then plain list rows to the journals. Journals reuse the log table, with a filter and a "Show more" button. Checked at phone size; desktop and dark theme not re-checked.
+
+## Archive and trash
+Two plain list rows inside Administration. Each item has one "Restore" button and, in the trash, the day it will be erased. An empty list says so in one sentence. Checked at phone size; desktop and dark theme not re-checked.

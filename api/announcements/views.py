@@ -30,7 +30,7 @@ KEEP, KEEP_DAYS = 50, 180
 
 def latest(user):
     """What this person may read. Publishers see every message, to be able to remove it."""
-    items = Announcement.objects.all()
+    items = Announcement.live.all()
     if "announcements.write" not in allowed(user):
         voice = Member.objects.filter(user=user).values_list("voice", flat=True).first()
         items = items.filter(audience__in=["", voice or ""])
@@ -38,9 +38,9 @@ def latest(user):
 
 
 def prune():
-    Announcement.objects.filter(created_at__lt=timezone.now() - timedelta(days=KEEP_DAYS)).delete()
-    old = list(Announcement.objects.values_list("pk", flat=True)[KEEP:])
-    Announcement.objects.filter(pk__in=old).delete()
+    Announcement.live.filter(created_at__lt=timezone.now() - timedelta(days=KEEP_DAYS)).delete()
+    old = list(Announcement.live.values_list("pk", flat=True)[KEEP:])
+    Announcement.live.filter(pk__in=old).delete()
 
 
 @api_view(["POST"])
@@ -62,8 +62,9 @@ def publish(request):
 @api_view(["DELETE"])
 @permission_classes([CanAnnounce])
 def remove(request, announcement_id):
-    deleted, _ = Announcement.objects.filter(pk=announcement_id).delete()
-    if not deleted:
+    # Moved to the trash, not erased: the administrator can restore it for 30 days
+    moved = Announcement.live.filter(pk=announcement_id).update(deleted_at=timezone.now())
+    if not moved:
         return Response({"code": "not_found"}, status=404)
     AuditLog.objects.create(actor=request.user, action="announcement.deleted", target=str(announcement_id))
     return Response(status=204)

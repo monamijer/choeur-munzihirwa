@@ -581,5 +581,14 @@
   "action_alb_set": "Alb ceremony date",
   "action_alb_ceremony": "Alb ceremony",
   "action_alb_moved": "Ceremony moved",
-  "action_alb_removed": "Removed from a ceremony"
+  "action_alb_removed": "Removed from a ceremony",
+  "archiveTitle": "Former members",
+  "archiveHint": "Former singers stay in the choir's memory. Restoring a singer puts them back among the active members.",
+  "archiveEmpty": "No former singers.",
+  "trashTitle": "Trash",
+  "trashHint": "Deleted announcements and songs stay here for 30 days, then are erased for good.",
+  "trashEmpty": "The trash is empty.",
+  "kind_announcement": "Announcement",
+  "kind_song": "Song",
+  "erasedOn": "erased on"
 }

@@ -38,7 +38,7 @@ class SongSerializer(serializers.ModelSerializer):
 
 class ProgrammeSerializer(serializers.Serializer):
     rehearsal = serializers.PrimaryKeyRelatedField(queryset=Rehearsal.objects.all())
-    songs = serializers.PrimaryKeyRelatedField(queryset=Song.objects.all(), many=True)
+    songs = serializers.PrimaryKeyRelatedField(queryset=Song.live.all(), many=True)
 
 
 def audit(request, action, target):
@@ -51,9 +51,9 @@ def library(request):
     upcoming = Rehearsal.objects.filter(ends_at__gte=timezone.now()).order_by("starts_at").prefetch_related("songs")[:5]
     return Response({
         "announcements": latest(request.user),
-        "songs": SongSerializer(Song.objects.all(), many=True).data,
+        "songs": SongSerializer(Song.live.all(), many=True).data,
         "rehearsals": [
-            {"id": str(r.id), "starts_at": r.starts_at, "place": r.place, "songs": [str(s.id) for s in r.songs.all()]}
+            {"id": str(r.id), "starts_at": r.starts_at, "place": r.place, "songs": [str(s.id) for s in r.songs.filter(deleted_at=None)]}
             for r in upcoming
         ],
     })
@@ -73,12 +73,14 @@ def create(request):
 @api_view(["PATCH", "DELETE"])
 @permission_classes([CanEditSongs])
 def detail(request, song_id):
-    song = Song.objects.filter(pk=song_id).first()
+    song = Song.live.filter(pk=song_id).first()
     if song is None:
         return Response({"code": "not_found"}, status=404)
     if request.method == "DELETE":
         audit(request, "song.deleted", song_id)
-        song.delete()
+        # Moved to the trash, not erased: the administrator can restore it for 30 days
+        song.deleted_at = timezone.now()
+        song.save(update_fields=["deleted_at"])
         return Response(status=204)
     data = SongSerializer(song, data=request.data, partial=True)
     data.is_valid(raise_exception=True)
