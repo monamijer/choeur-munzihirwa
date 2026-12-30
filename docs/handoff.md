@@ -191,3 +191,7 @@ Parish: "Paroisse Saints Anges Gardiens de Namianda".
 - Human review needed: migrations `notifications/0001` and `announcements/0002`, and who receives what.
 - Alerts are not in the encrypted backup (they expire anyway).
 - Gap: there is no way to reset a forgotten PIN.
+
+## Suggestions about the app
+Help screen: any member writes (500 characters, 5 a day); `feedback.read` (Administrator) lists, deletes and is
+notified. Kept 180 days, 100 at most. Needs a connection. Human review: migration `feedback/0001` and the new right.

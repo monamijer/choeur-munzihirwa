@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "backup",
     "announcements",
     "notifications",
+    "feedback",
     "administration",
 ]
 AUTH_USER_MODEL = "accounts.User"
