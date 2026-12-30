@@ -3,7 +3,7 @@ import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { pageHero } from "../ui/pageHero.js";
 import { publish } from "./announcements.js";
-import { button, el, openTab, show, tab } from "./auth.js";
+import { button, el, errorText, openTab, show, tab } from "./auth.js";
 import { showDues } from "./cash.js";
 import { showProfile } from "./profile.js";
 import { refresh } from "./songs.js";
@@ -56,6 +56,7 @@ const KINDS = {
   message: ["messages", "\u{1F4E2}", () => showMessages()],
   song: ["system", "\u{1F3B5}", () => openTab("songs")],
   account_approved: ["system", "\u{1F464}", () => showProfile()],
+  feedback: ["system", "\u{1F4AC}", () => showHelp()],
 };
 const FILTERS = ["all", "unread", "events", "payments", "messages", "system"];
 const matches = (item, filter) =>
@@ -165,11 +166,53 @@ export function showMessages() {
   refresh().then(draw);
 }
 
+// Suggestions for the developer: everyone writes, the administrator reads.
+function feedbackForm() {
+  const text = el("textarea", { rows: 4, maxLength: 500, required: true, placeholder: t.feedbackPlaceholder, ariaLabel: t.feedbackTitle });
+  const status = el("p", { role: "status" });
+  const send = button(t.feedbackSend, async () => {
+    if (!text.value.trim()) return;
+    send.disabled = true;
+    const response = await api("feedback", { body: text.value });
+    send.disabled = false;
+    // On failure the words stay in the box, to be sent again.
+    status.textContent = response.ok ? t.feedbackThanks : errorText(response);
+    if (response.ok) text.value = "";
+  });
+  return el("section", { className: "card feedback" },
+    el("h3", { textContent: t.feedbackTitle }), el("p", { textContent: t.feedbackNote }), text, send, status);
+}
+
+function feedbackList() {
+  const box = el("div", { className: "alerts" });
+  if (!can("feedback.read")) return box;
+  const draw = async () => {
+    const response = await api("feedback");
+    if (!response.ok) return box.replaceChildren(el("p", { className: "error", textContent: errorText(response) }));
+    box.replaceChildren(el("h3", { textContent: `${t.feedbackReceived} (${response.data.length})` }),
+      ...response.data.map((item) => {
+        const remove = button(t.remove, async () => {
+          if (remove.textContent !== t.confirmRemove) {
+            remove.textContent = t.confirmRemove;
+            return;
+          }
+          if ((await api(`feedback/${item.id}`, {}, "DELETE")).ok) draw();
+        }, "link");
+        return el("article", { className: "card message" },
+          el("small", { textContent: `${item.author} \u00B7 ${when(item.created_at)}` }),
+          el("p", { textContent: item.body }), remove);
+      }));
+  };
+  draw();
+  return box;
+}
+
 export function showHelp() {
   tab("me");
   show(el("div", { className: "sub" },
     pageHero("help", t.help, t.helpMotto),
     ...["offline", "password", "payment", "contact"].map((name) => el("section", { className: "card" },
       el("h3", { textContent: t[`help_${name}_title`] }), el("p", { textContent: t[`help_${name}`] }))),
+    feedbackForm(), feedbackList(),
     button(t.back, () => openTab("home"), "link")));
 }
