@@ -590,5 +590,13 @@
   "trashEmpty": "La corbeille est vide.",
   "kind_announcement": "Annonce",
   "kind_song": "Chant",
-  "erasedOn": "effacé le"
+  "erasedOn": "effacé le",
+  "colourOfDay": "Couleur du jour",
+  "colour_white": "blanc",
+  "colour_green": "vert",
+  "colour_violet": "violet",
+  "colour_red": "rouge",
+  "colour_rose": "rose",
+  "readingsToday": "Psaume et lectures du jour",
+  "readingsSource": "Textes de l'AELF, qui s'ouvrent sur son site."
 }

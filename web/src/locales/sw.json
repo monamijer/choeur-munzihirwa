@@ -590,5 +590,13 @@
   "trashEmpty": "Takataka ni tupu.",
   "kind_announcement": "Tangazo",
   "kind_song": "Wimbo",
-  "erasedOn": "itafutwa tarehe"
+  "erasedOn": "itafutwa tarehe",
+  "colourOfDay": "Rangi ya siku",
+  "colour_white": "nyeupe",
+  "colour_green": "kijani",
+  "colour_violet": "zambarau",
+  "colour_red": "nyekundu",
+  "colour_rose": "waridi",
+  "readingsToday": "Zaburi na masomo ya siku",
+  "readingsSource": "Maandishi ya AELF, kwa Kifaransa, yanafunguka kwenye tovuti yao."
 }
