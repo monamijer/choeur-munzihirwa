@@ -181,7 +181,7 @@
   "error_phone": "Simu si sahihi au imeshatumika.",
   "error_email": "Barua pepe si sahihi au imeshatumika.",
   "error_full_name": "Andika jina lako kamili.",
-  "error_unknown": "Hitilafu imetokea. Jaribu tena.",
+  "error_unknown": "Haikufaulu. Jaribu tena.",
   "rolesTitle": "Wanachama na majukumu",
   "edit": "Hariri",
   "save": "Hifadhi",
@@ -471,7 +471,7 @@
   "about": "Kuhusu",
   "version": "Toleo",
   "aboutText": "Programu ya Kwaya ya Askofu Christophe Munzihirwa, Parokia ya Malaika Walinzi ya Namianda, jimbo la Uvira.",
-  "privacyText": "Taarifa zako zinatumika kwa ajili ya kwaya. Utafutaji mtandaoni na video hutumia YouTube, yenye kanuni zake za faragha.",
+  "privacyText": "Unachoweka kwenye programu kinatumika kwa maisha ya kwaya tu. Unapotazama video, YouTube ndiyo inayoionyesha.",
   "validatePhoto": "Thibitisha picha",
   "trustChannel": "Idhinisha kituo hiki",
   "untrustChannel": "Ondoa idhini ya kituo",
@@ -627,5 +627,8 @@
   "licence_permission": "Ruhusa imepatikana",
   "error_score_url": "Kiungo cha nota lazima kianze na https://",
   "error_score_licence": "Taja leseni ya nota.",
-  "moreStories": "Onyesha hadithi zaidi"
+  "moreStories": "Onyesha hadithi zaidi",
+  "checkConnection": "Angalia muunganisho wako wa intaneti, kisha jaribu tena.",
+  "serverBusy": "Huduma haijibu kwa sasa. Jaribu tena baadaye kidogo.",
+  "error_over_balance": "Hazina haina pesa za kutosha."
 }

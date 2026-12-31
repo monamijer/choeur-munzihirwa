@@ -43,7 +43,7 @@ export function showSettings() {
     user.permissions?.includes("history.write") && row("book", t.manageHistory, () => showMemoryEditor(showSettings)),
     row("clock", t.loginHistory, () => showLogins(showSettings)),
     user.permissions?.includes("backup") && row("shield", backupLabel(), () => showBackup(showSettings)),
-    user.totp_setup && row("shield", t.protect, showTotpSetup),
+    user.totp_setup && row("shield", t.protect, () => showTotpSetup(showSettings)),
     !install.hidden && row("exit", t.install, () => install.click()),
   ].filter(Boolean);
   show(el("div", { className: "sub" },

@@ -30,19 +30,33 @@ def audit(request, action, target=""):
     AuditLog.objects.create(actor=request.user, action=action, target=str(target))
 
 
+def balance():
+    totals = CashEntry.objects.aggregate(
+        income=Sum("amount", filter=Q(direction="in")), spent=Sum("amount", filter=Q(direction="out")))
+    return (totals["income"] or 0) - (totals["spent"] or 0)
+
+
 class EntrySerializer(serializers.Serializer):
     id = serializers.UUIDField()  # Chosen by the phone: a double tap cannot record twice.
     category = serializers.ChoiceField(["dues", "donation", "expense"])
     amount = serializers.IntegerField(min_value=1, max_value=100_000_000)
     member = serializers.PrimaryKeyRelatedField(queryset=Member.objects.all(), allow_null=True, required=False)
     label = serializers.CharField(max_length=120, allow_blank=True, required=False)
-    occurred_on = serializers.DateField()
-
     def validate(self, data):
         if data["category"] == "dues" and not data.get("member"):
             raise serializers.ValidationError({"member": "required"})
         if data["category"] == "expense" and not data.get("label"):
             raise serializers.ValidationError({"label": "required"})
+        if data["category"] == "expense":
+            if data["amount"] > balance():
+                raise serializers.ValidationError({"amount": "over_balance"})
+        else:
+            # Money received starts at the due amount: the member's own, or the default one.
+            month = max(services.FIRST_MONTH, services.today().replace(day=1))
+            member = data.get("member")
+            least = services.monthly_amount(member, month) if member else services.default_amount(month)
+            if data["amount"] < least:
+                raise serializers.ValidationError({"amount": "below_default"})
         return data
 
 
@@ -72,10 +86,14 @@ def overview(request):
 @api_view(["POST"])
 @permission_classes([needs("cash.write")])
 def create(request):
+    # A retry of an entry already recorded must not be judged again.
+    if CashEntry.objects.filter(pk=str(request.data.get("id") or "") or None).exists():
+        return Response(status=200)
     data = EntrySerializer(data=request.data)
     data.is_valid(raise_exception=True)
     values = dict(data.validated_data)
     values["direction"] = "out" if values["category"] == "expense" else "in"
+    values["occurred_on"] = services.today()  # Never typed: the moment of recording.
     entry, is_new = CashEntry.objects.get_or_create(
         id=values.pop("id"), defaults={**values, "created_by": request.user})
     if is_new:

@@ -181,7 +181,7 @@
   "error_phone": "Téléphone invalide ou déjà utilisé.",
   "error_email": "E-mail invalide ou déjà utilisé.",
   "error_full_name": "Écrivez le prénom et le nom.",
-  "error_unknown": "Une erreur est survenue. Réessayez.",
+  "error_unknown": "Cela n’a pas marché. Réessayez.",
   "rolesTitle": "Membres et rôles",
   "edit": "Modifier",
   "save": "Enregistrer",
@@ -471,7 +471,7 @@
   "about": "À propos",
   "version": "Version",
   "aboutText": "Application du Chœur Mgr Christophe Munzihirwa, Paroisse Saints Anges Gardiens de Namianda, diocèse d’Uvira.",
-  "privacyText": "Vos données servent à la vie de la chorale. La recherche en ligne et les vidéos utilisent YouTube, qui applique ses propres règles de confidentialité.",
+  "privacyText": "Ce que vous confiez à l’application sert seulement à la vie de la chorale. Quand vous regardez une vidéo, c’est YouTube qui la diffuse.",
   "validatePhoto": "Valider la photo",
   "trustChannel": "Approuver cette chaîne",
   "untrustChannel": "Retirer la chaîne approuvée",
@@ -627,5 +627,8 @@
   "licence_permission": "Autorisation reçue",
   "error_score_url": "Le lien de la partition doit commencer par https://",
   "error_score_licence": "Indiquez la licence de la partition.",
-  "moreStories": "Voir plus de récits"
+  "moreStories": "Voir plus de récits",
+  "checkConnection": "Vérifiez votre connexion internet, puis réessayez.",
+  "serverBusy": "Le service ne répond pas pour le moment. Réessayez dans un instant.",
+  "error_over_balance": "La caisse ne contient pas assez."
 }

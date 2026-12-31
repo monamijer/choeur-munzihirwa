@@ -51,3 +51,18 @@ def test_only_cashiers_record_and_pledges_cannot_go_below_default(client):
     assert client.get("/api/v1/cash", **plain).status_code == 403
     assert post(client, plain, "me/dues", {"amount": 500}).json() == {"code": "below_default"}
     assert post(client, plain, "me/dues", {"amount": 2000}).status_code == 200
+
+
+def test_receipts_start_at_the_due_and_spending_stops_at_the_balance(client):
+    cashier, member = headers("Treasurer"), Member.objects.create(full_name="D")
+
+    def record(category, amount, **extra):
+        body = {"id": str(uuid.uuid4()), "category": category, "amount": amount, **extra}
+        return post(client, cashier, "cash/entries", body)
+
+    assert record("dues", 1, member=str(member.id)).status_code == 400
+    assert record("donation", 999).status_code == 400
+    assert record("donation", 1500, occurred_on="2001-01-01").status_code == 201
+    assert CashEntry.objects.get().occurred_on == services.today()  # The server dates the entry.
+    assert record("expense", 1501, label="Candles").json() == {"amount": ["over_balance"]}
+    assert record("expense", 1500, label="Candles").status_code == 201

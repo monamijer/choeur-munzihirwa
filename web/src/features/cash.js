@@ -75,6 +75,7 @@ export async function showCash() {
   const response = await api("cash");
   if (!response.ok) return problem(response);
   const { balance, entries, members, default: amount } = response.data;
+  const limits = { balance, due: amount };
   // The list above is cut at 50 lines: the totals of the month come from the report.
   const [checks, month, last] = await Promise.all([
     api("cash/requests"),
@@ -114,8 +115,8 @@ export async function showCash() {
       monthly("out", "\u2193", t.monthSpent, "spent")),
     ...(can("cash.write")
       ? [el("div", { className: "cash-actions" },
-        button(`\u2913  ${t.receive}`, () => record(members)),
-        button(`\u2912  ${t.spend}`, () => record(members, entries), "spend"))]
+        button(`\u2913  ${t.receive}`, () => record(members, undefined, limits)),
+        button(`\u2912  ${t.spend}`, () => record(members, entries, limits), "spend"))]
       : []),
     due,
     el("div", { className: "cash-main" },
@@ -163,15 +164,19 @@ function reject(request) {
 }
 
 // `history` is only given for an expense: past reasons feed the autocomplete.
-function record(members, history) {
+// `limits` holds the least that can be received and the most that can be spent.
+function record(members, history, limits) {
   const id = crypto.randomUUID();
   const expense = Boolean(history);
-  const amount = field("amount", { type: "number", min: 1, step: 1, required: true, inputMode: "numeric" });
+  const bounds = expense ? { min: 1, max: limits.balance } : { min: limits.due, value: limits.due };
+  const amount = field("amount", { type: "number", step: 1, required: true, inputMode: "numeric", ...bounds });
   const select = el("select", { name: "member" }, el("option", { value: "", textContent: t.noMember }),
     ...members.map((m) => el("option", { value: m.id, textContent: m.full_name })));
   select.onchange = () => {
     const member = members.find((m) => m.id === select.value);
-    if (member) amount.querySelector("input").value = member.late_amount || member.monthly;
+    const input = amount.querySelector("input");
+    input.min = member ? member.monthly || limits.due : limits.due;
+    input.value = member ? Math.max(member.late_amount, Number(input.min)) : limits.due;
   };
   const reasons = [...new Set((history ?? []).filter((e) => e.direction === "out").map((e) => e.label))];
   const reasonField = field("label", { required: true, maxLength: 120 });
@@ -183,7 +188,6 @@ function record(members, history) {
           el("datalist", { id: "reasons" }, ...reasons.map((value) => el("option", { value })))]
         : [el("label", {}, t.member, select), field("label", { maxLength: 120 })]),
       amount,
-      field("occurred_on", { type: "date", value: today(), required: true }),
     ], t.save, async (values) => {
       // Money received without a member is a donation.
       const category = expense ? "expense" : values.member ? "dues" : "donation";
