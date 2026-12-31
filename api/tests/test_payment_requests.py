@@ -138,3 +138,33 @@ def test_an_approved_payment_reduces_what_is_late(client):
     _, body = declare(client, auth, chosen, amount=3000)
     post(client, chosen_auth, f"cash/requests/{body['id']}/approve")
     assert services.statement(record)["year_paid"] == before + 3000
+
+
+def alert_kinds(user):
+    return list(user.notifications.values_list("kind", "detail"))
+
+
+def test_cash_followers_hear_about_money_in_and_out_but_not_the_one_who_did_it(client):
+    treasurer, auth = account("Tresor One", "Treasurer")
+    admin, _ = account("Admin Person", "Administrator")
+    secretary, _ = account("Secretary Person", "Secretary")
+    member, _ = account("Marie Kitoko")
+    income = {"id": str(uuid.uuid4()), "category": "dues", "amount": 3000, "member": str(Member.objects.get(user=member).id),
+              "occurred_on": services.today().isoformat()}
+    assert [post(client, auth, "cash/entries", income).status_code for _ in range(2)] == [201, 200]
+    spent = {"id": str(uuid.uuid4()), "category": "expense", "amount": 500, "label": "Candles",
+             "occurred_on": services.today().isoformat()}
+    post(client, auth, "cash/entries", spent)
+    assert sorted(alert_kinds(admin)) == [("payment_in", "3000"), ("payment_out", "500")]
+    assert alert_kinds(treasurer) == [] and alert_kinds(secretary) == [] and alert_kinds(member) == []
+
+
+def test_an_approved_payment_alerts_the_administrator_and_the_member(client):
+    member, auth = account("Marie Kitoko")
+    treasurer, treasurer_auth = account("Tresor One", "Treasurer")
+    admin, _ = account("Admin Person", "Administrator")
+    created, body = declare(client, auth, treasurer, amount=2500)
+    post(client, treasurer_auth, f"cash/requests/{body['id']}/approve")
+    assert ("payment_in", "2500") in alert_kinds(admin)
+    assert ("payment_approved", "2500") in alert_kinds(member)
+    assert all(kind != "payment_in" for kind, _ in alert_kinds(treasurer))

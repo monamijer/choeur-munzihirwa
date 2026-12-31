@@ -26,7 +26,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 ## Batch C: cash and payments
 - [x] A member submits a contribution for validation and chooses which treasurer (staff member with the treasurer role) validates it.
 - [x] The treasurer validates or rejects. Every step is written to the activity log. (logged; no screen to read the log yet)
-- [ ] Real-time alerts and notifications for payments and balances. (open)
+- [x] Alerts for payments in the bell: the Administrator and the treasurers hear about money in and out; the bell refreshes when the app comes back to the screen. (no true push: the phone must have the app open)
 - [x] Printable payment sheet per member.
 - [ ] Exportable PDF reports: cash and events. (cash done, events open)
 

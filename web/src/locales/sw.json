@@ -28,6 +28,8 @@
   "alert_rehearsal": "Mazoezi mapya yamepangwa",
   "alert_attendance": "Mahudhurio yako yameandikwa",
   "alert_payment_declared": "Malipo ya kuhakiki",
+  "alert_payment_in": "Pesa zimeingia kwenye hazina",
+  "alert_payment_out": "Matumizi kwenye hazina",
   "alert_payment_approved": "Malipo yako yamekubaliwa",
   "alert_payment_rejected": "Malipo yako yamekataliwa",
   "alert_message": "Ujumbe mpya",

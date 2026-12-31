@@ -6,7 +6,7 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from accounts.models import AuditLog, User
-from members.permissions import allowed
+from members.permissions import CASH_READ, ROLE_PERMISSIONS, allowed
 
 from notifications import services as alerts
 from .models import CashEntry, DueSetting, PaymentRequest, Pledge
@@ -86,6 +86,13 @@ def treasurers():
             if "cash.write" in allowed(u)]
 
 
+def announce_entry(entry, actor):
+    """Tells the people who follow the cash register that money came in or went out, except the one who did it."""
+    roles = [role for role, rights in ROLE_PERMISSIONS.items() if CASH_READ in rights]
+    watchers = User.objects.filter(status=User.Status.ACTIVE, groups__name__in=roles).exclude(pk=actor.pk).distinct()
+    alerts.emit(list(watchers), "payment_out" if entry.direction == "out" else "payment_in", entry.pk, entry.amount)
+
+
 def _log(actor, action, request):
     AuditLog.objects.create(actor=actor, action=action, target=str(request.pk))
 
@@ -133,6 +140,7 @@ def approve_request(user, request_id):
     request.status, request.decided_at, request.decided_by = PaymentRequest.Status.APPROVED, timezone.now(), user
     request.save()
     _log(user, "cash.request_approved", request)
+    announce_entry(request.entry, user)
     alerts.emit([request.member.user], "payment_approved", request.pk, request.amount)
     return request
 

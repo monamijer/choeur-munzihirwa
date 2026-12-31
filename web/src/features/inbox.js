@@ -51,6 +51,8 @@ const KINDS = {
   rehearsal: ["events", "\u{1F4C5}", rehearsal],
   attendance: ["events", "\u2611\uFE0F", rehearsal],
   payment_declared: ["payments", "\u{1F4B0}", () => openTab("cash")],
+  payment_in: ["payments", "\u{1F4B0}", () => openTab("cash")],
+  payment_out: ["payments", "\u{1F4B8}", () => openTab("cash")],
   payment_approved: ["payments", "\u{1F4B0}", () => showDues()],
   payment_rejected: ["payments", "\u{1F4B0}", () => showDues()],
   message: ["messages", "\u{1F4E2}", () => showMessages()],
