@@ -40,7 +40,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 
 ## Batch F: home and songs
 - [ ] Home: psalm of the day, readings, liturgical colour, the Bible. Look for a free, redistributable source (npm package or open API) and check its licence first. (done: season, liturgical colour computed offline, link to the AELF readings of the day, by owner decision since the AELF texts are all rights reserved; open: the Bible, public-domain translations only)
-- [ ] Songs tab filled by a dependency that collects videos from Christian platforms and YouTube, and downloads scores that are free of rights. Licence check is mandatory. (links added by hand, by owner decision; scores open)
+- [ ] Songs tab filled by a dependency that collects videos from Christian platforms and YouTube, and downloads scores that are free of rights. Licence check is mandatory. (links and licensed score links added by hand, by owner decision; automatic score download dropped: licences are per score)
 
 ## Batch G: delivery
 - [ ] PDF user guide with screenshots, once the batches above are done.
