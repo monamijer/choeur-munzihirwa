@@ -17,7 +17,6 @@ import { showChoir, showProfile, voiceSelect } from "./profile.js";
 import { colour, readingsUrl, season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
-import { verseCard } from "../ui/verse.js";
 import { homeHero } from "../ui/hero.js";
 import { homeAnnouncements } from "./announcements.js";
 import { setMenu } from "../ui/menu.js";
@@ -41,10 +40,11 @@ export function field(name, props) {
 const pinProps = { type: "password", inputMode: "numeric", pattern: "[0-9]{6}", maxLength: 6, required: true };
 
 export function errorText({ status, data }) {
-  if (status === 0) return t.tryAgain;
+  if (status === 0) return t.checkConnection;
+  if (status >= 500) return t.serverBusy;
   if (status === 429) return t.throttled;
   if (data?.code === "no_member") return t.error_no_member;
-  const first = Object.values(data ?? {})[0];
+  const first = [Object.values(data ?? {})[0]].flat()[0]; // Django sends lists of codes.
   if (typeof first === "string" && t[`error_${first}`]) return t[`error_${first}`];
   const key = data?.video_url ? "video" : data?.code ?? data?.pin?.[0] ?? Object.keys(data ?? {})[0];
   return t[`error_${key}`] ?? t.error_unknown;
@@ -241,7 +241,6 @@ export function showHome() {
       el("p", { textContent: t.communityMotto }),
       drawing("home-people", "0 0 178 60", PEOPLE),
       button(`${t.communityButton} \u203A`, showChoir)),
-    el("section", { className: "home-quote" }, verseCard()),
     birthdays(),
     el("section", { className: "home-dues" },
       el("h3", { textContent: t.homeDues }),
@@ -405,9 +404,9 @@ function showAccount(account) {
   );
 }
 
-export async function showTotpSetup() {
+export async function showTotpSetup(goBack = showMe) {
   const response = await api("auth/totp/setup", {});
-  const back = button(t.back, showMe, "link");
+  const back = button(t.back, goBack, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const { uri, secret } = response.data;
   show(
@@ -418,7 +417,7 @@ export async function showTotpSetup() {
       const result = await api("auth/totp/confirm", { code });
       if (!result.ok) return result;
       session.set({ ...session.get(), user: result.data }, sessionStorage.getItem("session") !== null);
-      showMe();
+      goBack();
     }),
     back,
   );

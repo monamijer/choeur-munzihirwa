@@ -181,7 +181,7 @@
   "error_phone": "Invalid phone or already used.",
   "error_email": "Invalid e-mail or already used.",
   "error_full_name": "Write your first and last name.",
-  "error_unknown": "Something went wrong. Try again.",
+  "error_unknown": "That did not work. Try again.",
   "rolesTitle": "Members and roles",
   "edit": "Edit",
   "save": "Save",
@@ -471,7 +471,7 @@
   "about": "About",
   "version": "Version",
   "aboutText": "App of the Mgr Christophe Munzihirwa Choir, Holy Guardian Angels Parish of Namianda, Diocese of Uvira.",
-  "privacyText": "Your data serves the life of the choir. Online search and videos use YouTube, which applies its own privacy rules.",
+  "privacyText": "What you give the app is used only for the life of the choir. When you watch a video, YouTube plays it.",
   "validatePhoto": "Confirm photo",
   "trustChannel": "Approve this channel",
   "untrustChannel": "Withdraw channel approval",
@@ -627,5 +627,8 @@
   "licence_permission": "Permission received",
   "error_score_url": "The score link must start with https://",
   "error_score_licence": "State the licence of the score.",
-  "moreStories": "Show more stories"
+  "moreStories": "Show more stories",
+  "checkConnection": "Check your internet connection, then try again.",
+  "serverBusy": "The service is not answering right now. Try again shortly.",
+  "error_over_balance": "There is not enough in the cash box."
 }

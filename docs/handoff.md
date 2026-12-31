@@ -290,3 +290,6 @@ Decision (31 Dec): no automatic bulk download of scores. The licence is set scor
 CPDL gives each score its own licence, and some chant scores (Solesmes, before 1945) may still be protected.
 A person with the Choir master right checks the licence on the source page, then enters the link and the licence.
 Open ideas, none started: a list of allowed sites, a credit line (composer, editor), saving the PDF on the phone for licences that allow it.
+
+### Fixed (pull request `fix/release-review-1`)
+Items 1, 8, 9 and 11; item 3 for the Settings sub-screens. Cash rules are enforced by the server too.
