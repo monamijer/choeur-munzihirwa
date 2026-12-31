@@ -1,5 +1,6 @@
 import { session } from "../core/api.js";
 import t from "../core/i18n.js";
+import { scoreHost } from "../core/scoreSource.js";
 import { button, el } from "./auth.js";
 
 // What each person already knows stays on their phone: it is a private study aid, not a mark.
@@ -49,6 +50,6 @@ export function scoreLink(song) {
   return [
     el("a", { className: "score", href: song.score_url, target: "_blank", rel: "noopener noreferrer",
       textContent: t.openScore }),
-    el("small", { textContent: `${t.licence} : ${t[`licence_${song.score_licence}`]}` }),
+    el("small", { textContent: [scoreHost(song.score_url), `${t.licence} : ${t[`licence_${song.score_licence}`]}`].filter(Boolean).join(", ") }),
   ];
 }
