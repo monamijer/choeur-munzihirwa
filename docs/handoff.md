@@ -204,3 +204,6 @@ It works offline. Text is smaller by default; Settings offers three sizes. Sizes
 "To learn" lists the songs of the coming rehearsals; each person ticks the ones they know (kept on the phone).
 A song may link to a score (https only) with a stated licence: public domain, Creative Commons or permission.
 The score is not copied into the app, so it needs a connection. Migration `songs/0006`: human review.
+
+## History pages
+`GET /api/v1/history` returns five stories; `?offset=` gives the next ones. The carousel is unchanged.

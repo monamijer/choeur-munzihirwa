@@ -896,3 +896,4 @@ input, select, textarea { font-size: max(16px, 1rem); }
 .segments.sizes { grid-template-columns: repeat(3, 1fr); }
 
 a.score { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--gold); border-radius: 8px; text-decoration: none; }
+.story-pages { display: flex; flex-direction: column; gap: 12px; }

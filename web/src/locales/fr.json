@@ -624,5 +624,6 @@
   "licence_creative_commons": "Creative Commons",
   "licence_permission": "Autorisation reçue",
   "error_score_url": "Le lien de la partition doit commencer par https://",
-  "error_score_licence": "Indiquez la licence de la partition."
+  "error_score_licence": "Indiquez la licence de la partition.",
+  "moreStories": "Voir plus de récits"
 }

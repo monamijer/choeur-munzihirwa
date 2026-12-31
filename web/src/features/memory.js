@@ -31,13 +31,36 @@ export const story = (item, ...actions) =>
     ...(item.body ? [el("p", { textContent: item.body })] : []),
     ...actions);
 
+const PAGE_SIZE = 5; // Same size as the server page.
+
+/** Stories page by page, so a weak network never has to fetch every photo at once. */
+export function storyList(first, render) {
+  const list = el("div", { className: "stories" }, ...first.map(render));
+  let loaded = first.length;
+  const more = button(t.moreStories, async () => {
+    more.disabled = true;
+    const response = await api(`history?offset=${loaded}`);
+    more.disabled = false;
+    if (!response.ok) {
+      more.textContent = errorText(response);
+      return;
+    }
+    loaded += response.data.length;
+    list.append(...response.data.map(render));
+    more.textContent = t.moreStories;
+    more.hidden = response.data.length < PAGE_SIZE;
+  }, "row");
+  more.hidden = first.length < PAGE_SIZE;
+  return el("div", { className: "story-pages" }, list, more);
+}
+
 export async function showMemoryEditor(goBack) {
   tab("me");
   const link = button(t.back, goBack, "link");
   const response = await api("history");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), link);
   const again = () => showMemoryEditor(goBack);
-  const rows = response.data.map((item) => {
+  const row = (item) => {
     const remove = button(t.deleteStory, async () => {
       if (remove.textContent !== t.confirmDelete) {
         remove.textContent = t.confirmDelete;
@@ -49,11 +72,11 @@ export async function showMemoryEditor(goBack) {
     }, "link");
     return story(item, el("div", { className: "story-actions" },
       button(t.editStory, () => showForm(item, again), "link"), remove));
-  });
+  };
   show(
     el("h2", { textContent: t.manageHistory }),
     button(t.addStory, () => showForm(null, again)),
-    el("div", { className: "stories" }, ...rows),
+    storyList(response.data, row),
     link,
   );
   scrollTo(0, 0);
