@@ -13,6 +13,7 @@ from .permissions import allowed
 
 PREFIX = "data:image/jpeg;base64,"
 PHOTO_LIMIT, BODY_LIMIT, ITEM_LIMIT, CAROUSEL_LIMIT = 220_000, 5000, 100, 8
+PAGE_SIZE = 5  # Photos travel with their story, so a page stays near 1 MB at most.
 
 
 def strip_metadata(jpeg):
@@ -102,6 +103,10 @@ def entries(request):
     items = HistoryItem.objects.all()
     if request.query_params.get("carousel"):
         items = items.filter(in_carousel=True)[:CAROUSEL_LIMIT]
+    else:
+        offset = request.query_params.get("offset", "")
+        start = int(offset) if offset.isdigit() else 0
+        items = items[start:start + PAGE_SIZE]
     return Response([card(item) for item in items])
 
 

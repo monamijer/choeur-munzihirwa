@@ -42,3 +42,14 @@ def test_photos_lose_their_metadata(client):
     assert bad.json() == {"code": "invalid_photo"}
     wrong = send(client, "post", "/api/v1/history", admin, {"title": "x", "happened_on": "2001-13-40"})
     assert wrong.json() == {"code": "invalid_date"}
+
+
+def test_stories_arrive_a_few_at_a_time(client):
+    admin = headers("Administrator")
+    for number in range(7):
+        client.post("/api/v1/history", {"title": f"Story {number}"}, content_type="application/json", **admin)
+    first = client.get("/api/v1/history", **admin).json()
+    rest = client.get("/api/v1/history?offset=5", **admin).json()
+    assert (len(first), len(rest)) == (5, 2)
+    assert not {item["id"] for item in first} & {item["id"] for item in rest}
+    assert client.get("/api/v1/history?offset=-3", **admin).json() == first

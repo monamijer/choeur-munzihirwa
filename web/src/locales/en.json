@@ -624,5 +624,6 @@
   "licence_creative_commons": "Creative Commons",
   "licence_permission": "Permission received",
   "error_score_url": "The score link must start with https://",
-  "error_score_licence": "State the licence of the score."
+  "error_score_licence": "State the licence of the score.",
+  "moreStories": "Show more stories"
 }

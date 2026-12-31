@@ -1,6 +1,6 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
-import { story } from "./memory.js";
+import { story, storyList } from "./memory.js";
 import { button, el, errorText, field, form, show, showMe, tab } from "./auth.js";
 
 function longDate(iso) {
@@ -87,7 +87,7 @@ export async function showHistory() {
         { className: "page-main" },
         el("h3", { textContent: t.ourStory }),
         stories.data.length
-          ? el("div", { className: "stories" }, ...stories.data.map((item) => story(item)))
+          ? storyList(stories.data, (item) => story(item))
           : el("p", { textContent: t.noStory }),
         el("h3", { textContent: t.albCeremonies }),
         alb.data.length
