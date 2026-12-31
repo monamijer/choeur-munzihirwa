@@ -21,7 +21,7 @@ export function showAbout(goBack) {
     el("p", { textContent: t.privacyText }),
     youtubeLinks(),
     el("div", { className: "card brand" }, el("img", { src: "logo.svg", alt: "" }),
-      el("strong", { textContent: "Chœur Mgr Christophe Munzihirwa" }), el("em", { textContent: "Unum cor, una vox" })),
+      el("strong", { textContent: "Chœur Mgr Christophe Munzihirwa" }), el("em", { textContent: "Pueri Cantores" })),
     el("footer", { className: "app-credits" },
       el("span", { textContent: `${t.version} ${__APP_VERSION__} \u00B7 ` }),
       el("a", { href: "https://github.com/monamijer", textContent: t.developedBy, target: "_blank", rel: "noopener noreferrer" })),

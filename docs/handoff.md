@@ -207,3 +207,7 @@ The score is not copied into the app, so it needs a connection. Migration `songs
 
 ## History pages
 `GET /api/v1/history` returns five stories; `?offset=` gives the next ones. The carousel is unchanged.
+
+## Banners
+The carousel fills the full width of each banner, behind a dark shade that keeps the text readable.
+The motto is "Pueri Cantores", with "Petits Chanteurs de Namianda".
