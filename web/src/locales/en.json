@@ -606,5 +606,10 @@
   "colour_red": "red",
   "colour_rose": "rose",
   "readingsToday": "Psalm and readings of the day",
-  "readingsSource": "Texts from AELF, in French, opened on its website."
+  "readingsSource": "Texts from AELF, in French, opened on its website.",
+  "allParts": "All parts of the Mass",
+  "textSize": "Text size",
+  "text_normal": "Normal",
+  "text_large": "Large",
+  "text_xlarge": "Very large"
 }

@@ -1,5 +1,5 @@
 
-body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.45 "Source Sans 3", system-ui, sans-serif; }
 main { max-width: 34rem; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px; text-align: center; }
 h1, h2, h3 { font-family: "EB Garamond", Georgia, serif; font-weight: 600; line-height: 1.2; }
 h2 { margin: 4px 0; font-size: 1.75rem; text-align: left; }
@@ -710,9 +710,9 @@ body.signed main:has(.hero) { padding-top: 0; }
 .sub .me-list { padding: 0; overflow: hidden; }
 .sub .periods { gap: 6px; }
 .sub .periods label span { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; }
-.sub .periods label span::before { content: "\25D0"; font-size: 1.4rem; }
-.sub .periods label:nth-child(2) span::before { content: "\263C"; }
-.sub .periods label:nth-child(3) span::before { content: "\263E"; }
+.sub .themes label span::before { content: "\25D0"; font-size: 1.4rem; }
+.sub .themes label:nth-child(2) span::before { content: "\263C"; }
+.sub .themes label:nth-child(3) span::before { content: "\263E"; }
 .sub .periods input:checked + span { background: #6B1A2A; color: #FFF8EC; }
 .sub select { width: 100%; }
 .about > h3, .about > p { margin: 0; text-align: center; }
@@ -882,3 +882,15 @@ body:has(.home-page) #status:empty { display: none; }
 .colour-dot.rose { background: #e39ab0; }
 .home-readings { display: inline-block; margin-top: 6px; font-weight: 600; }
 .home-source { display: block; color: var(--muted); margin-bottom: 8px; }
+
+/* Text size: every rem follows this, and the browser's own preference still applies. */
+html { font-size: 93.75%; }
+html[data-text="large"] { font-size: 112.5%; }
+html[data-text="xlarge"] { font-size: 131.25%; }
+/* Below 16px, iPhones zoom the page when a field is focused. */
+input, select, textarea { font-size: max(16px, 1rem); }
+/* Fixed-width places cap their growth so that words are never cut in two. */
+#tabs button { font-size: min(0.8rem, 12.5px); }
+.hero h2, .sub .hero h2 { font-size: min(2rem, 8.5vw); overflow-wrap: normal; }
+#appbar strong { font-size: min(1.1rem, 19px); }
+.segments.sizes { grid-template-columns: repeat(3, 1fr); }

@@ -606,5 +606,10 @@
   "colour_red": "rouge",
   "colour_rose": "rose",
   "readingsToday": "Psaume et lectures du jour",
-  "readingsSource": "Textes de l'AELF, qui s'ouvrent sur son site."
+  "readingsSource": "Textes de l'AELF, qui s'ouvrent sur son site.",
+  "allParts": "Tous les moments de la messe",
+  "textSize": "Taille du texte",
+  "text_normal": "Normale",
+  "text_large": "Grande",
+  "text_xlarge": "Très grande"
 }

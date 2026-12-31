@@ -1,11 +1,10 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
-import { player, SEASONS, songList } from "./songList.js";
+import { PARTS, player, SEASONS, songList } from "./songList.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
 
-const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
 
 const load = () => JSON.parse(localStorage.getItem("library")) ?? { songs: [], rehearsals: [] };
 const canEdit = () => session.get().user.permissions.includes("songs.write");
@@ -92,9 +91,9 @@ export function summary() {
 
 export function showSongs() {
   tab("songs");
-  const { nodes: [chips, search, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
+  const { nodes: [chips, search, part, results], render } = songList(() => load().songs, (song) => showSong(song, showSongs));
   const banner = pageHero("note", t.songs, t.songsMotto);
-  const filters = el("div", { className: "page-side" }, search, chips,
+  const filters = el("div", { className: "page-side" }, search, chips, part,
     button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));
   show(el("div", { className: "split-page" }, banner, filters, results));

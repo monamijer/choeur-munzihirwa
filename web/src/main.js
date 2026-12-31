@@ -6,6 +6,7 @@ import t from "./core/i18n.js";
 import { watchForUpdates } from "./ui/update.js";
 import "./ui/nozoom.js";
 import "./ui/theme.js";
+import "./ui/textSize.js";
 import { initHeader } from "./ui/header.js";
 import { forgetStale } from "./features/savedSongs.js";
 import "./style.css";
