@@ -28,6 +28,8 @@
   "alert_rehearsal": "Nouvelle répétition programmée",
   "alert_attendance": "Votre présence a été notée",
   "alert_payment_declared": "Un paiement à vérifier",
+  "alert_payment_in": "Argent reçu en caisse",
+  "alert_payment_out": "Dépense en caisse",
   "alert_payment_approved": "Votre paiement est validé",
   "alert_payment_rejected": "Votre paiement est refusé",
   "alert_message": "Nouveau message",

@@ -45,6 +45,13 @@ export function initHeader() {
     refreshNotifications().then((changed) => changed && update());
   }
   setTimeout(sync, 1500);
+  // Coming back to the app is the moment to look for news
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      asked = 0;
+      sync();
+    }
+  });
   document.querySelector("#tabs").addEventListener("click", () => sync());
   new MutationObserver(update).observe(view, { childList: true, subtree: true });
   update();

@@ -80,6 +80,7 @@ def create(request):
         id=values.pop("id"), defaults={**values, "created_by": request.user})
     if is_new:
         audit(request, "cash.recorded", entry.pk)
+        services.announce_entry(entry, request.user)
     return Response(status=201 if is_new else 200)
 
 

@@ -28,6 +28,8 @@
   "alert_rehearsal": "New rehearsal planned",
   "alert_attendance": "Your attendance was recorded",
   "alert_payment_declared": "A payment to check",
+  "alert_payment_in": "Money received in the cash register",
+  "alert_payment_out": "Cash register expense",
   "alert_payment_approved": "Your payment is approved",
   "alert_payment_rejected": "Your payment was rejected",
   "alert_message": "New message",

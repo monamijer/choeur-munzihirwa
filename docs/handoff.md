@@ -200,6 +200,16 @@ notified. Kept 180 days, 100 at most. Needs a connection. Human review: migratio
 Songs are searched in titles and lyrics, ignoring accents, and filtered by season and part of the Mass.
 It works offline. Text is smaller by default; Settings offers three sizes. Sizes in CSS must use `rem`.
 
+## Cash alerts
+Whoever can read the cash register (Administrator, Treasurer) gets a bell alert when money comes in (`payment_in`) or goes out (`payment_out`), with the amount.
+The person who recorded it is not alerted. It fires when a cash entry is recorded and when a treasurer approves a member's payment.
+The member still gets `payment_approved` or `payment_rejected`. The bell asks for news when the app returns to the screen, then at most once a minute.
+Not done: push notifications while the app is closed (needs a service worker push and a server key), and alerts for low balances.
+Swahili wording of `alert_payment_in` and `alert_payment_out` needs a native speaker.
+
+## Decisions of 31 December
+No list of allowed score sites: the owner finds it unnecessary. The licence entered with each link is the check.
+
 ## Rehearse at home
 "To learn" lists the songs of the coming rehearsals; each person ticks the ones they know (kept on the phone).
 A song may link to a score (https only) with a stated licence: public domain, Creative Commons or permission.
