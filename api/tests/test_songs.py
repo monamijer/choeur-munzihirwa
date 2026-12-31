@@ -35,3 +35,13 @@ def test_only_youtube_video_links_are_kept_in_one_form(client):
     assert post(client, master, "songs", body).json()["video_url"] == "https://www.youtube.com/watch?v=abcdefghijk"
     for link in ("https://example.com/watch?v=abcdefghijk", "javascript:alert(1)", "https://youtube.com/@channel"):
         assert post(client, master, "songs", {"title": "Bad", "video_url": link}).status_code == 400
+
+
+def test_a_score_needs_a_secure_link_and_a_licence(client):
+    master = headers("Choir master")
+    link = "https://example.org/score.pdf"
+    assert post(client, master, "songs", {"title": "A", "score_url": link}).status_code == 400
+    body = {"title": "B", "score_url": "http://example.org/x.pdf", "score_licence": "public_domain"}
+    assert post(client, master, "songs", body).status_code == 400
+    body = {"title": "C", "score_url": link, "score_licence": "public_domain"}
+    assert post(client, master, "songs", body).json()["score_url"] == link

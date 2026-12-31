@@ -36,6 +36,10 @@ class Song(models.Model):
     mass_part = models.CharField(max_length=12, choices=Part.choices, default=Part.OTHER)
     key = models.CharField(max_length=20, blank=True)
     video_url = models.CharField(max_length=60, blank=True)
+    score_url = models.URLField(max_length=300, blank=True)
+    # Why the choir may use the score; required as soon as there is a link.
+    score_licence = models.CharField(max_length=20, blank=True, choices=[
+        ("public_domain", "public_domain"), ("creative_commons", "creative_commons"), ("permission", "permission")])
     rehearsals = models.ManyToManyField("attendance.Rehearsal", blank=True, related_name="songs")
     deleted_at = models.DateTimeField(null=True, blank=True)  # Set when moved to the trash
 

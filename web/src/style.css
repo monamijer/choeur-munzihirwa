@@ -894,3 +894,5 @@ input, select, textarea { font-size: max(16px, 1rem); }
 .hero h2, .sub .hero h2 { font-size: min(2rem, 8.5vw); overflow-wrap: normal; }
 #appbar strong { font-size: min(1.1rem, 19px); }
 .segments.sizes { grid-template-columns: repeat(3, 1fr); }
+
+a.score { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--gold); border-radius: 8px; text-decoration: none; }
