@@ -39,7 +39,7 @@ export function hero() {
   logo.className = "crest";
   const motto = document.createElement("p");
   motto.className = "motto";
-  motto.textContent = "Unum cor, una vox.";
+  motto.textContent = "Pueri Cantores";
   const meaning = document.createElement("p");
   meaning.textContent = t.motto;
   box.append(roseWindow(), themeToggle(), logo, motto, meaning);
@@ -86,7 +86,7 @@ export function homeHero() {
   clef.append(shape("path", { d: CLEF }));
   const motto = node("p", "home-motto");
   motto.lang = "la";
-  motto.append(node("span", "", "Unum Cor,"), " ", node("span", "", "Una Vox"));
+  motto.append(node("span", "", "Pueri"), " ", node("span", "", "Cantores"));
   copy.append(clef, node("p", "home-name", "Chœur Mgr Christophe Munzihirwa"), motto, node("p", "home-meaning", t.homeMotto));
   const art = node("div", "home-hero-art");
   art.append(slides(sanctuary()));

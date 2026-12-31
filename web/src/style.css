@@ -897,3 +897,27 @@ input, select, textarea { font-size: max(16px, 1rem); }
 
 a.score { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--gold); border-radius: 8px; text-decoration: none; }
 .story-pages { display: flex; flex-direction: column; gap: 12px; }
+
+/* Banners: the picture fills the whole width and the words sit on a shade over it. */
+.home-hero { display: block; position: relative; isolation: isolate; }
+.home-hero-art { position: absolute; inset: 0; z-index: -1; min-height: 0; }
+.home-hero-art::after, .hero-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.home-hero-art::after { background: linear-gradient(0deg, #14070AF2 0%, #14070AB8 42%, #14070A14 75%); }
+.home-hero-copy { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 360px; padding: 20px 16px; text-shadow: 0 1px 8px #000A; }
+.home-hero .slides > img, .hero .slides > img { object-position: center 28%; }
+
+.hero, .cash-page > .hero { padding-right: 20px; isolation: isolate; }
+.hero-art, .cash-page > .hero .hero-art { inset: 0; width: auto; max-width: none; border-radius: 0; opacity: 1; z-index: 0; }
+.hero-art::after { background: linear-gradient(90deg, #22080DE6 0%, #22080D99 35%, #22080D0F 70%); }
+.hero > div:not(.hero-art) { text-shadow: 0 1px 8px #000A; }
+
+@media (min-width: 52rem) {
+  .home-hero { grid-template-columns: none; }
+  .home-hero-copy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; min-height: 440px; max-width: 40rem; padding: 40px; }
+  .home-hero-art { min-height: 0; }
+  .home-hero-art::after { background: linear-gradient(90deg, #14070AF2 0%, #14070AD1 38%, #14070A1A 70%); }
+  .hero { min-height: 260px; }
+  .hero-art, .cash-page > .hero .hero-art { inset: 0; width: auto; max-width: none; }
+  /* The drawing, shown between photos, stays clear of the words. */
+  .home-hero .slides > svg, .hero .slides > svg { width: 55%; margin-left: 45%; }
+}
