@@ -99,7 +99,7 @@ Item by item in `v2-requirements.md`.
 
 ## Owner decisions not yet in the requirements
 - Songs: YouTube **links** organised by liturgical season, opened or embedded on tap. Videos are never stored.
-- Downloading scores that are free of rights (batch F) stays in scope; nothing replaces it. Check each licence.
+- Scores: links with a licence are in; automatic download is dropped on purpose (see "Scores"). Check each licence by hand.
 - Deploy only for a release, by running the `Deploy web` workflow by hand.
 - No Excel download on the presence list.
 
@@ -214,6 +214,7 @@ No list of allowed score sites: the owner finds it unnecessary. The licence ente
 "To learn" lists the songs of the coming rehearsals; each person ticks the ones they know (kept on the phone).
 A song may link to a score (https only) with a stated licence: public domain, Creative Commons or permission.
 The score is not copied into the app, so it needs a connection. Migration `songs/0006`: human review.
+The song sheet shows the publishing site (for example `cpdl.org`) next to the licence.
 
 ## History pages
 `GET /api/v1/history` returns five stories; `?offset=` gives the next ones. The carousel is unchanged.
@@ -282,3 +283,10 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
     data, not two separate copies that can disagree.
 
 List complete (owner confirmed 2026-12-31). Ready to start fixing, in whatever order the owner sets next.
+
+
+## Scores
+Decision (31 Dec): no automatic bulk download of scores. The licence is set score by score, not site by site:
+CPDL gives each score its own licence, and some chant scores (Solesmes, before 1945) may still be protected.
+A person with the Choir master right checks the licence on the source page, then enters the link and the licence.
+Open ideas, none started: a list of allowed sites, a credit line (composer, editor), saving the PDF on the phone for licences that allow it.
