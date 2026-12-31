@@ -1,4 +1,5 @@
 import { session } from "../core/api.js";
+import { setTextSize, TEXT_SIZES, textSize } from "../ui/textSize.js";
 import t from "../core/i18n.js";
 import { setTheme, themeChoice } from "../ui/theme.js";
 import { backupLabel, showBackup } from "./backup.js";
@@ -11,11 +12,20 @@ function group(title, ...content) {
   return el("section", { className: "settings-group" }, el("h3", { textContent: title }), ...content);
 }
 
+function textSizePicker() {
+  return el("div", { className: "segments sizes", role: "radiogroup", ariaLabel: t.textSize },
+    ...TEXT_SIZES.map((name) => {
+      const radio = el("input", { type: "radio", name: "textSize", checked: name === textSize() });
+      radio.onchange = () => setTextSize(name);
+      return el("label", {}, radio, el("span", { textContent: t[`text_${name}`] }));
+    }));
+}
+
 function themePicker() {
   const current = themeChoice();
   return el(
     "div",
-    { className: "segments periods", role: "radiogroup", ariaLabel: t.appearance },
+    { className: "segments periods themes", role: "radiogroup", ariaLabel: t.appearance },
     ...["auto", "light", "dark"].map((name) => {
       const radio = el("input", { type: "radio", name: "theme", checked: name === current });
       radio.onchange = () => setTheme(name);
@@ -39,6 +49,7 @@ export function showSettings() {
   show(el("div", { className: "sub" },
     pageHero("gear", t.settings, t.settingsMotto),
     group(t.appearance, themePicker()),
+    group(t.textSize, textSizePicker()),
     group(t.language, languagePicker()),
     group(t.application, el("div", { className: "card me-list" }, ...account))));
   scrollTo(0, 0);

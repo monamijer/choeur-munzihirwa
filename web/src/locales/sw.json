@@ -606,5 +606,10 @@
   "colour_red": "nyekundu",
   "colour_rose": "waridi",
   "readingsToday": "Zaburi na masomo ya siku",
-  "readingsSource": "Maandishi ya AELF, kwa Kifaransa, yanafunguka kwenye tovuti yao."
+  "readingsSource": "Maandishi ya AELF, kwa Kifaransa, yanafunguka kwenye tovuti yao.",
+  "allParts": "Sehemu zote za Misa",
+  "textSize": "Ukubwa wa maandishi",
+  "text_normal": "Kawaida",
+  "text_large": "Kubwa",
+  "text_xlarge": "Kubwa sana"
 }

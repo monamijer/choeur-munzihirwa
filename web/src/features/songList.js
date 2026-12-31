@@ -1,7 +1,9 @@
-import t, { language } from "../core/i18n.js";
+import t from "../core/i18n.js";
+import { matches } from "../ui/text.js";
 import { season as currentSeason } from "../ui/liturgy.js";
 import { button, el } from "./auth.js";
 
+export const PARTS = ["entrance", "kyrie", "gloria", "psalm", "alleluia", "offertory", "sanctus", "agnus", "communion", "thanksgiving", "sending", "other"];
 export const SEASONS = ["any", "advent", "christmas", "lent", "easter", "ordinary"];
 
 function videoId(link) {
@@ -57,12 +59,16 @@ export function songList(songs, open) {
   let selected = currentSeason();
   const results = el("div");
   const search = el("input", { type: "search", placeholder: t.searchSong, ariaLabel: t.searchSong });
+  const part = el("select", { ariaLabel: t.mass_part },
+    el("option", { value: "", textContent: t.allParts }),
+    ...PARTS.map((name) => el("option", { value: name, textContent: t[`part_${name}`] })));
 
   function render() {
-    const query = search.value.toLocaleLowerCase(language);
+    // Words may come from the title or the lyrics: people often remember a line, not the name.
     const found = songs().filter(
       (song) =>
-        song.title.toLocaleLowerCase(language).includes(query) &&
+        matches(search.value, song.title, song.lyrics ?? "") &&
+        (!part.value || song.mass_part === part.value) &&
         (selected === "any" || song.season === selected || song.season === "any"),
     );
     results.replaceChildren(
@@ -85,8 +91,9 @@ export function songList(songs, open) {
     }),
   );
   search.oninput = render;
+  part.onchange = render;
   render();
-  return { nodes: [chips, search, results], render };
+  return { nodes: [chips, search, part, results], render };
 }
 
 // Nothing is requested from YouTube until the person asks to watch.

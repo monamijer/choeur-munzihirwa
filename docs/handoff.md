@@ -195,3 +195,7 @@ Parish: "Paroisse Saints Anges Gardiens de Namianda".
 ## Suggestions about the app
 Help screen: any member writes (500 characters, 5 a day); `feedback.read` (Administrator) lists, deletes and is
 notified. Kept 180 days, 100 at most. Needs a connection. Human review: migration `feedback/0001` and the new right.
+
+## Song search and text size
+Songs are searched in titles and lyrics, ignoring accents, and filtered by season and part of the Mass.
+It works offline. Text is smaller by default; Settings offers three sizes. Sizes in CSS must use `rem`.
