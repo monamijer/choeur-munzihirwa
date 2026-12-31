@@ -183,14 +183,12 @@ A shared banner (icon, title, motto, drawn windows or a carousel photo) on Cash,
 Songs and Me; tabs in the app bar from 62 rem. Phone layouts follow the mock-ups. Not reproduced, for lack of
 data: confirmation of a rehearsal, activity and period filters, song categories. The roll call sheet is unchanged.
 
-<<<<<<< ours
 ## Carousel placement
 Done: on Home, Songs, Attendance and Presence list the carousel is a sibling of the drawn banner (beside it on
 wide screens, under it on phones). Without photos the banner keeps the full width. Home design still to come.
-=======
+
 ## Navigation
 Back goes up one level, then Home, then out. Reload keeps the tab. Hash `#tab` is the only route; sub-screens are not addressable yet.
->>>>>>> theirs
 
 ## Photos in the windows
 Done: photos replace the drawing inside the banner, every 3 seconds, on all screens. Replaces the side-by-side version.
