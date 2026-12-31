@@ -200,16 +200,6 @@ notified. Kept 180 days, 100 at most. Needs a connection. Human review: migratio
 Songs are searched in titles and lyrics, ignoring accents, and filtered by season and part of the Mass.
 It works offline. Text is smaller by default; Settings offers three sizes. Sizes in CSS must use `rem`.
 
-## Cash alerts
-Whoever can read the cash register (Administrator, Treasurer) gets a bell alert when money comes in (`payment_in`) or goes out (`payment_out`), with the amount.
-The person who recorded it is not alerted. It fires when a cash entry is recorded and when a treasurer approves a member's payment.
-The member still gets `payment_approved` or `payment_rejected`. The bell asks for news when the app returns to the screen, then at most once a minute.
-Not done: push notifications while the app is closed (needs a service worker push and a server key), and alerts for low balances.
-Swahili wording of `alert_payment_in` and `alert_payment_out` needs a native speaker.
-
-## Decisions of 31 December
-No list of allowed score sites: the owner finds it unnecessary. The licence entered with each link is the check.
-
 ## Rehearse at home
 "To learn" lists the songs of the coming rehearsals; each person ticks the ones they know (kept on the phone).
 A song may link to a score (https only) with a stated licence: public domain, Creative Commons or permission.
@@ -218,6 +208,67 @@ The score is not copied into the app, so it needs a connection. Migration `songs
 ## History pages
 `GET /api/v1/history` returns five stories; `?offset=` gives the next ones. The carousel is unchanged.
 
-## Banners
-The carousel fills the full width of each banner, behind a dark shade that keeps the text readable.
-The motto is "Pueri Cantores", with "Petits Chanteurs de Namianda".
+## Before release: owner review (2026-12-31), still being written
+The owner is going through the app end to end. Items confirmed so far, not yet fixed:
+
+1. **Error messages.** "Unknown error" is not acceptable. A connection problem must say so in plain words
+   (e.g. "Vérifiez votre connexion"), not a generic or technical message.
+2. **Profile photo.** Needs crop/reframe before saving, the way Facebook does it. Also: too many taps to
+   reach the edit form itself — today it's Me -> My profile (read-only view) -> "Modifier mon profil" button
+   -> the actual form. Cut the number of steps to get there, not the number of distinct screens.
+3. **Back navigation.** Several sub-screens return to a fixed parent instead of the actual screen the person
+   came from. In particular, every Settings sub-screen returns to Me instead of Settings, which is frustrating.
+4. **Video playback on a poor connection** currently looks frozen/unresponsive. It must feel fast even when
+   the network is bad (loading state, timeout, something visible happening).
+5. **App startup takes more than 5 seconds.** Needs to be faster.
+6. **Tone of writing.** "Suggérer une amélioration" (and anywhere else in the app) must read short, human and
+   natural — stop writing in a justifying/defensive tone; go through the app for other instances of this.
+7. **Song of the day on Home** should use the same look as the Songs screen/cards, not its own layout.
+8. **Home verse.** "Cantate Domino canticum novum" (today's fixed verse) must be removed: the stated psalm has
+   no real link to the actual day. Home keeps "Temps liturgique" (season), not a daily verse/psalm.
+
+9. **Cash amount field.** "Recevoir" never accepts less than the configured due (no 1 FC, etc.); it starts at
+   that amount and only goes up from there. "Dépenser" never accepts more than the current balance. The date
+   is not a field: it is set by the server at the moment the entry is recorded, always.
+10. **Deleted/replaced profile photos must not remain anywhere** (server storage, backups, history), to avoid
+    silently filling up the database over time. Going forward only: no need to clean up what is already there.
+11. **Privacy notice tone.** Reads generic and defensive, like a big-company policy. Make it sound human,
+    without hedging/justifying language, and drop technical names the person has no reason to know (e.g.
+    "PythonAnywhere") or similar implementation detail.
+12. **Choir history screen** feels static and rigid; needs a livelier presentation.
+13. **Archiving.** Announcements and events (rehearsals) from more than a month past their date move to an
+    archive, out of the main list, the way choir history/songs already archive. Attendance does NOT get
+    archived the same way: a past rehearsal just gets a status flag once it is over, so the active screens
+    stay uncluttered, without a separate archive to browse.
+14. **Rehearsal scheduling and roll-call workflow** (large item, several linked parts):
+    - A new rehearsal defaults to 15:00; the default time and the weekday(s) of rehearsal are set once by the
+      administrator in new settings "Paramètres du chœur". Once the weekdays are set, the app schedules and
+      notifies the next rehearsal on its own; further upcoming ones are reachable via a "see more" (or similar).
+    - A reminder/alert goes out to the discipline officer and other staff when the roll-call time is near (that
+      lead time is also admin-configurable).
+    - If the discipline officer is absent, another staff member can take the roll — specifically, one of the
+      staff people the administrator has designated as allowed to substitute (not just anyone holding a staff
+      role by default); this substitution is recorded in the logs.
+    - If the roll call is never taken at all, the logs must record that too, including when (if ever) it was
+      eventually done.
+    - A notification goes out afterwards stating how many people were present that day.
+    - Eligibility to sing a given Sunday Mass: counted over the week before that Mass, a member needs at least
+      N roll calls attended, N set by the administrator (default 3, adjustable, e.g. to 4 or 5) — and, also per
+      admin setting, being current with contributions. Each member can see in their own profile whether they
+      are eligible. Separately, a member who misses a rehearsal gets a notification flagging it against that
+      threshold.
+    - The parish has exactly three Sunday Masses; when recording that a Mass was sung, the administrator states
+      which of the three it was, and that date is stored (so the history of sung Masses, by date and which
+      Mass, is kept).
+    - A members' attendance report, covering from the start of the year to now, or just the current month, and
+      later (from year 2027, when the app launched, onward) a choice of year.
+15. **New "Parent" role**: read-only access to everything a regular chorister sees, plus the full cash report
+    and the full attendance report (not scoped to one child). "Parent" names a committee seat held by a staff
+    person (confirmed by the owner) — not a literal parent/guardian scoped to their own child.
+16. **The Administration dashboard needs a real redesign** ("doit ressembler à du vrai" — needs to look
+    genuinely designed, not a placeholder).
+17. **Editing a member's info is out of sync with that person's own profile.** Changing someone's name (etc.)
+    from Members updates the Member record but not their Profile, and the two must become the same, synced
+    data, not two separate copies that can disagree.
+
+List complete (owner confirmed 2026-12-31). Ready to start fixing, in whatever order the owner sets next.
