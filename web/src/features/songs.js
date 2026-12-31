@@ -1,4 +1,5 @@
 import { api, session } from "../core/api.js";
+import { knowButton, scoreLink, toLearn } from "./learn.js";
 import t, { language } from "../core/i18n.js";
 import { PARTS, player, SEASONS, songList } from "./songList.js";
 import { pageHero } from "../ui/pageHero.js";
@@ -96,8 +97,15 @@ export function showSongs() {
   const filters = el("div", { className: "page-side" }, search, chips, part,
     button(t.searchOnline, showOnlineSongs, "row"),
     ...(canEdit() ? [button(t.addSong, () => editSong())] : []));
-  show(el("div", { className: "split-page" }, banner, filters, results));
-  refresh().then(render);
+  const study = () => toLearn(load(), (song) => showSong(song, showSongs));
+  let learning = study();
+  show(el("div", { className: "split-page" }, banner, learning, filters, results));
+  refresh().then(() => {
+    const fresh = study();
+    learning.replaceWith(fresh);
+    learning = fresh;
+    render();
+  });
 }
 
 function showSong(song, back) {
@@ -105,6 +113,8 @@ function showSong(song, back) {
     el("h2", { textContent: song.title }),
     el("small", { textContent: [t[`part_${song.mass_part}`], t[`season_${song.season}`], song.key].filter(Boolean).join(", ") }),
     ...(song.video_url ? player(song.video_url, song.title) : []),
+    ...scoreLink(song),
+    knowButton(song),
     ...(song.lyrics ? [el("article", { className: "paper lyrics", textContent: song.lyrics })] : []),
     ...(canEdit() ? [button(t.edit, () => editSong(song), "row")] : []),
     button(t.back, back, "link"),
@@ -130,6 +140,8 @@ function editSong(song) {
       choice("season", SEASONS, "season", song?.season ?? "any"),
       field("key", { value: song?.key ?? "", maxLength: 20 }),
       field("video_url", { type: "url", value: song?.video_url ?? "", maxLength: 300, placeholder: "https://youtu.be/\u2026" }),
+      field("score_url", { type: "url", value: song?.score_url ?? "", maxLength: 300, placeholder: "https://" }),
+      choice("score_licence", ["", "public_domain", "creative_commons", "permission"], "licence", song?.score_licence ?? ""),
       el("label", {}, t.lyrics, el("textarea", { name: "lyrics", rows: 12, maxLength: 8000, value: song?.lyrics ?? "" })),
     ], t.save, async (values) => {
       const response = await api(song ? `songs/${song.id}` : "songs", values, song ? "PATCH" : "POST");

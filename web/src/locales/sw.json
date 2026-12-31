@@ -611,5 +611,18 @@
   "textSize": "Ukubwa wa maandishi",
   "text_normal": "Kawaida",
   "text_large": "Kubwa",
-  "text_xlarge": "Kubwa sana"
+  "text_xlarge": "Kubwa sana",
+  "toLearn": "Za kujifunza",
+  "knownSong": "✓ Naujua wimbo huu",
+  "markKnown": "Naujua wimbo huu",
+  "openScore": "Fungua nota",
+  "licence": "Leseni",
+  "score_url": "Kiungo cha nota (si lazima)",
+  "score_licence": "Leseni ya nota",
+  "licence_": "Hakuna nota",
+  "licence_public_domain": "Mali ya umma",
+  "licence_creative_commons": "Creative Commons",
+  "licence_permission": "Ruhusa imepatikana",
+  "error_score_url": "Kiungo cha nota lazima kianze na https://",
+  "error_score_licence": "Taja leseni ya nota."
 }

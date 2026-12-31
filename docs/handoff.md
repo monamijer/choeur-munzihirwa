@@ -199,3 +199,8 @@ notified. Kept 180 days, 100 at most. Needs a connection. Human review: migratio
 ## Song search and text size
 Songs are searched in titles and lyrics, ignoring accents, and filtered by season and part of the Mass.
 It works offline. Text is smaller by default; Settings offers three sizes. Sizes in CSS must use `rem`.
+
+## Rehearse at home
+"To learn" lists the songs of the coming rehearsals; each person ticks the ones they know (kept on the phone).
+A song may link to a score (https only) with a stated licence: public domain, Creative Commons or permission.
+The score is not copied into the app, so it needs a connection. Migration `songs/0006`: human review.

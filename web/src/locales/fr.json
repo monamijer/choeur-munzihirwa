@@ -611,5 +611,18 @@
   "textSize": "Taille du texte",
   "text_normal": "Normale",
   "text_large": "Grande",
-  "text_xlarge": "Très grande"
+  "text_xlarge": "Très grande",
+  "toLearn": "À apprendre",
+  "knownSong": "✓ Je connais ce chant",
+  "markKnown": "Je connais ce chant",
+  "openScore": "Ouvrir la partition",
+  "licence": "Licence",
+  "score_url": "Lien de la partition (facultatif)",
+  "score_licence": "Licence de la partition",
+  "licence_": "Aucune partition",
+  "licence_public_domain": "Domaine public",
+  "licence_creative_commons": "Creative Commons",
+  "licence_permission": "Autorisation reçue",
+  "error_score_url": "Le lien de la partition doit commencer par https://",
+  "error_score_licence": "Indiquez la licence de la partition."
 }

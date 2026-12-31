@@ -31,6 +31,18 @@ class SongSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("invalid_video")
         return link
 
+    def validate_score_url(self, value):
+        if value and not value.startswith("https://"):
+            raise serializers.ValidationError("invalid_score")
+        return value
+
+    def validate(self, data):
+        url = data.get("score_url", getattr(self.instance, "score_url", ""))
+        licence = data.get("score_licence", getattr(self.instance, "score_licence", ""))
+        if url and not licence:
+            raise serializers.ValidationError({"score_licence": "required"})
+        return data
+
     class Meta:
         model = Song
         exclude = ["rehearsals"]

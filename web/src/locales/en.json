@@ -611,5 +611,18 @@
   "textSize": "Text size",
   "text_normal": "Normal",
   "text_large": "Large",
-  "text_xlarge": "Very large"
+  "text_xlarge": "Very large",
+  "toLearn": "To learn",
+  "knownSong": "✓ I know this song",
+  "markKnown": "I know this song",
+  "openScore": "Open the score",
+  "licence": "Licence",
+  "score_url": "Score link (optional)",
+  "score_licence": "Score licence",
+  "licence_": "No score",
+  "licence_public_domain": "Public domain",
+  "licence_creative_commons": "Creative Commons",
+  "licence_permission": "Permission received",
+  "error_score_url": "The score link must start with https://",
+  "error_score_licence": "State the licence of the score."
 }
