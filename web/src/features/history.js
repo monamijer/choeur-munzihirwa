@@ -1,5 +1,7 @@
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
+import { groupByYear, newestFirst, termLength } from "../core/timeline.js";
+import { pageHero } from "../ui/pageHero.js";
 import { story, storyList } from "./memory.js";
 import { button, el, errorText, field, form, show, showMe, tab } from "./auth.js";
 
@@ -15,37 +17,54 @@ function back() {
   return button(t.back, showMe, "link");
 }
 
+const SHOWN_NAMES = 3;
+
+function namesLine(names) {
+  const shown = names.slice(0, SHOWN_NAMES).join(", ");
+  const rest = names.length - SHOWN_NAMES;
+  return rest > 0 ? `${shown} ${t.andOthers.replace("{n}", rest)}` : shown;
+}
+
 function ceremony(group, canEdit) {
-  const count = group.count === 1 ? t.albCountOne : t.albCount.replace("{n}", group.count);
-  const row = el(
-    "li",
-    {},
+  const card = el(
+    "div",
+    { className: "moment" },
     el(
-      "span",
-      {},
+      "div",
+      { className: "moment-head" },
       el("strong", { textContent: longDate(group.date) }),
-      el("small", { textContent: group.names.length ? `${count} · ${group.names.join(", ")}` : count }),
+      el("span", { className: "count-badge", textContent: group.count === 1 ? t.albCountOne : t.albCount.replace("{n}", group.count) }),
     ),
   );
-  if (canEdit) {
-    row.append(button(t.edit, () => showCeremonyDetail(group.date), "link"));
-  }
-  return row;
+  if (group.names.length) card.append(el("small", { textContent: namesLine(group.names) }));
+  if (canEdit) card.append(el("div", { className: "moment-actions" }, button(t.edit, () => showCeremonyDetail(group.date), "link")));
+  return el("li", {}, card);
+}
+
+function lengthText(item) {
+  const { years, months } = termLength(item.started_on, item.ended_on);
+  const parts = [];
+  if (years > 0) parts.push(years === 1 ? t.yearOne : t.yearMany.replace("{n}", years));
+  if (months > 0) parts.push(months === 1 ? t.monthOne : t.monthMany.replace("{n}", months));
+  return parts.length ? parts.join(" ") : t.lessThanMonth;
 }
 
 function term(item, canWrite) {
-  const row = el(
-    "li",
-    {},
-    el("span", {}, el("strong", { textContent: item.name }), el("small", { textContent: period(item) })),
+  const running = !item.ended_on;
+  const card = el(
+    "div",
+    { className: running ? "moment current" : "moment" },
+    running ? el("small", { className: "moment-tag", textContent: t.currentPresident }) : "",
+    el("strong", { textContent: item.name }),
+    el("small", { textContent: period(item) }),
+    el("small", { textContent: lengthText(item) }),
   );
   if (canWrite) {
-    row.append(button(t.edit, () => showEditTerm(item), "link"));
-    if (!item.ended_on) {
-      row.append(button(t.endTerm, () => showEndTerm(item), "link"));
-    }
+    const actions = el("div", { className: "moment-actions" }, button(t.edit, () => showEditTerm(item), "link"));
+    if (running) actions.append(button(t.endTerm, () => showEndTerm(item), "link"));
+    card.append(actions);
   }
-  return row;
+  return el("li", {}, card);
 }
 
 // The first tap arms the button and the second one confirms, so nothing is removed by accident
@@ -65,6 +84,35 @@ function confirmedButton(label, sureLabel, action) {
   return node;
 }
 
+const VIEWS = ["story", "ceremonies", "presidents"];
+let currentView = "story";
+
+function switcher(active, onChange) {
+  const labels = { story: t.ourStory, ceremonies: t.albCeremonies, presidents: t.presidents };
+  return el(
+    "div",
+    { className: "tabs-row three" },
+    ...VIEWS.map((name) => {
+      const item = button(labels[name], () => onChange(name));
+      item.setAttribute("aria-pressed", String(name === active));
+      return item;
+    }),
+  );
+}
+
+function ceremoniesPanel(groups, canEdit) {
+  if (groups.length === 0) return [el("p", { textContent: t.noAlb })];
+  return groupByYear(groups).flatMap(({ year, groups: items }) => [
+    el("h3", { className: "timeline-year", textContent: year }),
+    el("ul", { className: "timeline" }, ...items.map((group) => ceremony(group, canEdit))),
+  ]);
+}
+
+function presidentsPanel(terms, canWrite) {
+  if (terms.length === 0) return [el("p", { textContent: t.noPresidents })];
+  return [el("ul", { className: "timeline" }, ...newestFirst(terms).map((item) => term(item, canWrite)))];
+}
+
 // Everyone reads the history; only the administrator edits the list of presidents
 export async function showHistory() {
   tab("me");
@@ -77,32 +125,30 @@ export async function showHistory() {
   const { permissions } = session.get().user;
   const canWrite = permissions.includes("presidents.write");
   const canEditCeremonies = permissions.includes("alb.write");
-  show(
-    el(
-      "div",
-      { className: "split-page" },
-      el("header", { className: "page-banner me" }, el("h2", { textContent: t.choirHistory })),
-      el(
-        "div",
-        { className: "page-main" },
-        el("h3", { textContent: t.ourStory }),
-        stories.data.length
-          ? storyList(stories.data, (item) => story(item))
-          : el("p", { textContent: t.noStory }),
-        el("h3", { textContent: t.albCeremonies }),
-        alb.data.length
-          ? el("ul", { className: "cards" }, ...alb.data.map((group) => ceremony(group, canEditCeremonies)))
-          : el("p", { textContent: t.noAlb }),
-        el("h3", { textContent: t.presidents }),
-        presidents.data.length
-          ? el("ul", { className: "cards" }, ...presidents.data.map((item) => term(item, canWrite)))
-          : el("p", { textContent: t.noPresidents }),
-        ...(canEditCeremonies ? [button(t.recordCeremony, showCeremony)] : []),
-        ...(canWrite ? [button(t.addTerm, showAddTerm)] : []),
-      ),
+
+  function panel() {
+    if (currentView === "ceremonies") {
+      return [...ceremoniesPanel(alb.data, canEditCeremonies), ...(canEditCeremonies ? [button(t.recordCeremony, showCeremony)] : [])];
+    }
+    if (currentView === "presidents") {
+      return [...presidentsPanel(presidents.data, canWrite), ...(canWrite ? [button(t.addTerm, showAddTerm)] : [])];
+    }
+    return [stories.data.length ? storyList(stories.data, (item) => story(item)) : el("p", { textContent: t.noStory })];
+  }
+
+  function draw() {
+    show(
+      pageHero("people", t.choirHistory, t.historyMotto),
+      switcher(currentView, (name) => {
+        currentView = name;
+        draw();
+      }),
+      el("div", { className: "history-panel" }, ...panel()),
       back(),
-    ),
-  );
+    );
+  }
+
+  draw();
   scrollTo(0, 0);
 }
 

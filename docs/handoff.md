@@ -263,6 +263,14 @@ refreshed after every save of the member that touches those fields, so the two c
 - Measured in headless Chromium with the page request stalled: first content after 4073 ms before, 1569 ms after. A good connection still gets the newest page; a new version still arrives through the update prompt.
 - Not measured: a real phone, a real mobile network, the time the first Home data takes to arrive. If the app is still slow on a phone, measure those next.
 
+## Choir history screen (owner review, item 12)
+Frontend only, no migration. The page is now a banner and three tabs: Our story, Alb ceremonies, Presidents (the tab chosen stays while the screen is open).
+- Ceremonies sit on a vertical gold line, grouped by year (newest first), one card per date with the number of choristers. Names show only when the members allowed it, three at most, then "and n others".
+- Presidents sit on the same line, newest first. The running term is outlined and tagged "Current president", and every term shows its length in years and months.
+- The line draws itself once when a tab opens (off when the phone asks for reduced motion). Helpers live in `web/src/core/timeline.js` with tests in `web/tests/timeline.test.js`.
+- Editing is unchanged: the same forms, the same rights (`alb.write`, `presidents.write`).
+- Checked at phone size as the administrator with fictitious data. Not checked: a real phone, desktop, dark theme, a very long list. The Swahili texts need a native speaker.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
@@ -290,7 +298,7 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
 11. **Privacy notice tone.** Reads generic and defensive, like a big-company policy. Make it sound human,
     without hedging/justifying language, and drop technical names the person has no reason to know (e.g.
     "PythonAnywhere") or similar implementation detail.
-12. **Choir history screen** feels static and rigid; needs a livelier presentation.
+12. **(Done, see "Choir history screen")** **Choir history screen** feels static and rigid; needs a livelier presentation.
 13. **Archiving.** Announcements and events (rehearsals) from more than a month past their date move to an
     archive, out of the main list, the way choir history/songs already archive. Attendance does NOT get
     archived the same way: a past rehearsal just gets a status flag once it is over, so the active screens
