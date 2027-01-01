@@ -130,3 +130,20 @@ def test_photo_is_private_until_shared_and_must_be_a_jpeg():
     assert "photo" not in public_card(member)
     update_profile(member, {"public_fields": ["photo"]})
     assert public_card(member)["photo"] == photo
+
+
+def jpeg(tag):
+    return PHOTO_PREFIX + base64.b64encode(b"\xff\xd8\xff\xe0" + tag).decode()
+
+
+def test_a_replaced_or_removed_photo_leaves_no_copy_behind(client):
+    user, auth = account("Marie Kitoko")
+    first, second = jpeg(b"first-picture"), jpeg(b"second-picture")
+    for photo in (first, second):
+        assert client.patch("/api/v1/me/profile", {"photo": photo}, content_type="application/json", **auth).status_code == 200
+    assert not Member.objects.filter(photo=first).exists()
+    assert client.patch("/api/v1/me/profile", {"photo": ""}, content_type="application/json", **auth).status_code == 200
+    assert Member.objects.get(user=user).photo == ""
+    # The journal names who changed what, never the picture itself
+    kept = " ".join(str(row.target) + row.action for row in AuditLog.objects.all())
+    assert "first-picture" not in kept and first[-20:] not in kept and second[-20:] not in kept

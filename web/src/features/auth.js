@@ -13,7 +13,7 @@ import { forget, showAttendance, sync, unsent } from "./attendance.js";
 import { showSongs, summary, songCard } from "./songs.js";
 import { showMembers } from "./members.js";
 import { showHistory } from "./history.js";
-import { showChoir, showProfile, voiceSelect } from "./profile.js";
+import { changePhotoFrom, showChoir, showProfile, showProfileEditor, voiceSelect } from "./profile.js";
 import { colour, readingsUrl, season } from "../ui/liturgy.js";
 import { setTab } from "../ui/tabs.js";
 import { hero } from "../ui/hero.js";
@@ -293,17 +293,19 @@ export function showMe() {
   const logoutButton = el("button", { type: "button", className: "me-logout", onclick: () => logout(logoutLabel) },
     icon("exit"), logoutLabel);
 
-  const camera = el("button", { type: "button", className: "me-camera", ariaLabel: t.changePhoto, onclick: showProfile });
+  const camera = el("button", { type: "button", className: "me-camera", ariaLabel: t.changePhoto, onclick: () => changePhotoFrom(showMe) });
   camera.append(icon("camera"));
   const hero = el("header", { className: "hero me" },
     el("div", { className: "me-photo" }, picture, camera),
-    el("div", {}, el("h2", { textContent: user.full_name }), el("strong", { textContent: roles }),
+    // The name opens the profile as others read it; "My profile" below opens the form
+    el("button", { type: "button", className: "me-name", onclick: showProfile },
+      el("h2", { textContent: user.full_name }), el("strong", { textContent: roles }),
       el("p", { textContent: t.meSaying })));
 
   show(el("div", { className: "screen me-page" },
     hero,
     section(t.sectionAccount,
-      entry("person", t.myProfile, t.hintProfile, showProfile),
+      entry("person", t.myProfile, t.hintProfile, showProfileEditor),
       entry("money", t.myDues, t.hintDues, showDues),
       entry("heart", t.mySongs, t.hintSaved, showOnlineSongs),
       entry("gear", t.settings, t.hintSettings, showSettings)),
