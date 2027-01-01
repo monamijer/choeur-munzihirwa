@@ -101,15 +101,24 @@ export function player(link, title) {
   const id = new URL(link).searchParams.get("v");
   const stage = el("div", { className: "player" });
 
+  // Something keeps moving on screen until the video is there, even on a slow network.
   function launch() {
-    stage.replaceChildren(
-      el("iframe", {
-        src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1`,
-        title,
-        allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
-        referrerPolicy: "strict-origin-when-cross-origin",
-      }),
-    );
+    const note = el("small", { textContent: t.videoLoading });
+    const waiting = el("div", { className: "video-wait", role: "status" }, el("span", { className: "ring" }), note);
+    const slow = setTimeout(() => {
+      note.textContent = t.videoSlow;
+    }, 8000);
+    const frame = el("iframe", {
+      src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1`,
+      title,
+      allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
+      referrerPolicy: "strict-origin-when-cross-origin",
+      onload: () => {
+        clearTimeout(slow);
+        waiting.remove();
+      },
+    });
+    stage.replaceChildren(frame, waiting);
   }
 
   const play = button(t.watch, () => {

@@ -322,3 +322,6 @@ Open ideas, none started: a list of allowed sites, a credit line (composer, edit
 
 ### Fixed (pull request `fix/release-review-1`)
 Items 1, 8, 9 and 11; item 3 for the Settings sub-screens. Cash rules are enforced by the server too.
+
+### Fixed (pull request `fix/slow-video`)
+Item 4: a loading sign stays until the video appears. The profile form no longer requires the sex field.

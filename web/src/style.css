@@ -930,3 +930,7 @@ a.score { display: grid; place-items: center; min-height: 48px; border: 1px soli
 .reframe-zoom { display: flex; flex-direction: column; gap: 6px; width: min(80vw, 320px); }
 .reframe-actions { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .me-name { min-height: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
+
+.player { position: relative; }
+.video-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 0 16px; background: #0B0807; }
+.video-wait small { color: #F3E9D8; }

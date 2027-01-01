@@ -635,5 +635,7 @@
   "moreStories": "Onyesha hadithi zaidi",
   "checkConnection": "Angalia muunganisho wako wa intaneti, kisha jaribu tena.",
   "serverBusy": "Huduma haijibu kwa sasa. Jaribu tena baadaye kidogo.",
-  "error_over_balance": "Hazina haina pesa za kutosha."
+  "error_over_balance": "Hazina haina pesa za kutosha.",
+  "videoLoading": "Video inapakia…",
+  "videoSlow": "Muunganisho ni wa polepole, subiri kidogo."
 }
