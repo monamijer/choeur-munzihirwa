@@ -10,6 +10,7 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - Rights come from `ROLE_PERMISSIONS` in `members/permissions.py`. Presidents are written only with `presidents.write` (Administrator); the alb date only with `members.write`; a member never sets either.
 - Money: integers in FC. Dates: UTC in database, displayed in `Africa/Lubumbashi`.
 - No secrets or real data in Git (public repository).
+- A screen reachable from more than one place takes a `goBack` function: never hard-code its parent.
 - Profile photos are one column on the member record, overwritten in place, framed by `web/src/ui/reframe.js`. Never add file storage or a photo history.
 - Commits: `feat:`, `fix:`, `test:`, `docs:`.
 

@@ -56,8 +56,8 @@ export async function showAdministration() {
       button(t.systemInfo, () => showSystem(showAdministration), "row"),
       button(t.archiveTitle, () => showArchive(showAdministration), "row"),
       button(t.trashTitle, () => showTrash(showAdministration), "row"),
-      button(t.rolesTitle, showAccounts, "row"),
-      button(t.pendingAccounts, showPending, "row"),
+      button(t.rolesTitle, () => showAccounts(showAdministration), "row"),
+      button(t.pendingAccounts, () => showPending(showAdministration), "row"),
     ),
   );
   scrollTo(0, 0);

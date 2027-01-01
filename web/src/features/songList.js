@@ -32,7 +32,7 @@ function thumbnail(song) {
 }
 
 // A card as on YouTube: the picture across the full width, then the title and a short description
-function songRow(song, open) {
+export function songRow(song, open) {
   const detail = [t[`part_${song.mass_part}`], song.season && song.season !== "any" && t[`season_${song.season}`]]
     .filter(Boolean)
     .join(" · ");
