@@ -174,8 +174,8 @@ function menuItems() {
     can("members.read") && [t.members, () => showMembers(user), ICONS.people, "staff"],
     can("admin.read") && [t.administration, showAdministration, ICONS.shield, "staff"],
     // The Administration screen already holds these two for the administrator
-    user.can_approve && !can("admin.read") && [t.pendingAccounts, showPending, ICONS.shield, "staff"],
-    user.can_approve && !can("admin.read") && [t.rolesTitle, showAccounts, ICONS.person, "staff"],
+    user.can_approve && !can("admin.read") && [t.pendingAccounts, () => showPending(), ICONS.shield, "staff"],
+    user.can_approve && !can("admin.read") && [t.rolesTitle, () => showAccounts(), ICONS.person, "staff"],
     [t.settings, showSettings, ICONS.gear, "app"],
     [t.help, showHelp, "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 2M12 17v.5", "app"],
     [t.about, () => showAbout(showHome), ICONS.info, "app"],
@@ -324,9 +324,10 @@ export function showMe() {
   });
 }
 
-export async function showPending() {
+// `goBack` returns to the screen that opened the list: Me, or the Administration screen
+export async function showPending(goBack = showMe) {
   const response = await api("accounts/pending");
-  const back = button(t.back, showMe, "link");
+  const back = button(t.back, goBack, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const cards = response.data.map((account) => {
     const voice = voiceSelect("voice", account.voice_requested, t.chooseVoice).querySelector("select");
@@ -349,12 +350,12 @@ export async function showPending() {
     back));
 }
 
-export async function showAccounts() {
+export async function showAccounts(goBack = showMe) {
   const response = await api("accounts");
-  const back = button(t.back, showMe, "link");
+  const back = button(t.back, goBack, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
   const roleName = (role) => t[`role_${role}`] ?? role;
-  const row = (account) => el("li", {}, el("button", { type: "button", className: "member-row edit", onclick: () => showAccount(account) },
+  const row = (account) => el("li", {}, el("button", { type: "button", className: "member-row edit", onclick: () => showAccount(account, goBack) },
     avatar(account.full_name), el("strong", { textContent: account.full_name }),
     el("span", { className: "tag wait", textContent: account.roles.map(roleName).join(", ") || t.role_member })));
   const content = el("div");
@@ -382,13 +383,13 @@ export async function showAccounts() {
     el("div", { className: "tabs-row" }, ...tabs), search, content, back));
 }
 
-function showAccount(account) {
+function showAccount(account, goBack) {
   const boxes = ["Administrator", "Choir master", "Discipline officer", "Treasurer", "Secretary"].map((role) =>
     el("input", { type: "checkbox", value: role, checked: account.roles.includes(role) }));
   const message = el("p", { className: "error", role: "alert" });
   const send = async (action, body) => {
     const result = await api(`accounts/${account.id}/${action}`, body);
-    if (result.ok) return showAccounts();
+    if (result.ok) return showAccounts(goBack);
     message.textContent = errorText(result);
   };
   const suspend = button(t.suspend, () => {
@@ -402,7 +403,7 @@ function showAccount(account) {
     message,
     button(t.save, () => send("roles", { roles: boxes.filter((box) => box.checked).map((box) => box.value) })),
     suspend,
-    button(t.back, showAccounts, "link"),
+    button(t.back, () => showAccounts(goBack), "link"),
   );
 }
 

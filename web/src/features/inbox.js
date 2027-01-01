@@ -74,6 +74,18 @@ function describe({ kind, detail }) {
 
 const when = (iso) => new Date(iso).toLocaleString(language, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
+// The bell is on every tab: Back returns to the tab it was tapped from, not always to Home
+let origin = "home";
+
+function rememberOrigin() {
+  // Moving between Notifications, Messages and Help keeps the first origin
+  if (!document.querySelector(".inbox")) {
+    origin = document.body.dataset.tab || "home";
+  }
+}
+
+const backToOrigin = () => button(t.back, () => openTab(origin), "link");
+
 const switcher = (active) => el("div", { className: "tabs-row" },
   ...[["notifications", t.notifications, () => showNotifications()], ["messages", t.messages, () => showMessages()]].map(([name, label, open]) => {
     const item = button(label, open);
@@ -82,6 +94,7 @@ const switcher = (active) => el("div", { className: "tabs-row" },
   }));
 
 export function showNotifications() {
+  rememberOrigin();
   tab("me");
   let filter = "all";
   let page = 0;
@@ -133,11 +146,12 @@ export function showNotifications() {
   draw();
   show(el("div", { className: "sub inbox" },
     pageHero("bell", t.notifications, t.notificationsMotto), switcher("notifications"), filters, list,
-    button(t.back, () => openTab("home"), "link")));
+    backToOrigin()));
   refreshNotifications().then((changed) => changed && draw());
 }
 
 export function showMessages() {
+  rememberOrigin();
   tab("me");
   const list = el("div", { className: "alerts" });
   const draw = () => {
@@ -164,7 +178,7 @@ export function showMessages() {
   show(el("div", { className: "sub inbox" },
     pageHero("mail", t.messages, t.messagesMotto), switcher("messages"),
     ...(can("announcements.write") ? [button(t.newAnnouncement, publish)] : []),
-    list, button(t.back, () => openTab("home"), "link")));
+    list, backToOrigin()));
   refresh().then(draw);
 }
 
@@ -210,11 +224,12 @@ function feedbackList() {
 }
 
 export function showHelp() {
+  rememberOrigin();
   tab("me");
-  show(el("div", { className: "sub" },
+  show(el("div", { className: "sub inbox" },
     pageHero("help", t.help, t.helpMotto),
     ...["offline", "password", "payment", "contact"].map((name) => el("section", { className: "card" },
       el("h3", { textContent: t[`help_${name}_title`] }), el("p", { textContent: t[`help_${name}`] }))),
     feedbackForm(), feedbackList(),
-    button(t.back, () => openTab("home"), "link")));
+    backToOrigin()));
 }

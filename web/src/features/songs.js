@@ -1,7 +1,7 @@
 import { api, session } from "../core/api.js";
 import { knowButton, scoreLink, toLearn } from "./learn.js";
 import t, { language } from "../core/i18n.js";
-import { PARTS, player, SEASONS, songList } from "./songList.js";
+import { PARTS, player, SEASONS, songList, songRow } from "./songList.js";
 import { pageHero } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { button, el, errorText, field, form, show, showHome, tab } from "./auth.js";
@@ -24,15 +24,8 @@ function fillSongCard(box) {
     box.append(el("p", { className: "home-song-empty", textContent: t.noSong }));
     return;
   }
-  const detail = [t[`part_${song.mass_part}`], song.season && t[`season_${song.season}`]].filter(Boolean).join(" \u00B7 ");
-  const play = () => showSong(song, showHome);
-  box.append(
-    el("strong", { textContent: song.title }),
-    el("small", { textContent: detail }),
-    el("div", { className: "song-actions" },
-      ...(song.video_url ? [el("button", { type: "button", className: "song-play", ariaLabel: t.listen, textContent: "\u25B6\uFE0E", onclick: play })] : []),
-      button(song.video_url ? t.listen : t.readWords, play, "secondary")),
-  );
+  // The same card as in Songs, so the two screens look alike
+  box.append(el("div", { className: "videos" }, songRow(song, () => showSong(song, showHome))));
 }
 
 export function songCard() {

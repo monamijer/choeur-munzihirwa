@@ -774,12 +774,9 @@ body:has(.home-page) #status:empty { display: none; }
 .home-activity .upcoming { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; padding: 0; border: 0; background: none; }
 .home-activity .summary { display: grid; gap: 8px; }
 .home-activity .summary > button:not(.row) { border-radius: 24px; }
-.home-song { display: grid; gap: 4px; align-content: start; color: #FFF3DF; background: linear-gradient(135deg, #6B1A2A, #2E0D15); }
-.home-song strong { font: 700 1.5rem/1.15 "EB Garamond", Georgia, serif; overflow-wrap: anywhere; }
-.home-song small, .home-song-empty { color: #EBCFC4; }
-.song-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-.song-actions .song-play { width: 48px; padding: 0; border-radius: 50%; border: 2px solid #F0C45A; background: none; color: #F0C45A; }
-.song-actions .secondary { border-radius: 22px; color: #FFF3DF; background: none; }
+/* The card is the panel: no second frame around it */
+.home-song { display: grid; gap: 10px; align-content: start; padding: 0; border: 0; background: none; }
+.home-song-empty { color: var(--muted); }
 .home-community article { margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
 .home-community article p { overflow-wrap: anywhere; white-space: pre-line; }
 .home-community h3::before { content: "📢"; margin-right: 8px; color: var(--gold); }

@@ -238,6 +238,16 @@ refreshed after every save of the member that touches those fields, so the two c
   Old backups still hold the photo of their day: they follow the backup retention, not this rule.
 - Swahili wording of the new texts needs a native speaker.
 
+## Tone, Home song and back (owner review, items 3, 6, 7 and the rest of 11)
+- **Tone.** Rewritten in fr, en and sw: the suggestion note ("Tell us what we can improve. Your name is attached. Do not write your PIN."),
+  the licence summary, and the five sections of the Privacy screen. No hosting provider is named any more (`i18n-keys.test.js` checks it).
+  The YouTube section keeps what the YouTube API terms require: it says the API services are used, what is sent, the 30 days, and the links stay at the bottom.
+- **Home song.** Home uses the same card as Songs (`songRow` in `songList.js`), in both layouts. The old wine panel and its own play button are gone.
+- **Back.** The bell screens (Notifications, Messages, Help) return to the tab where the bell was tapped, not always to Home.
+  Accounts and pending accounts take a `goBack`: opened from Administration they return there, from Me they return to Me.
+  Rule: a screen reachable from more than one place takes a `goBack` function; never hard-code its parent.
+- Swahili wording needs a native speaker.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
