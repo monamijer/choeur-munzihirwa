@@ -248,6 +248,15 @@ refreshed after every save of the member that touches those fields, so the two c
   Rule: a screen reachable from more than one place takes a `goBack` function; never hard-code its parent.
 - Swahili wording needs a native speaker.
 
+## Parent role and Administration dashboard (owner review, items 15 and 16)
+- **Parent** is a committee seat held by a staff person. Rights: `attendance.read` and `cash.read` only. It reads the whole cash and attendance reports (screens, PDF and Excel) and changes nothing. Tests: `tests/test_parent_role.py` checks every route (200 for the reports, 403 for admin, members, accounts and every write).
+- Parent gets the cash alerts (`payment_in`, `payment_out`) because alerts go to every role with `cash.read`.
+- **Open decision for the owner:** TOTP is asked only from the Administrator and the Treasurer. Parent and President are not asked. Say if either should be.
+- `President` is now also in the role checkboxes of the account screen (it was missing there). Swahili "Mzazi" needs a native reader.
+- `admin/dashboard` also returns `week` (7 days in Africa/Lubumbashi, oldest first: actions and refused sign-ins) and `recent` (5 latest actions).
+- Administration screen: banner, a "To do" panel (only what is above zero: accounts to approve, payments waiting, refused sign-ins in 24 h; each opens its screen, the last one with the "refused" filter already set), four stat cards, a 7-day bar chart (bars with refused sign-ins get an outline; the chart has a text alternative), the 5 latest actions, then tiles to the journals, accounts, system information, archive and trash.
+- Checked at phone size with the administrator and the Parent. Not tried on a real phone. Desktop and dark theme not checked.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
@@ -302,10 +311,10 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
       Mass, is kept).
     - A members' attendance report, covering from the start of the year to now, or just the current month, and
       later (from year 2027, when the app launched, onward) a choice of year.
-15. **New "Parent" role**: read-only access to everything a regular chorister sees, plus the full cash report
+15. **(Done, see "Parent role and Administration dashboard")** **New "Parent" role**: read-only access to everything a regular chorister sees, plus the full cash report
     and the full attendance report (not scoped to one child). "Parent" names a committee seat held by a staff
     person (confirmed by the owner) — not a literal parent/guardian scoped to their own child.
-16. **The Administration dashboard needs a real redesign** ("doit ressembler à du vrai" — needs to look
+16. **(Done, see "Parent role and Administration dashboard")** **The Administration dashboard needs a real redesign** ("doit ressembler à du vrai" — needs to look
     genuinely designed, not a placeholder).
 17. **Editing a member's info is out of sync with that person's own profile.** Changing someone's name (etc.)
     from Members updates the Member record but not their Profile, and the two must become the same, synced

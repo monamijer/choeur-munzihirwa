@@ -1,5 +1,6 @@
 """Figures and journals for the administrator. Read only: nothing here changes data."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db import connection
@@ -13,6 +14,24 @@ from members.models import Member
 
 PAGE = 50
 ADULT_AGE_YEARS = 18
+ZONE = ZoneInfo("Africa/Lubumbashi")
+RECENT = 5
+
+
+def week():
+    """The last seven days in the choir's time zone, oldest first: actions done and sign-ins refused."""
+    today = datetime.now(ZONE).date()
+    days = []
+    for back in range(6, -1, -1):
+        day = today - timedelta(days=back)
+        start = datetime.combine(day, time.min, ZONE)
+        end = start + timedelta(days=1)
+        days.append({
+            "day": day.isoformat(),
+            "actions": AuditLog.objects.filter(at__gte=start, at__lt=end).count(),
+            "refused": LoginEvent.objects.filter(at__gte=start, at__lt=end).exclude(result__in=["ok", "logout"]).count(),
+        })
+    return days
 
 
 def dashboard():
@@ -36,6 +55,8 @@ def dashboard():
         "balance": totals.get("in", 0) - totals.get("out", 0),
         "refused_sign_ins_24h": LoginEvent.objects.filter(at__gte=day_ago).exclude(result__in=["ok", "logout"]).count(),
         "actions_24h": AuditLog.objects.filter(at__gte=day_ago).count(),
+        "week": week(),
+        "recent": activity(limit=RECENT)["items"],
     }
 
 

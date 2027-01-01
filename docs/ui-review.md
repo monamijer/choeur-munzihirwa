@@ -210,7 +210,7 @@ three-dot menu with icons. The picture's per-message detail text and system aler
 Done: "Record an alb ceremony" (date, search, select all, count), a ceremony screen (change date, remove with a two-tap confirmation) and a prefilled form to correct a term. Controls appear only for the roles that hold the right. Checked at phone size; desktop and dark theme not re-checked.
 
 ## Administration
-Figures in a grid (two columns on a phone, five from 45 rem), then plain list rows to the journals. Journals reuse the log table, with a filter and a "Show more" button. Checked at phone size; desktop and dark theme not re-checked.
+A banner, a "To do" panel that lists only what is above zero, four stat cards (two columns on a phone, four from 43.75 rem), a 7-day bar chart, the five latest actions, then tiles to the journals. Journals reuse the log table, with a filter and a "Show more" button. Checked at phone size; desktop and dark theme not re-checked.
 
 ## Archive and trash
 Two plain list rows inside Administration. Each item has one "Restore" button and, in the trash, the day it will be erased. An empty list says so in one sentence. Checked at phone size; desktop and dark theme not re-checked.
