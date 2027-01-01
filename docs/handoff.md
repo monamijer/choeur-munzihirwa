@@ -348,3 +348,8 @@ Items 1, 8, 9 and 11; item 3 for the Settings sub-screens. Cash rules are enforc
 
 ### Fixed (pull request `fix/slow-video`)
 Item 4: a loading sign stays until the video appears. The profile form no longer requires the sex field.
+
+### Fixed (pull request `feat/archive`)
+Item 10: a replaced photo is overwritten in the database; backups hold the current state only.
+Old server copies (`~/db-before-*.sqlite3`) still contain old photos: delete them once a release is proven.
+Item 13: announcements older than 30 days show in the archive; finished rehearsals are flagged.

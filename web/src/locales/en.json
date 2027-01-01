@@ -651,5 +651,6 @@
   "serverBusy": "The service is not answering right now. Try again shortly.",
   "error_over_balance": "There is not enough in the cash box.",
   "videoLoading": "Loading the video…",
-  "videoSlow": "The connection is slow, hold on a little."
+  "videoSlow": "The connection is slow, hold on a little.",
+  "rehearsalOver": "Over"
 }

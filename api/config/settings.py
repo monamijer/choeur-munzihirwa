@@ -44,6 +44,8 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 # Kept on disk so that cached searches survive a reload and spare the daily quota.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
                       "LOCATION": BASE_DIR / "cache"}}
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+# secure_delete overwrites removed rows, so a replaced photo does not linger in the file.
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3",
+                         "OPTIONS": {"init_command": "PRAGMA secure_delete=ON"}}}
 TIME_ZONE = "UTC"
 USE_TZ = True
