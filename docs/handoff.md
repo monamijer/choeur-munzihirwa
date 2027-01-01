@@ -257,6 +257,12 @@ refreshed after every save of the member that touches those fields, so the two c
 - Administration screen: banner, a "To do" panel (only what is above zero: accounts to approve, payments waiting, refused sign-ins in 24 h; each opens its screen, the last one with the "refused" filter already set), four stat cards, a 7-day bar chart (bars with refused sign-ins get an outline; the chart has a text alternative), the 5 latest actions, then tiles to the journals, accounts, system information, archive and trash.
 - Checked at phone size with the administrator and the Parent. Not tried on a real phone. Desktop and dark theme not checked.
 
+## Start-up time (owner review, items 4 and 5)
+- Item 4 (video looks frozen) was fixed by pull request #56: a loading sign stays until the video appears.
+- Item 5 (opening takes more than 5 seconds). Cause found in `web/src/sw.js`: every opening asks the network for the page first and waited up to 4 seconds before falling back to the saved copy, so a poor connection cost 4 seconds before anything showed. The wait is now `PAGE_WAIT` = 1.5 seconds.
+- Measured in headless Chromium with the page request stalled: first content after 4073 ms before, 1569 ms after. A good connection still gets the newest page; a new version still arrives through the update prompt.
+- Not measured: a real phone, a real mobile network, the time the first Home data takes to arrive. If the app is still slow on a phone, measure those next.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
@@ -267,9 +273,9 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
    -> the actual form. Cut the number of steps to get there, not the number of distinct screens.
 3. **Back navigation.** Several sub-screens return to a fixed parent instead of the actual screen the person
    came from. In particular, every Settings sub-screen returns to Me instead of Settings, which is frustrating.
-4. **Video playback on a poor connection** currently looks frozen/unresponsive. It must feel fast even when
+4. **(Done, pull request #56)** **Video playback on a poor connection** currently looks frozen/unresponsive. It must feel fast even when
    the network is bad (loading state, timeout, something visible happening).
-5. **App startup takes more than 5 seconds.** Needs to be faster.
+5. **(Done, see "Start-up time")** **App startup takes more than 5 seconds.** Needs to be faster.
 6. **Tone of writing.** "Suggérer une amélioration" (and anywhere else in the app) must read short, human and
    natural — stop writing in a justifying/defensive tone; go through the app for other instances of this.
 7. **Song of the day on Home** should use the same look as the Songs screen/cards, not its own layout.
