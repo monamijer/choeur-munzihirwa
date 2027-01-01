@@ -179,7 +179,7 @@ function showEditor(profile, goBack = () => showAbout(profile)) {
     t.sex,
     el(
       "select",
-      { name: "sex", required: true },
+      { name: "sex" },
       el("option", { value: "", textContent: "" }),
       ...["F", "M"].map((value) =>
         el("option", { value, textContent: t[`sex_${value}`], selected: profile.sex === value }),
@@ -224,7 +224,7 @@ function showEditor(profile, goBack = () => showAbout(profile)) {
         const body = {
           photo,
           birthplace: values.birthplace,
-          sex: values.sex,
+          ...(values.sex && { sex: values.sex }), // The server refuses an empty value.
           father_name: values.father_name,
           mother_name: values.mother_name,
           bio: values.bio,
