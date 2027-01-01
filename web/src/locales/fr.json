@@ -651,5 +651,6 @@
   "serverBusy": "Le service ne répond pas pour le moment. Réessayez dans un instant.",
   "error_over_balance": "La caisse ne contient pas assez.",
   "videoLoading": "Chargement de la vidéo…",
-  "videoSlow": "La connexion est lente, patientez encore un peu."
+  "videoSlow": "La connexion est lente, patientez encore un peu.",
+  "rehearsalOver": "Terminée"
 }

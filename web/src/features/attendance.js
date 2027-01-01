@@ -89,7 +89,11 @@ function rehearsalRow(rehearsal) {
       "span",
       { className: "what" },
       el("strong", { textContent: format(rehearsal, { weekday: "long" }) }),
-      el("small", { textContent: [time, rehearsal.place].filter(Boolean).join(", ") }),
+      el("small", {
+        textContent: [time, rehearsal.place, new Date(rehearsal.ends_at) < new Date() && t.rehearsalOver]
+          .filter(Boolean)
+          .join(", "),
+      }),
     ),
   );
   return row;

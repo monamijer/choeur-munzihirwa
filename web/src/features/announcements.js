@@ -70,8 +70,11 @@ export function homeAnnouncements() {
 function fillAnnouncements(box) {
   const items = JSON.parse(localStorage.getItem("library") ?? "{\"songs\":[]}").announcements ?? [];
   const archived = archivedIds();
-  const active = items.filter((item) => !archived.includes(item.id));
-  const hidden = items.filter((item) => archived.includes(item.id));
+  // Older than a month goes to the archive by itself.
+  const isOld = (item) => Date.now() - new Date(item.created_at) > 30 * 86400000;
+  const inArchive = (item) => isOld(item) || archived.includes(item.id);
+  const active = items.filter((item) => !inArchive(item));
+  const hidden = items.filter(inArchive);
   box.replaceChildren();
   box.append(el("h3", { textContent: t.homeCommunity }));
 
@@ -87,7 +90,10 @@ function fillAnnouncements(box) {
         toggleArchive(item.id);
         fillAnnouncements(box);
       }, "link");
-      actions.append(remove, archive);
+      actions.append(remove);
+      if (!isOld(item)) {
+        actions.append(archive);
+      }
     }
     return el("article", { className: isArchived ? "ann archived" : "ann" },
       el("small", { className: "ann-date", textContent: new Date(item.created_at).toLocaleDateString(language) }),
