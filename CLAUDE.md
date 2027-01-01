@@ -8,6 +8,7 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - Backend: Django 5.2 LTS, DRF, one app per domain. Business rules in `services.py`, permissions in `permissions.py`.
 - Frontend: ES modules, no framework; `textContent`, never `innerHTML` with data.
 - Rights come from `ROLE_PERMISSIONS` in `members/permissions.py`. Presidents are written only with `presidents.write` (Administrator); the alb date only with `members.write`; a member never sets either.
+- Parent is a read-only committee seat: `attendance.read` and `cash.read` only. Any new route must keep it at 403 unless it is a report; `tests/test_parent_role.py` lists every route.
 - Money: integers in FC. Dates: UTC in database, displayed in `Africa/Lubumbashi`.
 - No secrets or real data in Git (public repository).
 - A screen reachable from more than one place takes a `goBack` function: never hard-code its parent.

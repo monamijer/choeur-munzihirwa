@@ -116,7 +116,7 @@ def approve(user, actor, voice):
 
 
 ADMIN_ROLE = "Administrator"
-ROLES = [ADMIN_ROLE, "President", "Choir master", "Discipline officer", "Treasurer", "Secretary"]
+ROLES = [ADMIN_ROLE, "President", "Choir master", "Discipline officer", "Treasurer", "Secretary", "Parent"]
 
 
 class LastAdminError(Exception):

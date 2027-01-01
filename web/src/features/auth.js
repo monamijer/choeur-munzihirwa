@@ -384,7 +384,7 @@ export async function showAccounts(goBack = showMe) {
 }
 
 function showAccount(account, goBack) {
-  const boxes = ["Administrator", "Choir master", "Discipline officer", "Treasurer", "Secretary"].map((role) =>
+  const boxes = ["Administrator", "President", "Choir master", "Discipline officer", "Treasurer", "Secretary", "Parent"].map((role) =>
     el("input", { type: "checkbox", value: role, checked: account.roles.includes(role) }));
   const message = el("p", { className: "error", role: "alert" });
   const send = async (action, body) => {

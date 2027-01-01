@@ -12,6 +12,8 @@ ROLE_PERMISSIONS = {
     "Choir master": {READ, ROLL, SONGS},
     "Discipline officer": {READ, ROLL, TAKE},
     "Treasurer": {READ, CASH_READ, CASH_WRITE},
+    # A committee seat: reads the whole cash and attendance reports, changes nothing
+    "Parent": {ROLL, CASH_READ},
 }
 
 

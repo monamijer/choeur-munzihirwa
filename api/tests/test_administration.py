@@ -72,3 +72,27 @@ def test_system_information_has_no_secret(client):
     assert data["counts"]["accounts"] >= 1
     assert "SECRET" not in str(data).upper()
     assert set(data) == {"database_bytes", "server_time", "time_zone", "counts"}
+
+
+def test_dashboard_week_is_seven_days_oldest_first_and_counts_today(client):
+    admin = headers("Administrator")
+    member, _ = account("Paul Bahati")
+    before = send(client, admin, "get", "admin/dashboard").json()["week"]
+    assert len(before) == 7
+    assert [d["day"] for d in before] == sorted(d["day"] for d in before)
+    LoginEvent.objects.create(user=member.user, result="invalid_code")
+    AuditLog.objects.create(actor=member.user, action="member.updated", target="x")
+    after = send(client, admin, "get", "admin/dashboard").json()["week"]
+    assert after[-1]["actions"] - before[-1]["actions"] == 1
+    assert after[-1]["refused"] - before[-1]["refused"] == 1
+    assert [d["actions"] for d in after[:-1]] == [d["actions"] for d in before[:-1]]
+
+
+def test_dashboard_recent_keeps_the_five_latest_actions_newest_first(client):
+    admin = headers("Administrator")
+    member, _ = account("Paul Bahati")
+    for number in range(7):
+        AuditLog.objects.create(actor=member.user, action="member.updated", target=str(number))
+    recent = send(client, admin, "get", "admin/dashboard").json()["recent"]
+    assert len(recent) == 5
+    assert [row["target"] for row in recent][:2] == ["6", "5"]
