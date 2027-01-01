@@ -24,6 +24,9 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 - The phone back button runs `goUp()`: every sub-screen keeps its `button(t.back, parent, "link")`. Tabs write `#tab` in the address, so a reload keeps them.
 - No zoom for now (owner decision, see handoff): do not add elements that rely on pinch zoom.
 
+## One truth for a person
+Name, phone and e-mail are edited on the member record; `members/identity.py` copies them to the account. Never edit the copy on the account.
+
 ## Order of a change
 model → migration → service and tests → API and permission tests → interface → offline → translation → review → commit.
 

@@ -8,6 +8,7 @@ from rest_framework.response import Response
 
 from accounts.models import AuditLog, User
 
+from .identity import taken
 from .importer import read_rows
 from . import services
 from .linking import ensure_member
@@ -32,6 +33,11 @@ class MemberSerializer(serializers.ModelSerializer):
         user = data.get("user")
         if user and Member.objects.filter(user=user).exclude(pk=getattr(self.instance, "pk", None)).exists():
             raise serializers.ValidationError({"account": "already_linked"})
+        account = data.get("user", getattr(self.instance, "user", None))
+        if account:
+            for field in ("phone", "email"):
+                if field in data and taken(account, field, data[field]):
+                    raise serializers.ValidationError({field: "already_used"})
         born = data.get("birth_date", getattr(self.instance, "birth_date", None))
         try:
             services.check_alb_date(data.get("alb_date"), born)
