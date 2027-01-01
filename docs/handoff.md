@@ -227,6 +227,17 @@ refreshed after every save of the member that touches those fields, so the two c
 - Linking (`ensure_member`) lets a blank record take the sign-up phone and e-mail from the account, so nothing given at sign-up is lost.
 - Tests: `api/tests/test_identity.py`, one per role that can edit. No migration.
 
+## Profile photo (owner review, items 2 and 10)
+- Choosing a picture opens a framing screen (`web/src/ui/reframe.js`, geometry in `web/src/core/reframe.js`): drag to move, slider to zoom,
+  arrow keys and +/- from a keyboard, Escape to cancel. The picture always covers the arch. The saved file is 240x388 JPEG without location data.
+- The same flow runs from three places: the camera badge on Me (pick, frame, save, back, no detour), "Change photo" on the profile view, and the edit form.
+- Fewer taps: "My profile" on Me opens the edit form directly (two taps from the tab bar). The name at the top of Me opens the profile as others read it.
+  The old "Validate the photo" step is gone: confirming in the framing screen saves.
+- Photos are one text column on the member record, overwritten in place. Replacing or removing one leaves no copy: no file storage, no history table,
+  and the journal stores ids only (`test_a_replaced_or_removed_photo_leaves_no_copy_behind`). The SQLite file keeps its size but reuses the freed space.
+  Old backups still hold the photo of their day: they follow the backup retention, not this rule.
+- Swahili wording of the new texts needs a native speaker.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 

@@ -1,5 +1,6 @@
 import { api } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
+import { reframePhoto } from "../ui/reframe.js";
 import { avatar, button, el, errorText, field, form, show, showMe, tab } from "./auth.js";
 
 const ZONE = "Africa/Lubumbashi";
@@ -60,32 +61,45 @@ function fact(label, value, seenBy) {
   );
 }
 
-// Choosing a picture only previews it; it is saved when the person confirms.
+// Choosing a picture opens the framing screen; confirming there saves it
 function photoChanger(profile) {
   const box = el("div", { className: "photo-change" });
+  const message = el("p", { className: "error", role: "alert" });
   const picker = el("input", { type: "file", accept: "image/*", className: "sr-only" });
   picker.onchange = async () => {
     if (!picker.files.length) {
       return;
     }
-    const photo = await toPortrait(picker.files[0]);
-    const message = el("p", { className: "error", role: "alert" });
-    const confirm = button(t.validatePhoto, async () => {
-      confirm.disabled = true;
-      const result = await api("me/profile", { photo }, "PATCH");
-      if (result.ok) {
-        showAbout(result.data);
-        return;
-      }
-      confirm.disabled = false;
+    const photo = await reframePhoto(picker.files[0]);
+    picker.value = "";
+    if (!photo) {
+      return;
+    }
+    const result = await api("me/profile", { photo }, "PATCH");
+    if (result.ok) {
+      showAbout(result.data);
+    } else {
       message.textContent = errorText(result);
-    });
-    box.replaceChildren(portrait({ ...profile, photo }), message, confirm,
-      button(t.cancel, () => showAbout(profile), "link"));
-    box.parentElement.querySelector(":scope > .arch").hidden = true;
+    }
   };
-  box.append(el("label", { className: "photo-button" }, t.changePhoto, picker));
+  box.append(el("label", { className: "photo-button" }, t.changePhoto, picker), message);
   return box;
+}
+
+// From the Me screen: pick, frame and save in one go, then come back
+export function changePhotoFrom(goBack) {
+  const picker = el("input", { type: "file", accept: "image/*" });
+  picker.onchange = async () => {
+    if (!picker.files.length) {
+      return;
+    }
+    const photo = await reframePhoto(picker.files[0]);
+    if (photo) {
+      await api("me/profile", { photo }, "PATCH");
+      goBack();
+    }
+  };
+  picker.click();
 }
 
 function showAbout(profile) {
@@ -118,17 +132,6 @@ function showAbout(profile) {
   scrollTo(0, 0);
 }
 
-// Center-crops to the golden ratio and re-encodes, which also drops the GPS data of the file.
-async function toPortrait(file) {
-  const image = await createImageBitmap(file);
-  const canvas = el("canvas", { width: 240, height: 388 });
-  const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
-  const width = image.width * scale;
-  const height = image.height * scale;
-  canvas.getContext("2d").drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-  return canvas.toDataURL("image/jpeg", 0.8);
-}
-
 // The audience selector sits directly under the field it controls.
 function withAudience(profile, name, control) {
   const options = [
@@ -144,13 +147,29 @@ function withAudience(profile, name, control) {
   return el("div", { className: "field" }, control, select);
 }
 
-function showEditor(profile) {
+// Straight to the form from the Me screen, so editing takes two taps
+export async function showProfileEditor() {
+  tab("me");
+  const response = await api("me/profile");
+  if (response.ok) {
+    showEditor(response.data, showMe);
+  } else {
+    show(el("p", { className: "error", textContent: errorText(response) }), back());
+  }
+}
+
+function showEditor(profile, goBack = () => showAbout(profile)) {
   let { photo } = profile;
   const preview = el("div", {}, portrait(profile));
   const picker = el("input", { type: "file", accept: "image/*", className: "sr-only" });
   picker.onchange = async () => {
-    if (picker.files.length) {
-      photo = await toPortrait(picker.files[0]);
+    if (!picker.files.length) {
+      return;
+    }
+    const framed = await reframePhoto(picker.files[0]);
+    picker.value = "";
+    if (framed) {
+      photo = framed;
       preview.replaceChildren(portrait({ ...profile, photo }));
     }
   };
@@ -221,7 +240,7 @@ function showEditor(profile) {
         showAbout(result.data);
       },
     ),
-    button(t.back, () => showAbout(profile), "link"),
+    button(t.back, goBack, "link"),
   );
 }
 
