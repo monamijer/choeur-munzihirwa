@@ -217,3 +217,6 @@ Two plain list rows inside Administration. Each item has one "Restore" button an
 
 ## Liturgy block on Home
 Under the season: a coloured dot with the colour of the day, then one link to the day's readings. Dots are drawn, not images, so they follow both themes. Checked at phone size in French; English and Swahili strings are shown but not looked at on screen.
+
+## Choir history
+A banner, then three tabs (story, alb ceremonies, presidents). Ceremonies and presidents share one vertical line with a card per moment; ceremonies are grouped by year, the running president is outlined. Checked at phone size in French as the administrator; English, Swahili, dark theme and desktop not checked.
