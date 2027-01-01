@@ -10,8 +10,13 @@ def ensure_member(user):
         return member
     name = " ".join(user.full_name.split()).casefold()
     matches = [m for m in Member.objects.filter(user=None) if " ".join(m.full_name.split()).casefold() == name]
+    # Linking must not lose what the person gave at sign-up, so a blank record takes it from the account
     if len(matches) == 1:
-        matches[0].user = user
-        matches[0].save(update_fields=["user"])
-        return matches[0]
-    return Member.objects.create(user=user, full_name=user.full_name, joined_on=timezone.localdate())
+        record = matches[0]
+        record.user = user
+        record.phone = record.phone or user.phone or ""
+        record.email = record.email or user.email or ""
+        record.save(update_fields=["user", "phone", "email"])
+        return record
+    return Member.objects.create(user=user, full_name=user.full_name, phone=user.phone or "", email=user.email or "",
+                                 joined_on=timezone.localdate())

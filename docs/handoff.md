@@ -219,6 +219,14 @@ The song sheet shows the publishing site (for example `cpdl.org`) next to the li
 ## History pages
 `GET /api/v1/history` returns five stories; `?offset=` gives the next ones. The carousel is unchanged.
 
+## Member record and account (owner review, item 17)
+A person's name, phone and e-mail live on the member record (`members/identity.py`). The account keeps a copy for sign-in and lists,
+refreshed after every save of the member that touches those fields, so the two cannot disagree. Photo and profile saves leave the account alone.
+- A phone or e-mail already held by another account is refused with `already_used` and nothing changes. Two records without an account may share one.
+- An empty phone or e-mail is stored as null on the account, so the unique rule ignores it.
+- Linking (`ensure_member`) lets a blank record take the sign-up phone and e-mail from the account, so nothing given at sign-up is lost.
+- Tests: `api/tests/test_identity.py`, one per role that can edit. No migration.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
