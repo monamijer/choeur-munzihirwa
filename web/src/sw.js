@@ -20,9 +20,12 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// A page that does not answer within this time is replaced by the saved one, so a poor connection never delays the opening
+const PAGE_WAIT = 1500;
+
 function freshPage(request) {
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), 4000);
+  const timer = setTimeout(() => timeout.abort(), PAGE_WAIT);
   return fetch(request, { cache: "no-cache", signal: timeout.signal })
     .then((response) => (response.ok ? response : Promise.reject(new Error("bad page"))))
     .finally(() => clearTimeout(timer));
