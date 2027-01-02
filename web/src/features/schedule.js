@@ -20,7 +20,9 @@ export async function showSchedule(goBack) {
     el("input", { type: "checkbox", value: index, checked: weekdays.includes(index) }));
   const dues = el("input", { type: "checkbox", checked: requireDues });
   const fields = [
-    ...boxes.map((box, index) => el("label", { className: "check" }, box, dayName(index))),
+    // The days sit side by side and wrap, to save height.
+    el("div", { className: "days", role: "group", ariaLabel: t.choirSettings },
+      ...boxes.map((box, index) => el("label", {}, box, el("span", { textContent: dayName(index) })))),
     field("startTime", { name: "starts", type: "time", value: starts, required: true }),
     field("hours", { type: "number", min: 1, max: 8, value: hours, required: true }),
     field("place", { maxLength: 80, value: place }),
