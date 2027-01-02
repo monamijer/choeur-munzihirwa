@@ -73,6 +73,7 @@ urlpatterns = [
     path("api/v1/cash/requests/<uuid:request_id>/cancel", cash.cancel_request),
     path("api/v1/me/dues", cash.my_dues),
     path("api/v1/library", songs.library),
+    path("api/v1/schedule", attendance.schedule),
     path("api/v1/library/search", search.search),
     path("api/v1/library/channels", search.channels),
     path("api/v1/library/videos", search.videos),

@@ -1,4 +1,5 @@
 import { session } from "../core/api.js";
+import { showSchedule } from "./schedule.js";
 import { setTextSize, TEXT_SIZES, textSize } from "../ui/textSize.js";
 import t from "../core/i18n.js";
 import { setTheme, themeChoice } from "../ui/theme.js";
@@ -40,6 +41,7 @@ export function showSettings() {
   const install = document.querySelector("#install");
   const row = (name, title, action) => entry(name, title, "", action);
   const account = [
+    user.permissions?.includes("choir.settings") && row("clock", t.choirSettings, () => showSchedule(showSettings)),
     user.permissions?.includes("history.write") && row("book", t.manageHistory, () => showMemoryEditor(showSettings)),
     row("clock", t.loginHistory, () => showLogins(showSettings)),
     user.permissions?.includes("backup") && row("shield", backupLabel(), () => showBackup(showSettings)),

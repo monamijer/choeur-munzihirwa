@@ -1,5 +1,5 @@
 import uuid
-from datetime import timedelta
+from datetime import time, timedelta
 
 from django.db import models
 
@@ -33,3 +33,15 @@ class Attendance(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["rehearsal", "member"], name="one_mark_per_member")]
+
+
+class Schedule(models.Model):
+    """The choir's usual rehearsal days. A single row, edited by the administrator."""
+
+    weekdays = models.CharField(max_length=13, blank=True)  # "2,5" with Monday as 0.
+    starts = models.TimeField(default=time(15, 0))
+    hours = models.PositiveSmallIntegerField(default=2)
+    place = models.CharField(max_length=80, blank=True)
+
+    def days(self):
+        return [int(day) for day in self.weekdays.split(",") if day]

@@ -652,5 +652,8 @@
   "error_over_balance": "Hazina haina pesa za kutosha.",
   "videoLoading": "Video inapakia…",
   "videoSlow": "Muunganisho ni wa polepole, subiri kidogo.",
-  "rehearsalOver": "Yamekwisha"
+  "rehearsalOver": "Yamekwisha",
+  "choirSettings": "Mipangilio ya kwaya",
+  "startTime": "Saa ya kuanza",
+  "nextDates": "Tarehe zinazofuata"
 }
