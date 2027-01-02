@@ -144,7 +144,8 @@ function featuredCard(rehearsal, upcoming) {
 }
 
 function showNewRehearsal() {
-  const local = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  // Rehearsals usually start at the time the administrator set.
+  const local = `${new Date().toLocaleDateString("sv")}T${load().default_time ?? "15:00"}`;
   const fields = [
     field("starts_at", { type: "datetime-local", value: local, required: true }),
     field("hours", { type: "number", value: 2, min: 1, max: 8, required: true }),

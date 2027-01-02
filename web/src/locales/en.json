@@ -652,5 +652,8 @@
   "error_over_balance": "There is not enough in the cash box.",
   "videoLoading": "Loading the video…",
   "videoSlow": "The connection is slow, hold on a little.",
-  "rehearsalOver": "Over"
+  "rehearsalOver": "Over",
+  "choirSettings": "Choir settings",
+  "startTime": "Start time",
+  "nextDates": "Next dates"
 }

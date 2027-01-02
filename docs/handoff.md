@@ -358,3 +358,8 @@ Item 4: a loading sign stays until the video appears. The profile form no longer
 Item 10: a replaced photo is overwritten in the database; backups hold the current state only.
 Old server copies (`~/db-before-*.sqlite3`) still contain old photos: delete them once a release is proven.
 Item 13: announcements older than 30 days show in the archive; finished rehearsals are flagged.
+
+### Done (pull request `feat/rehearsal-schedule`, item 14a)
+Settings > Choir settings (administrator): usual days, time, length, place. The next rehearsal is created and
+announced when someone opens the app; the free host has no scheduler. Still open: 14b (roll-call reminder,
+stand-in) and 14c (eligibility for Mass). Migration `attendance`: human review.

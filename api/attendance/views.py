@@ -12,6 +12,8 @@ from members.models import Member
 from members.permissions import allowed
 
 from notifications import services as alerts
+from .schedule import ensure_next, upcoming
+from .models import Schedule
 from .models import Attendance, Rehearsal
 
 
@@ -45,6 +47,7 @@ class MarkSerializer(serializers.Serializer):
 @permission_classes([AttendancePermission])
 def bundle(request):
     """Everything a phone needs to take attendance offline."""
+    ensure_next()
     rehearsals = Rehearsal.objects.filter(starts_at__gte=timezone.now() - timedelta(days=14)).order_by("-starts_at")
     members = Member.objects.filter(status__in=["active", "trainee"])
     marks = Attendance.objects.filter(rehearsal__in=rehearsals)
@@ -52,6 +55,7 @@ def bundle(request):
         "rehearsals": RehearsalSerializer(rehearsals, many=True).data,
         "members": list(members.values("id", "full_name")),
         "marks": list(marks.values("rehearsal", "member", "status")),
+        "default_time": (Schedule.objects.first() or Schedule()).starts.strftime("%H:%M"),
     })
 
 
@@ -94,3 +98,31 @@ def sync(request):
             alerts.emit([member.user], "attendance", rehearsal.id, mark["status"])
         AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
     return Response({"conflicts": conflicts, "locked": locked})
+
+
+class ScheduleSerializer(serializers.Serializer):
+    weekdays = serializers.ListField(child=serializers.IntegerField(min_value=0, max_value=6))
+    starts = serializers.TimeField()
+    hours = serializers.IntegerField(min_value=1, max_value=8)
+    place = serializers.CharField(max_length=80, allow_blank=True)
+
+
+@api_view(["GET", "POST"])
+def schedule(request):
+    """The usual rehearsal days, for the administrator."""
+    if "choir.settings" not in allowed(request.user):
+        return Response({"code": "forbidden"}, status=403)
+    current = Schedule.objects.first() or Schedule()
+    if request.method == "POST":
+        data = ScheduleSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        current.weekdays = ",".join(str(day) for day in sorted(set(values["weekdays"])))
+        current.starts, current.hours, current.place = values["starts"], values["hours"], values["place"]
+        current.save()
+        AuditLog.objects.create(actor=request.user, action="schedule.changed", target=current.weekdays)
+        ensure_next()
+    return Response({
+        "weekdays": current.days(), "starts": current.starts.strftime("%H:%M"), "hours": current.hours,
+        "place": current.place, "next": upcoming(current, timezone.now(), count=4),
+    })

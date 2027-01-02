@@ -652,5 +652,8 @@
   "error_over_balance": "La caisse ne contient pas assez.",
   "videoLoading": "Chargement de la vidéo…",
   "videoSlow": "La connexion est lente, patientez encore un peu.",
-  "rehearsalOver": "Terminée"
+  "rehearsalOver": "Terminée",
+  "choirSettings": "Paramètres du chœur",
+  "startTime": "Heure de début",
+  "nextDates": "Prochaines dates"
 }
