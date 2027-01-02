@@ -5,7 +5,7 @@ from django.views.decorators.http import require_GET
 from accounts import views as accounts
 from administration import views as administration
 from announcements import views as announcements
-from attendance import views as attendance
+from attendance import masses, views as attendance
 from backup import views as backup
 from cash import views as cash
 from members import views as members
@@ -73,6 +73,8 @@ urlpatterns = [
     path("api/v1/cash/requests/<uuid:request_id>/cancel", cash.cancel_request),
     path("api/v1/me/dues", cash.my_dues),
     path("api/v1/me/eligibility", attendance.my_eligibility),
+    path("api/v1/masses", masses.masses),
+    path("api/v1/masses/<int:mass_id>", masses.remove_mass),
     path("api/v1/library", songs.library),
     path("api/v1/schedule", attendance.schedule),
     path("api/v1/library/search", search.search),

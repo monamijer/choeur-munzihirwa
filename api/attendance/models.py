@@ -54,3 +54,20 @@ class Schedule(models.Model):
 
     def days(self):
         return [int(day) for day in self.weekdays.split(",") if day]
+
+
+class SungMass(models.Model):
+    """A Sunday Mass the choir sang. The parish has three each Sunday, so the date alone is not enough."""
+
+    date = models.DateField()
+    mass = models.PositiveSmallIntegerField()  # 1, 2 or 3
+    recorded_by = models.ForeignKey("accounts.User", on_delete=models.PROTECT)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "mass"]
+        constraints = [
+            models.UniqueConstraint(fields=["date", "mass"], name="one_record_per_mass"),
+            models.CheckConstraint(condition=models.Q(mass__gte=1, mass__lte=3), name="mass_is_one_to_three"),
+        ]
+
