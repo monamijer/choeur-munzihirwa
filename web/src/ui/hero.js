@@ -1,6 +1,5 @@
 import { slides } from "./slideshow.js";
 import t from "../core/i18n.js";
-import { themeToggle } from "./theme.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -28,11 +27,6 @@ function roseWindow() {
 export function hero() {
   const box = document.createElement("header");
   box.className = "welcome-hero";
-  const photo = new Image();
-  photo.alt = "";
-  photo.className = "photo";
-  photo.onload = () => box.prepend(photo);
-  photo.src = "login.jpg";
   const logo = new Image();
   logo.src = "logo.svg";
   logo.alt = "Chœur Mgr Christophe Munzihirwa";
@@ -42,7 +36,7 @@ export function hero() {
   motto.textContent = "Pueri Cantores";
   const meaning = document.createElement("p");
   meaning.textContent = t.motto;
-  box.append(roseWindow(), themeToggle(), logo, motto, meaning);
+  box.append(logo, motto, meaning);
   return box;
 }
 
