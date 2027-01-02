@@ -297,6 +297,17 @@ Migration `accounts/0004_roll_stand_in` (one boolean on `User`) and a **change o
 - Checked at phone size as the administrator (designated a President, tag appeared). Not checked: signing in as the stand-in on a phone, a real phone.
 - **Still open in item 14:** 14c (eligibility to sing on a Sunday: minimum roll calls over the week and contributions up to date, shown in the profile and with an alert when a rehearsal is missed; the three Sunday Masses and a history of sung Masses) and 14d (attendance report by month or year).
 
+## Eligibility to sing on Sunday (owner review, item 14c, first part)
+Migration `attendance/0004_eligibility` (two fields on `Schedule`): **human review**. It touches minors' profiles and contributions, so the rules below need the owner's eyes.
+- Settings (Choir settings, administrator): **minimum roll calls in the week** (`min_rolls`, 1 to 7, default 3) and **require dues up to date** (`require_dues`, default off, so no child is kept out of the choir over money until the owner turns it on).
+- Rule (`attendance/eligibility.py`): the week that counts is the seven days before the coming Sunday, from the previous Sunday 00:00 to Saturday midnight in Africa/Lubumbashi. `present` and `late` count, `absent` and `excused` do not. The coming Sunday is today when today is a Sunday.
+- **Assumption to confirm:** the required number is `min(min_rolls, rehearsals held that week)`. A week with only two rehearsals asks for two, so nobody is locked out by the calendar; a week with none asks for none.
+- Dues: `cash.services.statement(member)["late_months"] == 0`. Exempt members always pass.
+- `GET me/eligibility` returns the Sunday, the roll calls attended and required, the dues state (null when not required) and the verdict. Each member sees only her own, as a card "Singing on Sunday" at the top of "My profile".
+- A member marked absent gets an alert "Rehearsal missed: roll calls this week: a of r", once per rehearsal (`roll_goal`).
+- Tests: `tests/test_eligibility.py` (9). Checked at phone size: the card and the two new settings fields. Swahili texts need a native reader.
+- **Not done:** a list for the Discipline officer of who may sing this Sunday; the history of the three Sunday Masses (14c, second part); the attendance report by month or year (14d).
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
