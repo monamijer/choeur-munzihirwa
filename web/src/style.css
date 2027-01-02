@@ -1011,3 +1011,11 @@ body.welcome #view > form button:not(.link) { width: 100%; min-height: 56px; mar
 .sub.plain form, .sub.plain > ul { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .sub.plain > ul { padding-block: 4px; }
 .sub.plain > label.check { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+
+/* Rehearsal days as chips that fill each line before wrapping. */
+.days { display: flex; flex-wrap: wrap; gap: 8px; }
+.days label { position: relative; flex-direction: row; cursor: pointer; }
+.days input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.days span { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); text-transform: capitalize; }
+.days input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.days input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
