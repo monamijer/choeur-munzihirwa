@@ -982,6 +982,13 @@ a.score { display: grid; place-items: center; min-height: 48px; border: 1px soli
 @keyframes draw-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .timeline::before { animation: none; } }
 
+/* Sunday eligibility card on the profile */
+.eligibility { display: grid; gap: 4px; text-align: left; }
+.eligibility h3 { margin: 0; }
+.eligibility small { color: var(--muted); }
+.elig-yes { color: var(--ok); }
+.elig-no { color: var(--warn); }
+
 /* Sign-in and sign-up over the heavenly sky, the same in light and dark themes. */
 body.welcome { --bg: #0B152F; --surface: #14182B99; --text: #FBEFD9; --muted: #F0E2C6; --gold: #F0C56A; --line: #F0C56A59; --danger: #FFB4BA; color-scheme: dark; background: #0B152F; }
 body.welcome::before { content: ""; position: fixed; inset: 0; z-index: -1; opacity: 1; -webkit-mask-image: none; mask-image: none; background: url("/welcome.jpg") top center / cover no-repeat; }

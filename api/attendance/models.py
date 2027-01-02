@@ -48,6 +48,9 @@ class Schedule(models.Model):
     place = models.CharField(max_length=80, blank=True)
     # How long before the rehearsal the staff are reminded to take the roll
     reminder_minutes = models.PositiveSmallIntegerField(default=30)
+    # To sing on a Sunday: at least this many roll calls attended in the week before, and optionally dues up to date
+    min_rolls = models.PositiveSmallIntegerField(default=3)
+    require_dues = models.BooleanField(default=False)
 
     def days(self):
         return [int(day) for day in self.weekdays.split(",") if day]

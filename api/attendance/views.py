@@ -12,6 +12,7 @@ from members.models import Member
 from members.permissions import TAKE, allowed, by_role
 
 from notifications import services as alerts
+from .eligibility import eligibility
 from .schedule import ensure_next, follow_up, upcoming
 from .models import Schedule
 from .models import Attendance, Rehearsal
@@ -97,6 +98,10 @@ def sync(request):
         )
         if mark["status"] in ("absent", "late"):
             alerts.emit([member.user], "attendance", rehearsal.id, mark["status"])
+        if mark["status"] == "absent" and member.user:
+            # Says where the member stands against the Sunday threshold, once per rehearsal
+            standing = eligibility(member)
+            alerts.emit([member.user], "roll_goal", rehearsal.id, f"{standing['attended']}/{standing['required']}")
         AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
         touched[rehearsal.id] = rehearsal
     for rehearsal in touched.values():
@@ -117,6 +122,8 @@ class ScheduleSerializer(serializers.Serializer):
     hours = serializers.IntegerField(min_value=1, max_value=8)
     place = serializers.CharField(max_length=80, allow_blank=True)
     reminder_minutes = serializers.IntegerField(min_value=5, max_value=240, default=30)
+    min_rolls = serializers.IntegerField(min_value=1, max_value=7, default=3)
+    require_dues = serializers.BooleanField(default=False)
 
 
 @api_view(["GET", "POST"])
@@ -132,10 +139,20 @@ def schedule(request):
         current.weekdays = ",".join(str(day) for day in sorted(set(values["weekdays"])))
         current.starts, current.hours, current.place = values["starts"], values["hours"], values["place"]
         current.reminder_minutes = values["reminder_minutes"]
+        current.min_rolls, current.require_dues = values["min_rolls"], values["require_dues"]
         current.save()
         AuditLog.objects.create(actor=request.user, action="schedule.changed", target=current.weekdays)
         ensure_next()
     return Response({
         "weekdays": current.days(), "starts": current.starts.strftime("%H:%M"), "hours": current.hours,
-        "place": current.place, "reminder_minutes": current.reminder_minutes, "next": upcoming(current, timezone.now(), count=4),
+        "place": current.place, "reminder_minutes": current.reminder_minutes, "min_rolls": current.min_rolls, "require_dues": current.require_dues, "next": upcoming(current, timezone.now(), count=4),
     })
+
+
+@api_view(["GET"])
+def my_eligibility(request):
+    """Whether the signed-in member may sing at the coming Sunday Mass."""
+    member = Member.objects.filter(user=request.user).first()
+    if member is None:
+        return Response({"code": "no_member"}, status=404)
+    return Response(eligibility(member))

@@ -102,7 +102,28 @@ export function changePhotoFrom(goBack) {
   picker.click();
 }
 
+// Says whether the member may sing at the coming Sunday Mass; left out when it cannot be read
+async function fillEligibility(box) {
+  const response = await api("me/eligibility");
+  if (!response.ok) {
+    return;
+  }
+  const { mass_day: massDay, attended, required, dues_ok: duesOk, eligible } = response.data;
+  const day = new Date(`${massDay}T12:00:00`).toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" });
+  const lines = [required === 0 ? t.noRollCounted : t.weekRolls.replace("{a}", attended).replace("{r}", required)];
+  if (duesOk !== null) {
+    lines.push(duesOk ? t.duesUpToDate : t.duesBehind);
+  }
+  box.replaceChildren(
+    el("h3", { textContent: t.singSunday }),
+    el("strong", { className: eligible ? "elig-yes" : "elig-no", textContent: (eligible ? t.canSing : t.cannotSingYet).replace("{day}", day) }),
+    ...lines.map((line) => el("small", { textContent: line })),
+  );
+}
+
 function showAbout(profile) {
+  const eligibility = el("section", { className: "card eligibility" });
+  fillEligibility(eligibility);
   const voice = profile.voice_validated ? t[`voice_${profile.voice}`] : t.voicePending;
   page(
     el(
@@ -116,6 +137,7 @@ function showAbout(profile) {
     ),
     el("div", { className: "page-main" },
     button(t.editProfile, () => showEditor(profile)),
+    eligibility,
     el("h3", { textContent: t.aboutMe }),
     el(
       "ul",

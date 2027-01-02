@@ -15,21 +15,24 @@ export async function showSchedule(goBack) {
     show(el("p", { className: "error", textContent: errorText(response) }), back);
     return;
   }
-  const { weekdays, starts, hours, place, reminder_minutes: reminder, next } = response.data;
+  const { weekdays, starts, hours, place, reminder_minutes: reminder, min_rolls: minRolls, require_dues: requireDues, next } = response.data;
   const boxes = [0, 1, 2, 3, 4, 5, 6].map((index) =>
     el("input", { type: "checkbox", value: index, checked: weekdays.includes(index) }));
+  const dues = el("input", { type: "checkbox", checked: requireDues });
   const fields = [
     ...boxes.map((box, index) => el("label", { className: "check" }, box, dayName(index))),
     field("startTime", { name: "starts", type: "time", value: starts, required: true }),
     field("hours", { type: "number", min: 1, max: 8, value: hours, required: true }),
     field("place", { maxLength: 80, value: place }),
     field("reminderMinutes", { name: "reminder_minutes", type: "number", min: 5, max: 240, value: reminder, required: true }),
+    field("minRolls", { name: "min_rolls", type: "number", min: 1, max: 7, value: minRolls, required: true }),
+    el("label", { className: "check" }, dues, t.requireDues),
   ];
   const options = { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" };
   show(
     form(t.choirSettings, fields, t.save, async (values) => {
       const chosen = boxes.filter((box) => box.checked).map((box) => Number(box.value));
-      const result = await api("schedule", { ...values, weekdays: chosen });
+      const result = await api("schedule", { ...values, weekdays: chosen, require_dues: dues.checked });
       if (!result.ok) {
         return result;
       }
