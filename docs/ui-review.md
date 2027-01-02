@@ -220,3 +220,6 @@ Under the season: a coloured dot with the colour of the day, then one link to th
 
 ## Choir history
 A banner, then three tabs (story, alb ceremonies, presidents). Ceremonies and presidents share one vertical line with a card per moment; ceremonies are grouped by year, the running president is outlined. Checked at phone size in French as the administrator; English, Swahili, dark theme and desktop not checked.
+
+## Presence list by period
+A banner, then a gold selector ("This month", "This year", then one button per earlier year), the dates and the number of rehearsals in muted text, the three counters, the search field and the table. Picking a period reloads the same screen in place. Checked at phone size in French as the Parent; English and Swahili strings are not re-checked, and there is no earlier year to try yet.

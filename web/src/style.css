@@ -964,6 +964,8 @@ a.score { display: grid; place-items: center; min-height: 48px; border: 1px soli
 
 /* Choir history: one vertical line, one card per moment */
 .tabs-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0; }
+.tabs-row.fit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 12px 0 6px; overflow-x: auto; }
+.period-range { display: block; margin-bottom: 10px; color: var(--muted); }
 .tabs-row.three button { padding: 0 4px; font-size: .9rem; }
 .history-panel { text-align: left; }
 .timeline-year { margin: 18px 0 6px; font-size: 1.5rem; color: var(--gold); }

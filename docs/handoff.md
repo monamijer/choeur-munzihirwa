@@ -295,7 +295,7 @@ Migration `accounts/0004_roll_stand_in` (one boolean on `User`) and a **change o
 - Logs: `account.stand_in_changed` (who, on or off) and `attendance.substitute` (once per stand-in and rehearsal) when someone who does not take the roll by role sends marks. Designated stand-ins also get the roll reminder.
 - Account list shows a "stand-in" tag. Tests: `tests/test_stand_in.py` (9).
 - Checked at phone size as the administrator (designated a President, tag appeared). Not checked: signing in as the stand-in on a phone, a real phone.
-- **Still open in item 14:** 14c (eligibility to sing on a Sunday: minimum roll calls over the week and contributions up to date, shown in the profile and with an alert when a rehearsal is missed; the three Sunday Masses and a history of sung Masses) and 14d (attendance report by month or year).
+- **Item 14 is now closed** (14c and 14d are described further down).
 
 ## Eligibility to sing on Sunday (owner review, item 14c, first part)
 Migration `attendance/0004_eligibility` (two fields on `Schedule`): **human review**. It touches minors' profiles and contributions, so the rules below need the owner's eyes.
@@ -306,7 +306,7 @@ Migration `attendance/0004_eligibility` (two fields on `Schedule`): **human revi
 - `GET me/eligibility` returns the Sunday, the roll calls attended and required, the dues state (null when not required) and the verdict. Each member sees only her own, as a card "Singing on Sunday" at the top of "My profile".
 - A member marked absent gets an alert "Rehearsal missed: roll calls this week: a of r", once per rehearsal (`roll_goal`).
 - Tests: `tests/test_eligibility.py` (9). Checked at phone size: the card and the two new settings fields. Swahili texts need a native reader.
-- **Not done:** a list for the Discipline officer of who may sing this Sunday; the history of the three Sunday Masses (14c, second part); the attendance report by month or year (14d).
+- **Not done:** a list for the Discipline officer of who may sing this Sunday.
 
 ## Sunday Masses sung (owner review, item 14c, second part)
 Migration `attendance/0005_sung_mass` (new table `SungMass`): **human review**.
@@ -315,7 +315,16 @@ Migration `attendance/0005_sung_mass` (new table `SungMass`): **human review**.
 - Rules I chose, to confirm: the date must be a **Sunday** (no weekday feasts) and must **not be in the future**. The three Masses of one Sunday are three records.
 - Screen: Attendance tab, "Masses sung": the history by year on the same gold line as the choir history; the administrator gets "Record a Mass sung" (date, which Mass) and a two-tap "Remove" on each line. Both actions are in the activity journal (`mass.recorded`, `mass.removed`).
 - Tests: `tests/test_masses.py` (6). Checked at phone size as the administrator and the Secretary. Swahili texts need a native reader.
-- **Not done:** the attendance report by month or year (14d). Nothing yet links a sung Mass to who sang it.
+- **Not done:** nothing yet links a sung Mass to who sang it.
+
+## Attendance report by period (owner review, item 14d)
+No migration. The presence list and the Excel route take a period instead of the fixed last twelve months.
+- `GET reports/attendance` and `reports/attendance.xlsx` accept `period=month` (the 1st of this month to today) or `period=year` (default) with an optional `year=YYYY`. The current year runs from 1 January to today, an earlier year is taken whole. Days are local days in Africa/Lubumbashi, so a rehearsal at 23:30 stays in its own month.
+- The first year is 2027 (`FIRST_YEAR` in `reports/views.py`, the year the app went live). Any other value answers 400 `invalid_period`. The answer also carries `from`, `to`, `year` and `years`, so the screen builds its buttons without guessing.
+- Screen: Attendance tab, "Presence list": a row "This month / This year" under the banner, then one button per earlier year from 2028 on (none show today), and the dates and the number of rehearsals under it. The row scrolls sideways when many years pile up.
+- Rights unchanged: everyone who holds `attendance.read` (Administrator, President, Secretary, Choir master, Discipline officer, Parent). The Excel button on the screen stays removed as the owner decided earlier; the route keeps working with the same period.
+- Tests: `tests/test_attendance_period.py` (10, with the local-time edge and every reader role), `web/tests/period.test.js` (4). Checked at phone size as the Parent. Not checked: a real phone, a second year (no data yet), desktop, dark theme. Swahili text `mazoezi` needs a native reader.
+- **Closes item 14.**
 
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
@@ -349,7 +358,7 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
     archive, out of the main list, the way choir history/songs already archive. Attendance does NOT get
     archived the same way: a past rehearsal just gets a status flag once it is over, so the active screens
     stay uncluttered, without a separate archive to browse.
-14. **Rehearsal scheduling and roll-call workflow** (large item, several linked parts; 14a schedule and 14b first part, see "Roll-call follow-up", are done):
+14. **(Done, 14a to 14d)** **Rehearsal scheduling and roll-call workflow** (large item, several linked parts; 14d is described in "Attendance report by period"):
     - A new rehearsal defaults to 15:00; the default time and the weekday(s) of rehearsal are set once by the
       administrator in new settings "Paramètres du chœur". Once the weekdays are set, the app schedules and
       notifies the next rehearsal on its own; further upcoming ones are reachable via a "see more" (or similar).
@@ -369,7 +378,7 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
     - The parish has exactly three Sunday Masses; when recording that a Mass was sung, the administrator states
       which of the three it was, and that date is stored (so the history of sung Masses, by date and which
       Mass, is kept).
-    - A members' attendance report, covering from the start of the year to now, or just the current month, and
+    - **(Done)** A members' attendance report, covering from the start of the year to now, or just the current month, and
       later (from year 2027, when the app launched, onward) a choice of year.
 15. **(Done, see "Parent role and Administration dashboard")** **New "Parent" role**: read-only access to everything a regular chorister sees, plus the full cash report
     and the full attendance report (not scoped to one child). "Parent" names a committee seat held by a staff

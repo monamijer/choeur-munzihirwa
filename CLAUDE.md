@@ -33,6 +33,9 @@ Every pull request that changes behaviour updates `docs/handoff.md`.
 ## One truth for a person
 Name, phone and e-mail are edited on the member record; `members/identity.py` copies them to the account. Never edit the copy on the account.
 
+## Reports
+- Attendance reports take a period (`month`, or `year` with `year=YYYY`); the first year is 2027 (`FIRST_YEAR`). Days are local days in `Africa/Lubumbashi`, never UTC days.
+
 ## Order of a change
 model → migration → service and tests → API and permission tests → interface → offline → translation → review → commit.
 

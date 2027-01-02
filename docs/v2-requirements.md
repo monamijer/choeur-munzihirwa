@@ -54,6 +54,7 @@ Ticked means built and merged or pending review, not tested on real phones.
 - [x] Phone back button stays in the app; reload keeps the open tab.
 - [x] Bulk alb ceremony by the Administrator or the President role.
 - [x] Parent role (read-only committee seat with the full cash and attendance reports) and a redesigned Administration dashboard.
+- [x] Attendance report by period: this month, this year so far, or a whole earlier year (from 2027).
 - [x] Choir history editable: president terms and ceremonies, with a log of every change.
 
 ## Later (note for future contributors)
