@@ -12,6 +12,10 @@ class Rehearsal(models.Model):
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
     place = models.CharField(max_length=80, blank=True)
+    # Each step of the follow-up happens once; the time is kept so the logs can say when
+    reminded_at = models.DateTimeField(null=True, blank=True)
+    missed_logged_at = models.DateTimeField(null=True, blank=True)
+    counted_at = models.DateTimeField(null=True, blank=True)
 
     @property
     def locked_at(self):
@@ -42,6 +46,8 @@ class Schedule(models.Model):
     starts = models.TimeField(default=time(15, 0))
     hours = models.PositiveSmallIntegerField(default=2)
     place = models.CharField(max_length=80, blank=True)
+    # How long before the rehearsal the staff are reminded to take the roll
+    reminder_minutes = models.PositiveSmallIntegerField(default=30)
 
     def days(self):
         return [int(day) for day in self.weekdays.split(",") if day]

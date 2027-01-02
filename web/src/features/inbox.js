@@ -51,6 +51,8 @@ const rehearsal = () => openTab(can("attendance.read") ? "attendance" : "home");
 const KINDS = {
   rehearsal: ["events", "\u{1F4C5}", rehearsal],
   attendance: ["events", "\u2611\uFE0F", rehearsal],
+  roll_call: ["events", "\u23F0", rehearsal],
+  presence_count: ["events", "\u{1F465}", rehearsal],
   payment_declared: ["payments", "\u{1F4B0}", () => openTab("cash")],
   payment_in: ["payments", "\u{1F4B0}", () => openTab("cash")],
   payment_out: ["payments", "\u{1F4B8}", () => openTab("cash")],
@@ -66,7 +68,8 @@ const matches = (item, filter) =>
   filter === "all" || (filter === "unread" ? !item.read : KINDS[item.kind]?.[0] === filter);
 
 function describe({ kind, detail }) {
-  if (kind === "rehearsal") return new Date(detail).toLocaleString(language, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  if (kind === "presence_count") return Number(detail) === 1 ? t.presentOne : t.presentMany.replace("{n}", detail);
+  if (kind === "rehearsal" || kind === "roll_call") return new Date(detail).toLocaleString(language, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   if (kind === "attendance") return t[`mark_${detail}`];
   if (kind.startsWith("payment_")) return `${Number(detail).toLocaleString(language)} FC`;
   if (kind === "account_approved") return t.alert_account_text;

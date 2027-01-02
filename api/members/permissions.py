@@ -17,6 +17,10 @@ ROLE_PERMISSIONS = {
 }
 
 
+def roles_with(right):
+    return [name for name, rights in ROLE_PERMISSIONS.items() if right in rights]
+
+
 def allowed(user):
     return set().union(*(ROLE_PERMISSIONS.get(g.name, set()) for g in user.groups.all()))
 

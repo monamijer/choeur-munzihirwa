@@ -276,6 +276,18 @@ Frontend only, no migration. The page is now a banner and three tabs: Our story,
 - It now keeps recent messages on top and folds older ones into "Archived announcements (n)". The 30-day rule lives once in `web/src/core/archive.js` (`isOld`, tested in `web/tests/archive.test.js`); Home uses the same function.
 - Checked with a 45-day-old fictitious message at phone size as the administrator and a chorister: one recent card, one folded archived card. Not checked on a real phone.
 
+## Roll-call follow-up (owner review, item 14b, first part)
+Migration `attendance/0003_follow_up`: **human review**. It adds three "done at" fields on `Rehearsal` (`reminded_at`, `missed_logged_at`, `counted_at`), `Schedule.reminder_minutes` (default 30), and marks every rehearsal that already ended as followed up, so nothing is announced for the past after the release.
+- `attendance/schedule.py follow_up()` runs when someone opens the app (no scheduler on the free host), next to `ensure_next()`. Each step is claimed with a conditional update first, so two phones opening together do it once.
+  1. **Reminder:** `reminder_minutes` before the start, the bell tells those who hold `attendance.write` (Administrator and Discipline officer today) "The roll call is about to start".
+  2. **Roll never taken:** one hour after the end, with no mark at all, the audit log gets `attendance.missed` (actor empty, shown as "The system"). If marks arrive later, `attendance.taken_late` is logged with the sender and the time.
+  3. **Count:** once the rehearsal is over and marks exist, everyone gets "Present at the rehearsal: n present" (present plus late), once.
+- Administrator: "Roll call reminder, minutes before" in Choir settings (5 to 240).
+- Only rehearsals that ended less than 14 days ago are followed up.
+- **Limits, to decide:** "other staff" is read as the holders of `attendance.write`. The Secretary does not take the roll, so she gets no reminder; the designated stand-ins (14b, second part) will. The count is sent at the first opening after the end: a phone that sends its marks in pieces could make it too low.
+- **Next (14b, second part):** the administrator designates who may stand in for the Discipline officer, and the substitution is logged.
+- Tests: `tests/test_follow_up.py` (9). Checked at phone size with fictitious rehearsals: bell shows the reminder and the count, the log shows the missed roll. Not checked on a real phone.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
@@ -308,7 +320,7 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
     archive, out of the main list, the way choir history/songs already archive. Attendance does NOT get
     archived the same way: a past rehearsal just gets a status flag once it is over, so the active screens
     stay uncluttered, without a separate archive to browse.
-14. **Rehearsal scheduling and roll-call workflow** (large item, several linked parts):
+14. **Rehearsal scheduling and roll-call workflow** (large item, several linked parts; 14a schedule and 14b first part, see "Roll-call follow-up", are done):
     - A new rehearsal defaults to 15:00; the default time and the weekday(s) of rehearsal are set once by the
       administrator in new settings "Paramètres du chœur". Once the weekdays are set, the app schedules and
       notifies the next rehearsal on its own; further upcoming ones are reachable via a "see more" (or similar).

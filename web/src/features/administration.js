@@ -78,7 +78,7 @@ function recentActions(items) {
       el(
         "li",
         {},
-        el("span", {}, el("strong", { textContent: label }), el("small", { textContent: entry.actor ?? "" })),
+        el("span", {}, el("strong", { textContent: label }), el("small", { textContent: entry.actor ?? t.systemActor })),
         el("time", { dateTime: entry.at, textContent: when(entry.at) }),
       ),
     );
@@ -202,7 +202,7 @@ function showJournal(goBack) {
         "tr",
         {},
         el("td", {}, el("time", { dateTime: entry.at, textContent: when(entry.at) })),
-        el("td", { textContent: entry.actor ?? "" }),
+        el("td", { textContent: entry.actor ?? t.systemActor }),
         el("td", {}, el("span", { textContent: t[`action_${entry.action.replace(".", "_")}`] ?? entry.action }), el("small", { textContent: entry.target })),
       );
     },
