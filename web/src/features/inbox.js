@@ -1,5 +1,6 @@
 // Notifications (automatic alerts), Messages (written by the staff) and the short help screen.
 import { api, session } from "../core/api.js";
+import { isOld } from "../core/archive.js";
 import t, { language } from "../core/i18n.js";
 import { pageHero } from "../ui/pageHero.js";
 import { publish } from "./announcements.js";
@@ -154,26 +155,34 @@ export function showMessages() {
   rememberOrigin();
   tab("me");
   const list = el("div", { className: "alerts" });
-  const draw = () => {
+  function messageCard(item) {
+    const remove = button(t.remove, async () => {
+      if (remove.textContent !== t.confirmRemove) {
+        remove.textContent = t.confirmRemove;
+        return;
+      }
+      if ((await api(`announcements/${item.id}`, {}, "DELETE")).ok) {
+        await refresh();
+        draw();
+      }
+    }, "link");
+    return el("article", { className: "card message" },
+      el("small", { textContent: when(item.created_at) }),
+      el("span", { className: "tag wait", textContent: item.audience ? t[`voice_${item.audience}`] : t.wholeChoir }),
+      el("p", { textContent: item.body }),
+      ...(can("announcements.write") ? [remove] : []));
+  }
+
+  function draw() {
     const items = JSON.parse(localStorage.getItem("library"))?.announcements ?? [];
-    list.replaceChildren(...(items.length ? items.map((item) => {
-      const remove = button(t.remove, async () => {
-        if (remove.textContent !== t.confirmRemove) {
-          remove.textContent = t.confirmRemove;
-          return;
-        }
-        if ((await api(`announcements/${item.id}`, {}, "DELETE")).ok) {
-          await refresh();
-          draw();
-        }
-      }, "link");
-      return el("article", { className: "card message" },
-        el("small", { textContent: when(item.created_at) }),
-        el("span", { className: "tag wait", textContent: item.audience ? t[`voice_${item.audience}`] : t.wholeChoir }),
-        el("p", { textContent: item.body }),
-        ...(can("announcements.write") ? [remove] : []));
-    }) : [el("p", { textContent: t.noAnnouncement })]));
-  };
+    const recent = items.filter((item) => !isOld(item.created_at));
+    const older = items.filter((item) => isOld(item.created_at));
+    const nodes = items.length ? recent.map(messageCard) : [el("p", { textContent: t.noAnnouncement })];
+    if (older.length) {
+      nodes.push(el("details", { className: "archived-list" }, el("summary", { textContent: `${t.archived} (${older.length})` }), ...older.map(messageCard)));
+    }
+    list.replaceChildren(...nodes);
+  }
   draw();
   show(el("div", { className: "sub inbox" },
     pageHero("mail", t.messages, t.messagesMotto), switcher("messages"),

@@ -1,5 +1,6 @@
 import { showMessages } from "./inbox.js";
 import { api, session } from "../core/api.js";
+import { isOld } from "../core/archive.js";
 import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, showHome } from "./auth.js";
 import { refresh } from "./songs.js";
@@ -71,8 +72,7 @@ function fillAnnouncements(box) {
   const items = JSON.parse(localStorage.getItem("library") ?? "{\"songs\":[]}").announcements ?? [];
   const archived = archivedIds();
   // Older than a month goes to the archive by itself.
-  const isOld = (item) => Date.now() - new Date(item.created_at) > 30 * 86400000;
-  const inArchive = (item) => isOld(item) || archived.includes(item.id);
+  const inArchive = (item) => isOld(item.created_at) || archived.includes(item.id);
   const active = items.filter((item) => !inArchive(item));
   const hidden = items.filter(inArchive);
   box.replaceChildren();
@@ -91,7 +91,7 @@ function fillAnnouncements(box) {
         fillAnnouncements(box);
       }, "link");
       actions.append(remove);
-      if (!isOld(item)) {
+      if (!isOld(item.created_at)) {
         actions.append(archive);
       }
     }
