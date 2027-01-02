@@ -697,5 +697,8 @@
   "alert_birthday": "Siku ya kuzaliwa ya kusherehekea",
   "securityMotto": "Linda akaunti yako",
   "backupMotto": "Tunza kumbukumbu ya kwaya",
-  "memberMotto": "Mtunze kila mwanachama"
+  "memberMotto": "Mtunze kila mwanachama",
+  "takeToday": "Chukua mahudhurio ya leo",
+  "otherDate": "Chagua tarehe nyingine",
+  "error_replace_day": "Mazoezi tayari yapo siku hiyo. Gusa Hifadhi tena kuyabadilisha."
 }

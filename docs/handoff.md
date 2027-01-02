@@ -423,3 +423,7 @@ Account editor, member forms, backup and second factor use the shared banner and
 and the roles list had already been redesigned).
 Birthdays ring the bell. Free-of-rights scores are postponed by the owner until the app is delivered and
 hosted on a paid server. Item 14c is handled by another contributor.
+
+### Fixed (pull request `fix/one-rehearsal-a-day`)
+One rehearsal per day (a second one replaces it, marks kept). The roll-call screen has one main action.
+Duplicates created before this change remain.

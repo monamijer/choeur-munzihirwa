@@ -697,5 +697,8 @@
   "alert_birthday": "A birthday to celebrate",
   "securityMotto": "Protect your account",
   "backupMotto": "Keep the choir’s memory",
-  "memberMotto": "Care for every member"
+  "memberMotto": "Care for every member",
+  "takeToday": "Take today’s roll call",
+  "otherDate": "Choose another date",
+  "error_replace_day": "A rehearsal already exists that day. Tap Save again to replace it."
 }
