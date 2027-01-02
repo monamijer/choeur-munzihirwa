@@ -1,3 +1,4 @@
+import { showMasses } from "./masses.js";
 import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
@@ -115,7 +116,8 @@ export function showAttendance() {
     featured ? featuredCard(featured, coming.length > 0) : el("p", { textContent: t.noRehearsal }),
     el("div", { className: "screen-actions" },
       ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),
-      button(t.presenceList, showPresenceList, "row")),
+      button(t.presenceList, showPresenceList, "row"),
+      button(t.sungMasses, () => showMasses(showAttendance), "row")),
     ...(others.length
       ? [el("section", { className: "card" }, el("h3", { textContent: t.otherRehearsals }),
         el("div", { className: "group" }, ...others.map(rehearsalRow)))]

@@ -308,6 +308,15 @@ Migration `attendance/0004_eligibility` (two fields on `Schedule`): **human revi
 - Tests: `tests/test_eligibility.py` (9). Checked at phone size: the card and the two new settings fields. Swahili texts need a native reader.
 - **Not done:** a list for the Discipline officer of who may sing this Sunday; the history of the three Sunday Masses (14c, second part); the attendance report by month or year (14d).
 
+## Sunday Masses sung (owner review, item 14c, second part)
+Migration `attendance/0005_sung_mass` (new table `SungMass`): **human review**.
+- A record is a Sunday date plus which of the three Masses (1, 2 or 3). The database refuses a fourth Mass and a duplicate (`one_record_per_mass`, `mass_is_one_to_three`).
+- Only the Administrator records or removes (`mass.write`). Everyone who can read attendance reads the history (`attendance.read`: Administrator, President, Secretary, Choir master, Discipline officer, Parent).
+- Rules I chose, to confirm: the date must be a **Sunday** (no weekday feasts) and must **not be in the future**. The three Masses of one Sunday are three records.
+- Screen: Attendance tab, "Masses sung": the history by year on the same gold line as the choir history; the administrator gets "Record a Mass sung" (date, which Mass) and a two-tap "Remove" on each line. Both actions are in the activity journal (`mass.recorded`, `mass.removed`).
+- Tests: `tests/test_masses.py` (6). Checked at phone size as the administrator and the Secretary. Swahili texts need a native reader.
+- **Not done:** the attendance report by month or year (14d). Nothing yet links a sung Mass to who sang it.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
