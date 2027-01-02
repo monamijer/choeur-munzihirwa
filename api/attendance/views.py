@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from accounts.models import AuditLog
 from members.models import Member
-from members.permissions import allowed
+from members.permissions import TAKE, allowed, by_role
 
 from notifications import services as alerts
 from .schedule import ensure_next, follow_up, upcoming
@@ -100,6 +100,11 @@ def sync(request):
         AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
         touched[rehearsal.id] = rehearsal
     for rehearsal in touched.values():
+        # Someone who does not take the roll by role is standing in: the logs say so, once per rehearsal
+        if TAKE not in by_role(request.user) and not AuditLog.objects.filter(
+            actor=request.user, action="attendance.substitute", target=str(rehearsal.id),
+        ).exists():
+            AuditLog.objects.create(actor=request.user, action="attendance.substitute", target=str(rehearsal.id))
         # A roll that was logged as missed and then arrives is logged again, with the time it arrived
         if rehearsal.missed_logged_at and not AuditLog.objects.filter(action="attendance.taken_late", target=str(rehearsal.id)).exists():
             AuditLog.objects.create(actor=request.user, action="attendance.taken_late", target=str(rehearsal.id))

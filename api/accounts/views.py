@@ -138,7 +138,7 @@ class RolesSerializer(serializers.Serializer):
 def active_accounts(request):
     users = User.objects.filter(status=User.Status.ACTIVE).prefetch_related("groups").order_by("full_name")
     return Response([
-        {"id": str(u.id), "full_name": u.full_name, "username": u.username, "roles": role_names(u)} for u in users
+        {"id": str(u.id), "full_name": u.full_name, "username": u.username, "roles": role_names(u), "stand_in": u.roll_stand_in} for u in users
     ])
 
 
@@ -159,6 +159,25 @@ def roles(request, user_id):
     data = RolesSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     return change_account(user_id, lambda user: services.set_roles(user, data.validated_data["roles"], request.user))
+
+
+class StandInSerializer(serializers.Serializer):
+    value = serializers.BooleanField()
+
+
+@api_view(["POST"])
+@permission_classes([CanApprove])
+def stand_in(request, user_id):
+    data = StandInSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    user = User.objects.filter(id=user_id, status=User.Status.ACTIVE).first()
+    if user is None:
+        return Response({"code": "not_found"}, status=404)
+    try:
+        services.set_stand_in(user, data.validated_data["value"], request.user)
+    except services.NotStaffError:
+        return Response({"code": "not_staff"}, status=400)
+    return Response(status=204)
 
 
 @api_view(["POST"])

@@ -25,6 +25,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     totp_confirmed = models.BooleanField(default=False)
     totp_last_step = models.PositiveIntegerField(default=0)
     voice_requested = models.CharField(max_length=10, choices=VOICE_CHOICES, blank=True)
+    # Designated by the administrator to take the roll when the discipline officer is away
+    roll_stand_in = models.BooleanField(default=False)
 
     objects = BaseUserManager()
     USERNAME_FIELD = "username"
