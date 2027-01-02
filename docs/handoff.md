@@ -384,3 +384,7 @@ Item 13: announcements older than 30 days show in the archive; finished rehearsa
 Settings > Choir settings (administrator): usual days, time, length, place. The next rehearsal is created and
 announced when someone opens the app; the free host has no scheduler. Still open: 14b (roll-call reminder,
 stand-in) and 14c (eligibility for Mass). Migration `attendance`: human review.
+
+## Welcome background
+`web/public/welcome.jpg` comes from an image supplied by the owner, which appears to be AI-generated. The owner
+asked for it despite the earlier "no generated images" rule. Replace it with a real or licensed picture if needed.

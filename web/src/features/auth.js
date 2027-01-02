@@ -106,8 +106,9 @@ function arrow() {
 }
 
 function showRegister() {
-  document.body.classList.remove("welcome");
+  document.body.classList.add("welcome");
   show(
+    hero(),
     form(t.createAccount, [
       field("full_name", { required: true, minLength: 3, autocomplete: "name" }),
       field("phone", { type: "tel", autocomplete: "tel" }),
