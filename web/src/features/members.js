@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import t from "../core/i18n.js";
-import { pageHero } from "../ui/pageHero.js";
+import { pageHero, crown } from "../ui/pageHero.js";
 import { avatar, button, el, errorText, field, form, show, tab } from "./auth.js";
 import { downloadButton } from "./reports.js";
 
@@ -54,6 +54,7 @@ function showMember(user, member) {
       ? [downloadButton(`reports/members/${member.id}/sheet.pdf`, "fiche", t.pdfSheet)] : []),
     button(t.back, () => showMembers(user), "link"),
   );
+  crown("people", t.memberMotto);
 }
 
 function showImport(user) {
@@ -75,4 +76,5 @@ function showImport(user) {
   };
   picker.onchange = () => picker.files.length && send(false);
   show(el("h2", { textContent: t.importExcel }), picker, report, button(t.back, () => showMembers(user), "link"));
+  crown("people", t.memberMotto);
 }

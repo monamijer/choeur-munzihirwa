@@ -65,7 +65,7 @@
   "homeMotto": "Petits Chanteurs de Namianda",
   "memberCount": "Wanachama {n}",
   "pendingCount": "Maombi {n} yanasubiri",
-  "rolesMotto": "Usimamizi wa wanachama",
+  "rolesMotto": "Mpe kila mmoja huduma yake",
   "settingsMotto": "Rekebisha programu",
   "rolesTab": "Majukumu",
   "membersTab": "Wanachama",
@@ -669,5 +669,9 @@
   "rehearsalOver": "Yamekwisha",
   "choirSettings": "Mipangilio ya kwaya",
   "startTime": "Saa ya kuanza",
-  "nextDates": "Tarehe zinazofuata"
+  "nextDates": "Tarehe zinazofuata",
+  "alert_birthday": "Siku ya kuzaliwa ya kusherehekea",
+  "securityMotto": "Linda akaunti yako",
+  "backupMotto": "Tunza kumbukumbu ya kwaya",
+  "memberMotto": "Mtunze kila mwanachama"
 }

@@ -1,4 +1,5 @@
 // Notifications (automatic alerts), Messages (written by the staff) and the short help screen.
+import { showChoir } from "./profile.js";
 import { api, session } from "../core/api.js";
 import { isOld } from "../core/archive.js";
 import t, { language } from "../core/i18n.js";
@@ -49,6 +50,7 @@ function markRead(ids) {
 const can = (name) => session.get().user.permissions?.includes(name);
 const rehearsal = () => openTab(can("attendance.read") ? "attendance" : "home");
 const KINDS = {
+  birthday: ["events", "\u{1F382}", () => showChoir()],
   rehearsal: ["events", "\u{1F4C5}", rehearsal],
   attendance: ["events", "\u2611\uFE0F", rehearsal],
   roll_call: ["events", "\u23F0", rehearsal],

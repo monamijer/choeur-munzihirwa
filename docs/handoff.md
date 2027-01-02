@@ -388,3 +388,9 @@ stand-in) and 14c (eligibility for Mass). Migration `attendance`: human review.
 ## Welcome background
 `web/public/welcome.jpg` comes from an image supplied by the owner, which appears to be AI-generated. The owner
 asked for it despite the earlier "no generated images" rule. Replace it with a real or licensed picture if needed.
+
+### Done (pull request `feat/screens-and-birthdays`)
+Account editor, member forms, backup and second factor use the shared banner and cards (pending accounts
+and the roles list had already been redesigned).
+Birthdays ring the bell. Free-of-rights scores are postponed by the owner until the app is delivered and
+hosted on a paid server. Item 14c is handled by another contributor.
