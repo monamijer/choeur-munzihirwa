@@ -697,5 +697,8 @@
   "alert_birthday": "Joyeux anniversaire à fêter",
   "securityMotto": "Protéger son compte",
   "backupMotto": "Garder la mémoire du chœur",
-  "memberMotto": "Prendre soin de chaque membre"
+  "memberMotto": "Prendre soin de chaque membre",
+  "takeToday": "Faire l’appel d’aujourd’hui",
+  "otherDate": "Choisir une autre date",
+  "error_replace_day": "Une répétition existe déjà ce jour. Touchez encore Enregistrer pour la remplacer."
 }

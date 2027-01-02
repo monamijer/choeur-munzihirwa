@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.db import transaction
 from django.utils import timezone
@@ -13,7 +13,7 @@ from members.permissions import TAKE, allowed, by_role
 
 from notifications import services as alerts
 from .eligibility import eligibility
-from .schedule import ensure_next, follow_up, upcoming
+from .schedule import LOCAL, ensure_next, follow_up, upcoming
 from .models import Schedule
 from .models import Attendance, Rehearsal
 
@@ -67,14 +67,28 @@ def bundle(request):
 def sync(request):
     created = RehearsalSerializer(data=request.data.get("rehearsals", []), many=True)
     created.is_valid(raise_exception=True)
+    # One rehearsal a day: a second one for the same date updates the first.
+    replaced = {}
     for item in created.validated_data:
-        _, is_new = Rehearsal.objects.get_or_create(id=item["id"], defaults=item)
-        if is_new:
-            AuditLog.objects.create(actor=request.user, action="rehearsal.created", target=str(item["id"]))
-            # A rehearsal entered long after the fact is not news.
-            if item["starts_at"] > timezone.now() - timedelta(days=1):
-                alerts.emit(alerts.everyone(), "rehearsal", item["id"], item["starts_at"].isoformat())
-    marks = MarkSerializer(data=request.data.get("marks", []), many=True)
+        day = datetime.combine(item["starts_at"].astimezone(LOCAL).date(), time.min, LOCAL)
+        current = Rehearsal.objects.filter(pk=item["id"]).first() or Rehearsal.objects.filter(
+            starts_at__gte=day, starts_at__lt=day + timedelta(days=1)).order_by("starts_at").first()
+        if current:
+            replaced[str(item["id"])] = str(current.pk)
+            changed = any(getattr(current, name) != item[name] for name in ("starts_at", "ends_at", "place"))
+            if changed and timezone.now() <= current.locked_at:
+                current.starts_at, current.ends_at, current.place = item["starts_at"], item["ends_at"], item["place"]
+                current.save()
+                AuditLog.objects.create(actor=request.user, action="rehearsal.changed", target=str(current.pk))
+            continue
+        Rehearsal.objects.create(**item)
+        AuditLog.objects.create(actor=request.user, action="rehearsal.created", target=str(item["id"]))
+        # A rehearsal entered long after the fact is not news.
+        if item["starts_at"] > timezone.now() - timedelta(days=1):
+            alerts.emit(alerts.everyone(), "rehearsal", item["id"], item["starts_at"].isoformat())
+    sent = [{**mark, "rehearsal": replaced.get(str(mark.get("rehearsal")), mark.get("rehearsal"))}
+            for mark in request.data.get("marks", [])]
+    marks = MarkSerializer(data=sent, many=True)
     marks.is_valid(raise_exception=True)
     conflicts, locked, now, touched = [], [], timezone.now(), {}
     for mark in marks.validated_data:

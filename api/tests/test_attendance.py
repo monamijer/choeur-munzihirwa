@@ -50,3 +50,13 @@ def test_readers_cannot_write(client):
     auth = headers("Choir master")
     assert client.get("/api/v1/attendance", **auth).status_code == 200
     assert send(client, auth).status_code == 403
+
+
+def test_a_second_rehearsal_the_same_day_replaces_the_first(client):
+    auth, member = headers("Administrator"), Member.objects.create(full_name="Z")
+    first, second = rehearsal(), rehearsal()
+    second["place"] = "New place"
+    send(client, auth, [first], [mark(first, member, "present")])
+    send(client, auth, [second], [mark(second, member, "late", base="present")])
+    assert (Rehearsal.objects.count(), Rehearsal.objects.get().place) == (1, "New place")
+    assert Attendance.objects.get().status == "late"

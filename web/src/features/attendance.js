@@ -3,7 +3,6 @@ import { api, session } from "../core/api.js";
 import t, { language } from "../core/i18n.js";
 import { showPresenceList } from "./reports.js";
 import { button, el, field, form, show, tab } from "./auth.js";
-import { pageHero } from "../ui/pageHero.js";
 
 const KEY = "attendance";
 const STATUSES = ["present", "late", "absent", "excused"];
@@ -100,49 +99,50 @@ function rehearsalRow(rehearsal) {
   return row;
 }
 
-export function showAttendance() {
+function sameDay(rehearsal, date) {
+  return new Date(rehearsal.starts_at).toDateString() === date.toDateString();
+}
+
+// Every rehearsal known to this phone, latest first; local changes win.
+function rehearsals() {
   const data = load();
   const added = Object.values(data.newRehearsals);
   const known = data.rehearsals.filter((rehearsal) => !data.newRehearsals[rehearsal.id]);
-  const rehearsals = [...added, ...known].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-  tab("attendance");
-  // The next rehearsal leads; when none is planned, the latest one does.
-  const now = new Date();
-  const coming = rehearsals.filter((r) => new Date(r.starts_at) >= now).sort((x, y) => x.starts_at.localeCompare(y.starts_at));
-  const featured = coming[0] ?? rehearsals[0];
-  const others = rehearsals.filter((r) => r !== featured);
-  show(el("div", { className: "screen" },
-    pageHero("calendar", t.tab_attendance, t.attendanceMotto),
-    featured ? featuredCard(featured, coming.length > 0) : el("p", { textContent: t.noRehearsal }),
-    el("div", { className: "screen-actions" },
-      ...(canWrite() ? [button(t.newRehearsal, showNewRehearsal)] : []),
-      button(t.presenceList, showPresenceList, "row"),
-      button(t.sungMasses, () => showMasses(showAttendance), "row")),
-    ...(others.length
-      ? [el("section", { className: "card" }, el("h3", { textContent: t.otherRehearsals }),
-        el("div", { className: "group" }, ...others.map(rehearsalRow)))]
-      : [])));
+  return [...added, ...known].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
 }
 
-function featuredCard(rehearsal, upcoming) {
+// There is one rehearsal a day: planning it again keeps its id, so its marks stay.
+function plan(start, hours, place) {
+  const existing = rehearsals().find((rehearsal) => sameDay(rehearsal, start));
+  const end = new Date(start.getTime() + hours * 3600000);
+  const id = existing?.id ?? crypto.randomUUID();
+  const rehearsal = { id, starts_at: start.toISOString(), ends_at: end.toISOString(), place };
   const data = load();
-  const marks = data.members.map((member) => data.pending[`${rehearsal.id}|${member.id}`]?.status
-    ?? data.marks.find((mark) => mark.rehearsal === rehearsal.id && mark.member === member.id)?.status);
-  const count = (status) => el("div", { className: `count ${status}` },
-    el("strong", { textContent: String(marks.filter((mark) => mark === status).length) }),
-    el("small", { textContent: t[`mark_${status}`] }));
-  return el("section", { className: "card featured" },
-    el("h3", { textContent: upcoming ? t.nextRehearsalTitle : t.lastRehearsalTitle }),
-    el("div", { className: "when" },
-      el("span", { className: "when-tile" },
-        el("small", { textContent: format(rehearsal, { weekday: "short" }) }),
-        el("b", { textContent: format(rehearsal, { day: "numeric" }) }),
-        el("small", { textContent: format(rehearsal, { month: "short" }) })),
-      el("span", {},
-        el("strong", { textContent: format(rehearsal, { hour: "2-digit", minute: "2-digit" }) }),
-        el("small", { textContent: rehearsal.place || "" }))),
-    el("div", { className: "counts" }, count("present"), count("absent"), count("late")),
-    button(t.seeDetail, () => showSheet(rehearsal)));
+  data.newRehearsals[id] = rehearsal;
+  save(data);
+  sync();
+  return rehearsal;
+}
+
+function takeToday() {
+  const today = new Date();
+  const known = rehearsals().find((rehearsal) => sameDay(rehearsal, today));
+  const start = new Date(`${today.toLocaleDateString("sv")}T${load().default_time ?? "15:00"}`);
+  showSheet(known ?? plan(start, 2, ""));
+}
+
+export function showAttendance() {
+  const all = rehearsals();
+  tab("attendance");
+  show(
+    el("h2", { textContent: t.tab_attendance }),
+    ...(canWrite()
+      ? [button(t.takeToday, takeToday), button(t.otherDate, showNewRehearsal, "link")]
+      : []),
+    all.length ? el("div", { className: "group" }, ...all.map(rehearsalRow)) : el("p", { textContent: t.noRehearsal }),
+    button(t.presenceList, showPresenceList, "row"),
+    button(t.sungMasses, () => showMasses(showAttendance), "row"),
+  );
 }
 
 function showNewRehearsal() {
@@ -153,17 +153,16 @@ function showNewRehearsal() {
     field("hours", { type: "number", value: 2, min: 1, max: 8, required: true }),
     field("place", { maxLength: 80 }),
   ];
+  let confirmed = "";
   show(
     form(t.newRehearsal, fields, t.save, async ({ starts_at: startsAt, hours, place }) => {
       const start = new Date(startsAt);
-      const end = new Date(start.getTime() + hours * 3600000);
-      const id = crypto.randomUUID();
-      const rehearsal = { id, starts_at: start.toISOString(), ends_at: end.toISOString(), place };
-      const data = load();
-      data.newRehearsals[id] = rehearsal;
-      save(data);
-      showSheet(rehearsal);
-      sync();
+      // Replacing a day already planned is confirmed by saving twice.
+      if (rehearsals().some((rehearsal) => sameDay(rehearsal, start)) && confirmed !== startsAt) {
+        confirmed = startsAt;
+        return { status: 400, data: { code: "replace_day" } };
+      }
+      showSheet(plan(start, Number(hours), place));
     }),
     button(t.back, showAttendance, "link"),
   );
