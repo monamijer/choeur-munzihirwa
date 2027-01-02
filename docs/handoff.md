@@ -271,6 +271,11 @@ Frontend only, no migration. The page is now a banner and three tabs: Our story,
 - Editing is unchanged: the same forms, the same rights (`alb.write`, `presidents.write`).
 - Checked at phone size as the administrator with fictitious data. Not checked: a real phone, desktop, dark theme, a very long list. The Swahili texts need a native speaker.
 
+## Archived messages on the Messages screen (owner review, item 13, rest)
+- Pull request `feat/archive` already archived announcements older than 30 days on Home and flagged finished rehearsals. The Messages screen still listed everything.
+- It now keeps recent messages on top and folds older ones into "Archived announcements (n)". The 30-day rule lives once in `web/src/core/archive.js` (`isOld`, tested in `web/tests/archive.test.js`); Home uses the same function.
+- Checked with a 45-day-old fictitious message at phone size as the administrator and a chorister: one recent card, one folded archived card. Not checked on a real phone.
+
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:
 
@@ -299,7 +304,7 @@ The owner is going through the app end to end. Items confirmed so far, not yet f
     without hedging/justifying language, and drop technical names the person has no reason to know (e.g.
     "PythonAnywhere") or similar implementation detail.
 12. **(Done, see "Choir history screen")** **Choir history screen** feels static and rigid; needs a livelier presentation.
-13. **Archiving.** Announcements and events (rehearsals) from more than a month past their date move to an
+13. **(Done, see "Archived messages on the Messages screen")** **Archiving.** Announcements and events (rehearsals) from more than a month past their date move to an
     archive, out of the main list, the way choir history/songs already archive. Attendance does NOT get
     archived the same way: a past rehearsal just gets a status flag once it is over, so the active screens
     stay uncluttered, without a separate archive to browse.
