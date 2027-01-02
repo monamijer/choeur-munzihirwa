@@ -1,5 +1,6 @@
 import { pageHero } from "../ui/pageHero.js";
 import { api, download } from "../core/api.js";
+import { isSameChoice, periodChoices, periodQuery } from "../core/period.js";
 import t, { language } from "../core/i18n.js";
 import { showAttendance, sync } from "./attendance.js";
 import { button, el, errorText, show, tab } from "./auth.js";
@@ -38,13 +39,39 @@ export function downloadButton(path, name, label = t.downloadExcel) {
   return trigger;
 }
 
+// The year of the first open is not known yet, the server answers with the current one
+const DEFAULT_CHOICE = { period: "year", year: null };
+
 export async function showPresenceList() {
   tab("attendance");
   await sync(); // Send what is waiting on this phone before counting.
-  const response = await api("reports/attendance");
+  return renderPresenceList(DEFAULT_CHOICE);
+}
+
+function choiceLabel({ period, year }, currentYear) {
+  if (period === "month") return t.period_month;
+  return year === currentYear ? t.period_year : String(year);
+}
+
+async function renderPresenceList(choice) {
+  const query = choice.year === null ? "period=year" : periodQuery(choice);
+  const response = await api(`reports/attendance?${query}`);
   const back = button(t.back, showAttendance, "link");
   if (!response.ok) return show(el("p", { className: "error", textContent: errorText(response) }), back);
-  const { rehearsals, members } = response.data;
+  const { rehearsals, members, years, year } = response.data;
+  const active = choice.year === null ? { period: "year", year } : choice;
+  const switcher = el(
+    "div",
+    { className: "tabs-row fit", role: "group", ariaLabel: t.period },
+    ...periodChoices(years).map((option) => {
+      const item = button(choiceLabel(option, year), () => renderPresenceList(option));
+      item.setAttribute("aria-pressed", String(isSameChoice(option, active)));
+      return item;
+    }),
+  );
+  const range = [response.data.from, response.data.to]
+    .map((day) => new Date(`${day}T12:00:00`).toLocaleDateString(language))
+    .join(" – ");
   const STATES = ["present", "late", "absent", "excused"];
   const sum = (state) => el("div", { className: `count ${state}` },
     el("strong", { textContent: String(members.reduce((total, m) => total + m[state], 0)) }),
@@ -58,7 +85,8 @@ export async function showPresenceList() {
   };
   show(el("div", { className: "screen" },
     pageHero("people", t.presenceList, t.presenceMotto),
-    el("small", { textContent: `${rehearsals} ${t.rehearsalsInYear}` }),
+    switcher,
+    el("small", { className: "period-range", textContent: `${range} · ${rehearsals} ${t.rehearsalsInPeriod}` }),
     el("div", { className: "counts" }, sum("present"), sum("absent"), sum("late")),
     search,
     el(

@@ -1,5 +1,5 @@
 """Attendance and cash reports, on screen and as Excel files."""
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from io import BytesIO
 
 from django.db.models import Q, Sum
@@ -20,12 +20,33 @@ from members.models import Member
 from . import pdf
 
 LETTERS = {"present": "P", "absent": "A", "late": "R", "excused": "E"}
+# The app went live in 2027, so no earlier year can be asked for
+FIRST_YEAR = 2027
 
 
-def attendance_data():
-    """Marks of the last twelve months. Excused absences do not lower the rate."""
-    since = timezone.now() - timedelta(days=365)
-    rehearsals = list(Rehearsal.objects.filter(starts_at__gte=since).order_by("starts_at"))
+def attendance_period(request):
+    """Return the first and last local day asked for, or None when the query is not valid."""
+    today = services.today()
+    period = request.query_params.get("period", "year")
+    if period == "month":
+        return today.replace(day=1), today
+    if period != "year":
+        return None
+    try:
+        year = int(request.query_params.get("year", today.year))
+    except ValueError:
+        return None
+    if not min(FIRST_YEAR, today.year) <= year <= today.year:
+        return None
+    return date(year, 1, 1), (today if year == today.year else date(year, 12, 31))
+
+
+def attendance_data(first_day, last_day):
+    """Marks between two local days, both included. Excused absences do not lower the rate."""
+    zone = services.ZoneInfo("Africa/Lubumbashi")
+    start = datetime.combine(first_day, time.min, tzinfo=zone)
+    end = datetime.combine(last_day + timedelta(days=1), time.min, tzinfo=zone)
+    rehearsals = list(Rehearsal.objects.filter(starts_at__gte=start, starts_at__lt=end).order_by("starts_at"))
     marks = {(m.member_id, m.rehearsal_id): m.status for m in Attendance.objects.filter(rehearsal__in=rehearsals)}
     rows = []
     for member in Member.objects.all():
@@ -66,14 +87,28 @@ def excel(request, name, sheets):
 @api_view(["GET"])
 @permission_classes([needs("attendance.read")])
 def attendance_summary(request):
-    rehearsals, rows = attendance_data()
-    return Response({"rehearsals": len(rehearsals), "members": [{k: v for k, v in r.items() if k != "statuses"} for r in rows]})
+    days = attendance_period(request)
+    if days is None:
+        return Response({"code": "invalid_period"}, status=400)
+    rehearsals, rows = attendance_data(*days)
+    today = services.today()
+    return Response({
+        "from": days[0].isoformat(),
+        "to": days[1].isoformat(),
+        "year": days[1].year,
+        "years": list(range(min(FIRST_YEAR, today.year), today.year + 1)),
+        "rehearsals": len(rehearsals),
+        "members": [{k: v for k, v in r.items() if k != "statuses"} for r in rows],
+    })
 
 
 @api_view(["GET"])
 @permission_classes([needs("attendance.read")])
 def attendance_file(request):
-    rehearsals, rows = attendance_data()
+    days = attendance_period(request)
+    if days is None:
+        return Response({"code": "invalid_period"}, status=400)
+    rehearsals, rows = attendance_data(*days)
     dates = [timezone.localtime(r.starts_at, services.ZoneInfo("Africa/Lubumbashi")).strftime("%d/%m/%Y %H:%M") for r in rehearsals]
     header = ["Nom", "Présent", "Retard", "Absent", "Excusé", "Taux %", *dates]
     body = [[r["full_name"], r["present"], r["late"], r["absent"], r["excused"], r["rate"],
