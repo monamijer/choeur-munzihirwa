@@ -30,3 +30,19 @@ export function pageHero(icon, title, motto, ...extra) {
   box.append(mark, text, art, ...extra);
   return box;
 }
+
+/** Gives a screen already on display the shared banner and card layout. */
+export function crown(icon, motto) {
+  const view = document.querySelector("#view");
+  const heading = view.querySelector("h2");
+  if (!heading || view.querySelector(".hero")) {
+    return;
+  }
+  const title = heading.textContent;
+  heading.remove();
+  const box = document.createElement("div");
+  box.className = "sub plain";
+  box.append(pageHero(icon, title, motto), ...view.childNodes);
+  view.replaceChildren(box);
+  scrollTo(0, 0);
+}

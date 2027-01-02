@@ -65,7 +65,7 @@
   "homeMotto": "Petits Chanteurs de Namianda",
   "memberCount": "{n} membres",
   "pendingCount": "{n} demandes en attente",
-  "rolesMotto": "Gestion des membres",
+  "rolesMotto": "Confier à chacun son service",
   "settingsMotto": "Personnalisation de l’application",
   "rolesTab": "Rôles",
   "membersTab": "Membres",
@@ -669,5 +669,9 @@
   "rehearsalOver": "Terminée",
   "choirSettings": "Paramètres du chœur",
   "startTime": "Heure de début",
-  "nextDates": "Prochaines dates"
+  "nextDates": "Prochaines dates",
+  "alert_birthday": "Joyeux anniversaire à fêter",
+  "securityMotto": "Protéger son compte",
+  "backupMotto": "Garder la mémoire du chœur",
+  "memberMotto": "Prendre soin de chaque membre"
 }

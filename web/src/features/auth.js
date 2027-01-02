@@ -1,6 +1,6 @@
 import { forgetInbox, showHelp, showMessages, showNotifications } from "./inbox.js";
 import { showAbout } from "./about.js";
-import { pageHero } from "../ui/pageHero.js";
+import { pageHero, crown } from "../ui/pageHero.js";
 import { showOnlineSongs } from "./onlineSongs.js";
 import { showPrivacy } from "./privacy.js";
 import { api, leaveScreen, session } from "../core/api.js";
@@ -425,6 +425,7 @@ function showAccount(account, goBack) {
     suspend,
     button(t.back, () => showAccounts(goBack), "link"),
   );
+  crown("shield", t.rolesMotto);
 }
 
 export async function showTotpSetup(goBack = showMe) {
@@ -444,6 +445,7 @@ export async function showTotpSetup(goBack = showMe) {
     }),
     back,
   );
+  crown("shield", t.securityMotto);
 }
 
 // Small links at the foot of the login page, like a website footer

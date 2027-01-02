@@ -1,4 +1,5 @@
 import { download } from "../core/api.js";
+import { crown } from "../ui/pageHero.js";
 import t, { language } from "../core/i18n.js";
 import { button, el, field, form, show, tab } from "./auth.js";
 
@@ -32,4 +33,5 @@ export function showBackup(back) {
     }),
     button(t.back, back, "link"),
   );
+  crown("shield", t.backupMotto);
 }
