@@ -15,7 +15,7 @@ export async function showSchedule(goBack) {
     show(el("p", { className: "error", textContent: errorText(response) }), back);
     return;
   }
-  const { weekdays, starts, hours, place, next } = response.data;
+  const { weekdays, starts, hours, place, reminder_minutes: reminder, next } = response.data;
   const boxes = [0, 1, 2, 3, 4, 5, 6].map((index) =>
     el("input", { type: "checkbox", value: index, checked: weekdays.includes(index) }));
   const fields = [
@@ -23,6 +23,7 @@ export async function showSchedule(goBack) {
     field("startTime", { name: "starts", type: "time", value: starts, required: true }),
     field("hours", { type: "number", min: 1, max: 8, value: hours, required: true }),
     field("place", { maxLength: 80, value: place }),
+    field("reminderMinutes", { name: "reminder_minutes", type: "number", min: 5, max: 240, value: reminder, required: true }),
   ];
   const options = { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" };
   show(

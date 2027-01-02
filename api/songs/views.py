@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from accounts.models import AuditLog
 from announcements.views import latest
 from attendance.models import Rehearsal
-from attendance.schedule import ensure_next
+from attendance.schedule import ensure_next, follow_up
 from members.permissions import allowed
 
 from notifications import services as alerts
@@ -62,6 +62,7 @@ def audit(request, action, target):
 def library(request):
     """Songs and upcoming rehearsals: what every signed-in member keeps offline."""
     ensure_next()
+    follow_up()
     upcoming = Rehearsal.objects.filter(ends_at__gte=timezone.now()).order_by("starts_at").prefetch_related("songs")[:5]
     return Response({
         "announcements": latest(request.user),

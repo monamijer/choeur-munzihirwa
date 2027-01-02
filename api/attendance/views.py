@@ -12,7 +12,7 @@ from members.models import Member
 from members.permissions import allowed
 
 from notifications import services as alerts
-from .schedule import ensure_next, upcoming
+from .schedule import ensure_next, follow_up, upcoming
 from .models import Schedule
 from .models import Attendance, Rehearsal
 
@@ -48,6 +48,7 @@ class MarkSerializer(serializers.Serializer):
 def bundle(request):
     """Everything a phone needs to take attendance offline."""
     ensure_next()
+    follow_up()
     rehearsals = Rehearsal.objects.filter(starts_at__gte=timezone.now() - timedelta(days=14)).order_by("-starts_at")
     members = Member.objects.filter(status__in=["active", "trainee"])
     marks = Attendance.objects.filter(rehearsal__in=rehearsals)
@@ -74,7 +75,7 @@ def sync(request):
                 alerts.emit(alerts.everyone(), "rehearsal", item["id"], item["starts_at"].isoformat())
     marks = MarkSerializer(data=request.data.get("marks", []), many=True)
     marks.is_valid(raise_exception=True)
-    conflicts, locked, now = [], [], timezone.now()
+    conflicts, locked, now, touched = [], [], timezone.now(), {}
     for mark in marks.validated_data:
         rehearsal, member = mark["rehearsal"], mark["member"]
         ref = {"rehearsal": str(rehearsal.id), "member": str(member.id)}
@@ -97,6 +98,11 @@ def sync(request):
         if mark["status"] in ("absent", "late"):
             alerts.emit([member.user], "attendance", rehearsal.id, mark["status"])
         AuditLog.objects.create(actor=request.user, action="attendance.marked", target=f"{rehearsal.id}:{member.id}"[:80])
+        touched[rehearsal.id] = rehearsal
+    for rehearsal in touched.values():
+        # A roll that was logged as missed and then arrives is logged again, with the time it arrived
+        if rehearsal.missed_logged_at and not AuditLog.objects.filter(action="attendance.taken_late", target=str(rehearsal.id)).exists():
+            AuditLog.objects.create(actor=request.user, action="attendance.taken_late", target=str(rehearsal.id))
     return Response({"conflicts": conflicts, "locked": locked})
 
 
@@ -105,6 +111,7 @@ class ScheduleSerializer(serializers.Serializer):
     starts = serializers.TimeField()
     hours = serializers.IntegerField(min_value=1, max_value=8)
     place = serializers.CharField(max_length=80, allow_blank=True)
+    reminder_minutes = serializers.IntegerField(min_value=5, max_value=240, default=30)
 
 
 @api_view(["GET", "POST"])
@@ -119,10 +126,11 @@ def schedule(request):
         values = data.validated_data
         current.weekdays = ",".join(str(day) for day in sorted(set(values["weekdays"])))
         current.starts, current.hours, current.place = values["starts"], values["hours"], values["place"]
+        current.reminder_minutes = values["reminder_minutes"]
         current.save()
         AuditLog.objects.create(actor=request.user, action="schedule.changed", target=current.weekdays)
         ensure_next()
     return Response({
         "weekdays": current.days(), "starts": current.starts.strftime("%H:%M"), "hours": current.hours,
-        "place": current.place, "next": upcoming(current, timezone.now(), count=4),
+        "place": current.place, "reminder_minutes": current.reminder_minutes, "next": upcoming(current, timezone.now(), count=4),
     })
