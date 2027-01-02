@@ -3,10 +3,11 @@ import uuid
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.models import AuditLog, User
-from members.permissions import TAKE, roles_with
+from members.permissions import STAND_IN_ROLES, TAKE, roles_with
 from notifications import services as alerts
 
 from .models import Attendance, Rehearsal, Schedule
@@ -62,7 +63,8 @@ def follow_up(now=None):
     """
     now = now or timezone.now()
     lead = timedelta(minutes=(Schedule.objects.first() or Schedule()).reminder_minutes)
-    staff = list(User.objects.filter(status=User.Status.ACTIVE, groups__name__in=roles_with(TAKE)).distinct())
+    takers = Q(groups__name__in=roles_with(TAKE)) | Q(roll_stand_in=True, groups__name__in=STAND_IN_ROLES)
+    staff = list(User.objects.filter(takers, status=User.Status.ACTIVE).distinct())
     recent = Rehearsal.objects.filter(ends_at__gt=now - RECENT)
     for rehearsal in recent.filter(reminded_at__isnull=True, starts_at__lte=now + lead, ends_at__gt=now):
         if claim(rehearsal, "reminded_at", now):

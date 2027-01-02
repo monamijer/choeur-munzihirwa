@@ -357,7 +357,7 @@ export async function showAccounts(goBack = showMe) {
   const roleName = (role) => t[`role_${role}`] ?? role;
   const row = (account) => el("li", {}, el("button", { type: "button", className: "member-row edit", onclick: () => showAccount(account, goBack) },
     avatar(account.full_name), el("strong", { textContent: account.full_name }),
-    el("span", { className: "tag wait", textContent: account.roles.map(roleName).join(", ") || t.role_member })));
+    el("span", { className: "tag wait", textContent: [account.roles.map(roleName).join(", ") || t.role_member, account.stand_in && t.standInTag].filter(Boolean).join(", ") })));
   const content = el("div");
   const search = el("input", { type: "search", placeholder: t.search, ariaLabel: t.search });
   let byRole = false;
@@ -386,11 +386,28 @@ export async function showAccounts(goBack = showMe) {
 function showAccount(account, goBack) {
   const boxes = ["Administrator", "President", "Choir master", "Discipline officer", "Treasurer", "Secretary", "Parent"].map((role) =>
     el("input", { type: "checkbox", value: role, checked: account.roles.includes(role) }));
+  const standIn = el("input", { type: "checkbox", checked: account.stand_in });
   const message = el("p", { className: "error", role: "alert" });
   const send = async (action, body) => {
     const result = await api(`accounts/${account.id}/${action}`, body);
     if (result.ok) return showAccounts(goBack);
     message.textContent = errorText(result);
+  };
+  // Roles first: the designation only holds while the account has a staff role
+  const saveRoles = async () => {
+    const result = await api(`accounts/${account.id}/roles`, { roles: boxes.filter((box) => box.checked).map((box) => box.value) });
+    if (!result.ok) {
+      message.textContent = errorText(result);
+      return;
+    }
+    if (standIn.checked !== account.stand_in) {
+      const designated = await api(`accounts/${account.id}/stand-in`, { value: standIn.checked });
+      if (!designated.ok) {
+        message.textContent = errorText(designated);
+        return;
+      }
+    }
+    showAccounts(goBack);
   };
   const suspend = button(t.suspend, () => {
     // Two taps: deactivating an account must never happen by accident.
@@ -400,8 +417,10 @@ function showAccount(account, goBack) {
   show(
     el("h2", { textContent: account.full_name }),
     ...boxes.map((box) => el("label", { className: "check" }, box, t[`role_${box.value}`])),
+    el("label", { className: "check" }, standIn, t.standIn),
+    el("small", { className: "muted", textContent: t.standInHint }),
     message,
-    button(t.save, () => send("roles", { roles: boxes.filter((box) => box.checked).map((box) => box.value) })),
+    button(t.save, saveRoles),
     suspend,
     button(t.back, () => showAccounts(goBack), "link"),
   );

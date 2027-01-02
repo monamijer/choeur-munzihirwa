@@ -279,14 +279,23 @@ Frontend only, no migration. The page is now a banner and three tabs: Our story,
 ## Roll-call follow-up (owner review, item 14b, first part)
 Migration `attendance/0003_follow_up`: **human review**. It adds three "done at" fields on `Rehearsal` (`reminded_at`, `missed_logged_at`, `counted_at`), `Schedule.reminder_minutes` (default 30), and marks every rehearsal that already ended as followed up, so nothing is announced for the past after the release.
 - `attendance/schedule.py follow_up()` runs when someone opens the app (no scheduler on the free host), next to `ensure_next()`. Each step is claimed with a conditional update first, so two phones opening together do it once.
-  1. **Reminder:** `reminder_minutes` before the start, the bell tells those who hold `attendance.write` (Administrator and Discipline officer today) "The roll call is about to start".
+  1. **Reminder:** `reminder_minutes` before the start, the bell tells those who hold `attendance.write` (Administrator, Discipline officer, Secretary) and the designated stand-ins "The roll call is about to start".
   2. **Roll never taken:** one hour after the end, with no mark at all, the audit log gets `attendance.missed` (actor empty, shown as "The system"). If marks arrive later, `attendance.taken_late` is logged with the sender and the time.
   3. **Count:** once the rehearsal is over and marks exist, everyone gets "Present at the rehearsal: n present" (present plus late), once.
 - Administrator: "Roll call reminder, minutes before" in Choir settings (5 to 240).
 - Only rehearsals that ended less than 14 days ago are followed up.
-- **Limits, to decide:** "other staff" is read as the holders of `attendance.write`. The Secretary does not take the roll, so she gets no reminder; the designated stand-ins (14b, second part) will. The count is sent at the first opening after the end: a phone that sends its marks in pieces could make it too low.
-- **Next (14b, second part):** the administrator designates who may stand in for the Discipline officer, and the substitution is logged.
+- **Limit:** the count is sent at the first opening after the end: a phone that sends its marks in pieces could make it too low.
 - Tests: `tests/test_follow_up.py` (9). Checked at phone size with fictitious rehearsals: bell shows the reminder and the count, the log shows the missed roll. Not checked on a real phone.
+
+## Roll-call stand-ins (owner review, item 14b, second part)
+Migration `accounts/0004_roll_stand_in` (one boolean on `User`) and a **change of rights**: **human review**.
+- The Secretary now takes the roll by her role (`attendance.write` added in `ROLE_PERMISSIONS`), like the Administrator and the Discipline officer. This was the owner's decision on 2027-01-02.
+- Any other staff member (President, Choir master, Treasurer) takes it only when the administrator designates them: a checkbox "Can stand in for the roll call" on the account screen (`POST accounts/<id>/stand-in`, same right as assigning roles). Parent is never eligible (read-only seat).
+- `members/permissions.py`: `by_role(user)` is what the roles give; `allowed(user)` adds `attendance.read` and `attendance.write` for a designated stand-in who still holds a staff role. Removing every staff role clears the designation (`services.set_roles`).
+- Logs: `account.stand_in_changed` (who, on or off) and `attendance.substitute` (once per stand-in and rehearsal) when someone who does not take the roll by role sends marks. Designated stand-ins also get the roll reminder.
+- Account list shows a "stand-in" tag. Tests: `tests/test_stand_in.py` (9).
+- Checked at phone size as the administrator (designated a President, tag appeared). Not checked: signing in as the stand-in on a phone, a real phone.
+- **Still open in item 14:** 14c (eligibility to sing on a Sunday: minimum roll calls over the week and contributions up to date, shown in the profile and with an alert when a rehearsal is missed; the three Sunday Masses and a history of sung Masses) and 14d (attendance report by month or year).
 
 ## Before release: owner review (2026-12-31), still being written
 The owner is going through the app end to end. Items confirmed so far, not yet fixed:

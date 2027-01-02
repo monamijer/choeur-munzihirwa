@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from members.linking import ensure_member
+from members.permissions import STAND_IN_ROLES
 from members.voices import VOICES
 
 from . import totp
@@ -142,7 +143,24 @@ def set_roles(user, roles, actor):
     if ADMIN_ROLE not in roles:
         ensure_another_admin(user)
     user.groups.set([role_group(name) for name in roles])
+    # Without a staff role there is nobody to stand in for
+    if user.roll_stand_in and not STAND_IN_ROLES & set(roles):
+        user.roll_stand_in = False
+        user.save(update_fields=["roll_stand_in"])
     AuditLog.objects.create(actor=actor, action="account.roles_changed", target=str(user.id))
+
+
+class NotStaffError(Exception):
+    pass
+
+
+@transaction.atomic
+def set_stand_in(user, value, actor):
+    if value and not STAND_IN_ROLES & {group.name for group in user.groups.all()}:
+        raise NotStaffError
+    user.roll_stand_in = value
+    user.save(update_fields=["roll_stand_in"])
+    AuditLog.objects.create(actor=actor, action="account.stand_in_changed", target=f"{user.id}:{'on' if value else 'off'}")
 
 
 @transaction.atomic
